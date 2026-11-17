@@ -5,6 +5,7 @@
 - 權威來源是卡圖上的日文卡面。卡圖(megatenwiki 掃描)與舊 OCR 結果(`card_text/cards_bilingual.json`)在 Google Drive 的 `DevilChildrenTCG/`,不進 git;OCR 只當提示,缺費用與屬性。
 - `data/cards.json` 由 agent 逐張看卡圖轉錄,使用者以 `build/card_review.html`(`tools/build_card_review.py` 產生,卡圖與欄位並排,`review_notes` 不為空的卡排在前面)抽查。使用者回報的修正直接改 `cards.json`;整張確認無誤的卡改 `verified: true`。
 - `src/devil/cards.py` 的 `load_cards()` / `load_decks()` 載入並驗證,結果快取;`validate_deck()` 回傳問題清單,供引擎開局與之後的牌組構築使用。
+- 卡片範圍:降魔殿是 FD-001–FD-163(163 張)加 FC-001–FC-042(42 張)。OCR 資料把 FC 標成「魔殿復活」,但卡圖放在降魔殿資料夾,以使用者確認為準。先完成 FD,再收 FC,最終支援全部系列。
 - 卡圖由 `tools/sync_card_images.py` 依 `download_manifest.csv` 複製到 `frontend/assets/cards/`(git 忽略)。
 
 ## 卡面圖示的讀法
@@ -23,4 +24,6 @@
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | 降魔 / 封魔左下的六芒星圖示視為無屬性(`attribute: null`) | Project Decision(使用者 2026-11-17) | 說明書寫「畫齒輪圖示的表示無屬性」,卡面上沒有齒輪而有六芒星 |
-| 第一版只收兩副預組所需的 56 種卡,由 agent 轉錄、使用者抽查 | Project Decision(使用者 2026-11-16) | 先讓引擎有足夠的卡跑完整局,其餘卡隨效果分批加入 |
+| 第一版從降魔殿(FD-001–FD-163)只收 56 種不需要效果系統或效果很簡單的卡:無特殊能力與只有結界的仲魔、只加減數值的魔裝、傷害 / 回復 / 加攻擊 / 抽牌的降魔、2 種封魔、3 種魔源;兩副預組用其中 26 種。由 agent 轉錄、使用者抽查。挑選時漏收了同樣不需要新機制的 8 張(純結界仲魔 FD-007、070、079、081;數值魔裝 FD-137、138、139、150),下一批補上 | Project Decision(使用者 2026-11-16) | 先讓引擎有足夠的卡跑完整局,其餘卡隨效果分批加入 |
+| FC-001–FC-042 屬於降魔殿 | Project Decision(使用者 2026-11-18) | 使用者確認;OCR 資料的系列標示(魔殿復活)不採用 |
+| 卡片支援順序:FD 全部 → FC → 後續系列,最終支援全部卡 | Project Decision(使用者 2026-11-18) | 使用者的目標 |
