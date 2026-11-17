@@ -1,0 +1,1458 @@
+[
+ {
+  "id": "FD-027",
+  "name_ja": "ゲンブ",
+  "name_zh": "玄武",
+  "type": "demon",
+  "attribute": "water",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-030",
+  "name_ja": "モコイ",
+  "name_zh": "莫科伊",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": [
+   "cost: red icons are small bars; counted 3 red under 2 white"
+  ]
+ },
+ {
+  "id": "FD-031",
+  "name_ja": "いっかくドラゴン",
+  "name_zh": "獨角龍",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 30,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-032",
+  "name_ja": "ネクベト",
+  "name_zh": "奈赫貝特",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 0,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-035",
+  "name_ja": "フンババ",
+  "name_zh": "芬巴巴",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 30,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-037",
+  "name_ja": "ガルーダ",
+  "name_zh": "迦樓羅",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-039",
+  "name_ja": "トロール",
+  "name_zh": "巨魔",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 50,
+  "hp": 30,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-041",
+  "name_ja": "ネコショウグン",
+  "name_zh": "貓將軍",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-042",
+  "name_ja": "マカラ",
+  "name_zh": "摩伽羅",
+  "type": "demon",
+  "attribute": "water",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-043",
+  "name_ja": "クダキツネ",
+  "name_zh": "管狐",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-047",
+  "name_ja": "バク",
+  "name_zh": "獏",
+  "type": "demon",
+  "attribute": "water",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": [
+   "attribute: blue badge kanji looks like 氷 rather than 水; mapped to water"
+  ]
+ },
+ {
+  "id": "FD-048",
+  "name_ja": "コカトリス",
+  "name_zh": "雞蛇",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": [
+   "cost: the red cost icons are faint against the red border; read as 2 red, no white"
+  ]
+ },
+ {
+  "id": "FD-049",
+  "name_ja": "サンドドラゴン",
+  "name_zh": "沙漠龍",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": [
+   "cost: red gems sit on a red border and are faint; read as 2 red, could be 1"
+  ]
+ },
+ {
+  "id": "FD-050",
+  "name_ja": "ヴェータラ",
+  "name_zh": "吠陀羅",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-053",
+  "name_ja": "ミズチ",
+  "name_zh": "蛟",
+  "type": "demon",
+  "attribute": "water",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-054",
+  "name_ja": "ギンギツネ",
+  "name_zh": "銀狐",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 40,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-055",
+  "name_ja": "クイックシルバー",
+  "name_zh": "水銀",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": [
+   "cost: 使用者 2026-11-17 確認為白 2 + 紅 2"
+  ]
+ },
+ {
+  "id": "FD-056",
+  "name_ja": "ユニコーン",
+  "name_zh": "獨角獸",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 40,
+  "hp": 10,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-059",
+  "name_ja": "キジムナー",
+  "name_zh": "木靈",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 20,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-061",
+  "name_ja": "ユキンコ",
+  "name_zh": "雪童子",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": [
+   "attribute: blue badge kanji looks like 氷 rather than 水; mapped to water"
+  ]
+ },
+ {
+  "id": "FD-062",
+  "name_ja": "シルフ",
+  "name_zh": "希爾芙",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-063",
+  "name_ja": "ヒッポウ",
+  "name_zh": "畢方",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-064",
+  "name_ja": "セキリュウ",
+  "name_zh": "赤龍",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-065",
+  "name_ja": "ビャッコ",
+  "name_zh": "白虎",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-066",
+  "name_ja": "スザク",
+  "name_zh": "朱雀",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": [
+   "cost: 1 white clear; the red gems sit on a red border and are faint; read as 3 red"
+  ]
+ },
+ {
+  "id": "FD-067",
+  "name_ja": "イフリート",
+  "name_zh": "伊弗利特",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-068",
+  "name_ja": "デュラハン",
+  "name_zh": "杜拉罕",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 60,
+  "hp": 50,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": [
+   "cost: long column; counted 6 white + 1 red, white count could be off by one"
+  ]
+ },
+ {
+  "id": "FD-069",
+  "name_ja": "コロポックル",
+  "name_zh": "克魯波克魯",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-072",
+  "name_ja": "ショック",
+  "name_zh": "夏克",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-074",
+  "name_ja": "スナッピー",
+  "name_zh": "史納比",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-075",
+  "name_ja": "バンパイア",
+  "name_zh": "吸血鬼",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-076",
+  "name_ja": "アガシオン",
+  "name_zh": "阿加希翁",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-078",
+  "name_ja": "コマイヌ",
+  "name_zh": "狛犬",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-082",
+  "name_ja": "ワイバーン",
+  "name_zh": "雙足飛龍",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-094",
+  "name_ja": "タカジョー・ゼット",
+  "name_zh": "高城澤特",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の山札の上から２枚引く。",
+  "verified": false,
+  "review_notes": [
+   "type: top-right label is faded/foil; read as 降魔 (red spell frame matches FD-111/FD-134)",
+   "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
+  ]
+ },
+ {
+  "id": "FD-100",
+  "name_ja": "タルカジャ",
+  "name_zh": "塔魯卡加",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体のアタックを＋３０する。",
+  "verified": false,
+  "review_notes": [
+   "attribute: bottom-left icon is a blue six-pointed star (hexagram) in a circle, not a gear or element icon; set null pending a rule for this icon",
+   "effect_ja: digit width (1 vs １, ３０ vs 30) not certain at this resolution"
+  ]
+ },
+ {
+  "id": "FD-110",
+  "name_ja": "ディアラハン",
+  "name_zh": "迪亞拉罕",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のダメージカウンターを全部取る。",
+  "verified": false,
+  "review_notes": [
+   "attribute: icon at bottom-left is a hexagram (six-pointed star in a circle), not a gear or element icon; set null pending confirmation of what the hexagram means"
+  ]
+ },
+ {
+  "id": "FD-111",
+  "name_ja": "スクカジャ",
+  "name_zh": "斯庫卡加",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のアタックを＋２０する。",
+  "verified": false,
+  "review_notes": [
+   "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
+  ]
+ },
+ {
+  "id": "FD-116",
+  "name_ja": "アギラオ",
+  "name_zh": "亞基拉歐",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体に熱のダメージ３０点を与える。",
+  "verified": false,
+  "review_notes": [
+   "effect_ja: digit width (1 vs １, ３０ vs 30) not certain at this resolution"
+  ]
+ },
+ {
+  "id": "FD-129",
+  "name_ja": "ブフ",
+  "name_zh": "布芙",
+  "type": "spell",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に水のダメージ１０点を与える。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-134",
+  "name_ja": "ブフーラ",
+  "name_zh": "布芙拉",
+  "type": "spell",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に水のダメージ３０点を与える。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-135",
+  "name_ja": "アギ",
+  "name_zh": "亞基",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体に熱のダメージ10点を与える。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-136",
+  "name_ja": "ディア",
+  "name_zh": "迪亞",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のダメージカウンターを１つ取る。",
+  "verified": false,
+  "review_notes": [
+   "attribute: icon at bottom-left is a hexagram (six-pointed star in a circle), not a gear or element icon; set null pending confirmation of what the hexagram means"
+  ]
+ },
+ {
+  "id": "FD-141",
+  "name_ja": "ミズチウィップ",
+  "name_zh": "蛟之鞭",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 30,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋３０、ＨＰを＋３０する。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-143",
+  "name_ja": "死神の鎌",
+  "name_zh": "死神之鐮",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": -20,
+  "hp_mod": -20,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを－２０、HPを－２０する。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-144",
+  "name_ja": "グングニル",
+  "name_zh": "岡格尼爾",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 50,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋５０、ＨＰを＋１０する。",
+  "verified": false,
+  "review_notes": [
+   "effect_ja: separator between clauses looks like '.' or '、' at this resolution; transcribed as '、'"
+  ]
+ },
+ {
+  "id": "FD-146",
+  "name_ja": "シュラの剣",
+  "name_zh": "修羅之劍",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを+20する。",
+  "verified": false,
+  "review_notes": [
+   "hp_mod: box is printed '+0', not blank; recorded 0",
+   "effect_ja: '+20' appears half-width on this card unlike other cards' full-width digits"
+  ]
+ },
+ {
+  "id": "FD-147",
+  "name_ja": "ハイドアーマー",
+  "name_zh": "皮革護甲",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 10,
+  "hp_mod": 30,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋１０、HPを＋３０する。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-148",
+  "name_ja": "神箭弓",
+  "name_zh": "神箭弓",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋２０、ＨＰを＋１０する。",
+  "verified": false,
+  "review_notes": [
+   "effect_ja: separator between clauses looks like '.' or '、' at this resolution; transcribed as '、'"
+  ]
+ },
+ {
+  "id": "FD-149",
+  "name_ja": "ゲンブの甲羅",
+  "name_zh": "玄武甲殼",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 0,
+  "hp_mod": 20,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ＨＰを＋２０する。",
+  "verified": false,
+  "review_notes": [
+   "attack_mod: box is printed '+0', not blank; recorded 0"
+  ]
+ },
+ {
+  "id": "FD-151",
+  "name_ja": "如意棒",
+  "name_zh": "如意棒",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 10,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋１０、HPを＋１０する。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-158",
+  "name_ja": "氷の勾玉",
+  "name_zh": "冰之勾玉",
+  "type": "seal",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に水のダメージ３０点を与える。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-159",
+  "name_ja": "ガードカプセル",
+  "name_zh": "防禦膠囊",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のＨＰを＋４０する。ターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "verified": false,
+  "review_notes": [
+   "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
+  ]
+ },
+ {
+  "id": "FD-161",
+  "name_ja": "マッカ",
+  "name_zh": "瑪卡",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 0,
+   "white": 3
+  },
+  "effect_ja": "魔力場からトラッシュに送って魔力〔白〕〔白〕〔白〕を手に入れる。",
+  "verified": false,
+  "review_notes": [
+   "effect_ja: the three white mana icons inside the text are written as ○○○"
+  ]
+ },
+ {
+  "id": "FD-162",
+  "name_ja": "マグネタイト",
+  "name_zh": "磁鐵礦",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "effect_ja": "魔力場の上から下に移動して魔力〔赤〕を手に入れる。",
+  "verified": false,
+  "review_notes": [
+   "effect_ja: the inline mana icon (one red gem) is written as ［赤］ placeholder"
+  ]
+ },
+ {
+  "id": "FD-163",
+  "name_ja": "魔石",
+  "name_zh": "魔石",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "effect_ja": "魔力場の上から下に移動して魔力〔青〕を手に入れる。",
+  "verified": false,
+  "review_notes": [
+   "effect_ja: inline blue-drop icon after 魔力 rendered as 〔青〕 placeholder",
+   "name hint said Life Stone in filename; printed name is 魔石"
+  ]
+ }
+]
