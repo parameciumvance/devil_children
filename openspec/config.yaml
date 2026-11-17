@@ -1,0 +1,10 @@
+schema: spec-driven
+
+context: |
+  本專案的規格制度與 brownfield 開發規則定義於 docs/specification-guide.md,進行 OpenSpec change 時必須遵循。
+  導航入口是 openspec/capability-map.md;現行設計與理由在各 capability 的 openspec/specs/<capability>/design.md。
+  規則以台灣代理版說明書《魔導指南書》為準,卡片以卡圖上的日文卡面為準,用語與實作慣例見 AGENTS.md。
+
+rules:
+  tasks:
+    - 最後一組任務依 docs/specification-guide.md §13 做 reconciliation:同步 delta spec 回主 spec;更新受影響 capability 的 design.md(含行為決定與理由,被取代的內容改寫或刪除);capability 或覆蓋程度有變時更新 openspec/capability-map.md;然後歸檔

@@ -1,0 +1,12 @@
+**/__pycache__
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+test-results/
+# 卡圖與 OCR 資料在 Google Drive,不進 git
+card
+frontend/assets/cards/

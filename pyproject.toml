@@ -1,0 +1,29 @@
+[project]
+name = "devil-children-tcg"
+version = "0.1.0"
+description = "Devil Children TCG(魔力寶貝—黑的傳承卡片遊戲)規則全自動裁決的對戰網頁"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "pillow>=10.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: 單項數秒以上的測試(自我對戰、瀏覽器),開發中可用 -m \"not slow\" 略過",
+]

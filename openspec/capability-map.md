@@ -1,0 +1,28 @@
+# Capability Map
+
+規格制度見 `docs/specification-guide.md`。本檔是導航用的概觀,詳細行為在各 capability 的 `spec.md`,設計與理由在 `design.md`。
+
+## 系統概觀
+
+Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,非官方)的對戰網頁。架構沿用 gash_card_battle:單一 Python 服務(FastAPI)提供 API 與靜態前端;遊戲規則由純 Python 引擎執行,房間狀態存在行程記憶體。
+
+| 子系統 | Capabilities |
+|---|---|
+| 遊戲核心 | `game-engine`、`card-effects` |
+| 卡片資料 | `card-data` |
+| 對戰服務 | `battle-api`、`local-test-mode`、`online-room`、`npc-opponent` |
+| 前端 | `battle-ui`、`deck-builder` |
+
+## Capabilities
+
+| Capability | 責任 | Spec 覆蓋 | Design 覆蓋 | 狀態 |
+|---|---|---|---|---|
+| `card-data` | 由卡圖轉錄的 `data/cards.json`(數值、費用、屬性、種族、日文效果文、核對狀態)、卡圖資產、預組 | None | None | 第 1 步 |
+| `game-engine` | 規則:開局、回合四階段、魔源與費用、召喚與換位、戰鬥與反擊、傷害累積與氣絕、得點與勝敗、沉睡 / 橫置、調和、合體、交涉 | None | None | 第 2 步 |
+| `local-test-mode` | 同一畫面操作雙方的自由調查模式與金手指 | None | None | 第 3 步 |
+| `battle-api` | 對局指令、視角化快照與事件、WebSocket 推送 | None | None | 第 3 步 |
+| `battle-ui` | 對戰畫面:盤面、操作與決策、行動記錄 | None | None | 第 3 步 |
+| `card-effects` | 逐卡效果(魔法、必殺、結界、降魔、魔裝、封魔) | None | None | 第 4 步起分批 |
+| `deck-builder` | 牌組構築(40 張以上、同名 ≤4、魔源不限)、瀏覽器儲存、牌組碼 | None | None | 第 5 步 |
+| `online-room` | 房號約戰、token 身分、斷線重連、觀戰 | None | None | 第 6 步 |
+| `npc-opponent` | NPC 對手的決策 | None | None | 第 7 步 |
