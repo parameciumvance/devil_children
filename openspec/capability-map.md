@@ -17,7 +17,7 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 
 | Capability | 責任 | Spec 覆蓋 | Design 覆蓋 | 狀態 |
 |---|---|---|---|---|
-| `card-data` | 由卡圖轉錄的 `data/cards.json`(數值、費用、屬性、種族、日文效果文、核對狀態)、卡圖資產、預組 | None | None | 第 1 步 |
+| `card-data` | 由卡圖轉錄的 `data/cards.json`(數值、費用、屬性、種族、日文效果文、核對狀態)、卡圖資產、預組 | `openspec/specs/card-data/spec.md` | `openspec/specs/card-data/design.md` | 已完成(56 張 FD 卡,待使用者抽查) |
 | `game-engine` | 規則:開局、回合四階段、魔源與費用、召喚與換位、戰鬥與反擊、傷害累積與氣絕、得點與勝敗、沉睡 / 橫置、調和、合體、交涉 | None | None | 第 2 步 |
 | `local-test-mode` | 同一畫面操作雙方的自由調查模式與金手指 | None | None | 第 3 步 |
 | `battle-api` | 對局指令、視角化快照與事件、WebSocket 推送 | None | None | 第 3 步 |

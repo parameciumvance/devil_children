@@ -16,5 +16,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 同步 delta spec 到 `openspec/specs/card-data/spec.md`,寫 `openspec/specs/card-data/design.md`(含六芒星=無屬性的 Inferred 決定)
-- [ ] 4.2 更新 `openspec/capability-map.md` 的 card-data 覆蓋程度,然後歸檔
+- [x] 4.1 同步 delta spec 到 `openspec/specs/card-data/spec.md`,寫 `openspec/specs/card-data/design.md`(含六芒星=無屬性的 Inferred 決定)
+- [x] 4.2 更新 `openspec/capability-map.md` 的 card-data 覆蓋程度,然後歸檔
