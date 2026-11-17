@@ -101,7 +101,10 @@ function describe(e) {
     case "seal_set": return `${pl}放置封魔(${nameOf(e.sacrifice)} 送進墓地${e.replaced ? `,換下 ${nameOf(e.replaced)}` : ""})`;
     case "demon_moved": return `${pl}的 ${nameOf(e.demon)} 移到${ZONE[e.zone]}${e.swapped ? `(與 ${nameOf(e.swapped)} 交換)` : ""}`;
     case "attack_declared": return `${pl}的 ${nameOf(e.attacker)} 攻擊${e.target ? ` ${nameOf(e.target)}` : "(對手場上沒有仲魔)"}`;
-    case "damage_dealt": return `${P(e.player)}的 ${nameOf(e.demon)} 受到 ${e.amount} 點傷害(累積 ${e.total})`;
+    case "damage_dealt": return `${P(e.player)}的 ${nameOf(e.demon)} 受到 ${e.amount} 點${ATTR[e.attribute] || ""}傷害(累積 ${e.total})`;
+    case "spell_cast": return `${pl}對 ${nameOf(e.target)} 使用降魔 ${nameOf(e.card)}`;
+    case "damage_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的傷害無效`;
+    case "damage_removed": return `${P(e.player)}的 ${nameOf(e.demon)} 取下 ${e.amount} 點傷害(累積 ${e.total})`;
     case "counterattack": return `${pl}的 ${nameOf(e.attacker)} 反擊`;
     case "attack_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的攻擊無效`;
     case "demon_fainted": return `${pl}的 ${nameOf(e.demon)} 氣絕`;
@@ -144,6 +147,7 @@ function cmdLabel(c) {
     case "harmonize": return `調和到 ${nameOf(c.target)}(${ZONE[target.zone]})`;
     case "equip": return `裝備到${P(target.player)}的 ${nameOf(c.target)}`;
     case "set_seal": return "放置封魔…";
+    case "cast_spell": return `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用`;
     case "swap": {
       if (target.zone === "battle") return "移到備戰區";
       return S.players[target.player].battle ? `與交戰區的 ${nameOf(S.players[target.player].battle.uid)} 交換` : "移到交戰區";
@@ -380,7 +384,7 @@ function showDetail(uid) {
     rows.push(["能力", a.kind === "barrier" ? `結界${ATTR[a.barrier_attribute]}` : `${a.kind === "magic" ? "魔法" : "必殺"} ${a.name || ""}`]);
   }
   if (def.source_gain) rows.push(["魔力", costText(def.source_gain)]);
-  const unsupported = def.type === "spell" || (def.ability && def.ability.kind !== "barrier") || (def.type === "seal")
+  const unsupported = !def.implemented
     ? el("p", { class: "muted" }, def.type === "seal" ? "封魔的發動效果尚未支援(可以放置)" : "此卡效果尚未支援")
     : null;
   $("#detail").replaceChildren(...[

@@ -110,6 +110,7 @@ def test_first_player_without_source_turn_ends(decks):
 
 @pytest.mark.slow
 def test_random_self_play_finishes(decks):
+    casts = 0
     for seed in range(30):
         g = new_game(decks, seed=seed)
         r = random.Random(seed)
@@ -121,3 +122,5 @@ def test_random_self_play_finishes(decks):
             submit(g, r.choice(non_end if non_end and r.random() > 0.1 else cmds))
         assert g.state.phase == "game_over", seed
         assert g.state.win_reason in ("score", "deck_out")
+        casts += sum(e["type"] == "spell_cast" for e in g.log)
+    assert casts > 0                                         # 自我對戰確實用到降魔

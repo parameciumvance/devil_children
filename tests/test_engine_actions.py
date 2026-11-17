@@ -131,7 +131,9 @@ def test_swap_battle_to_full_bench_rejected(board):
 
 
 def test_effect_cards_unsupported(board):
-    spell = board.hand(0, "FD-135")
-    board.reject("effect.unsupported", type="cast_spell", card=spell)
+    board.mana(0, BLUE, BLUE)
+    target = board.demon(1, MIZUCHI)
+    spell = board.hand(0, "FD-100")                         # タルカジャ:尚未登記
+    board.reject("effect.unsupported", type="cast_spell", card=spell, target=target.uid)
     board.reject("effect.unsupported", type="use_magic", demon=1)
     board.reject("command.unknown", type="dance")

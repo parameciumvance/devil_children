@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ..cards import load_cards, load_decks
+from ..engine.effects import is_implemented
 from ..engine import IllegalCommand, new_game, submit
 from . import debug
 from .rooms import RoomError, RoomStore
@@ -57,7 +58,7 @@ def get_decks():
 
 @app.get("/api/cards")
 def get_cards():
-    return [asdict(c) for c in load_cards().values()]
+    return [dict(asdict(c), implemented=is_implemented(c)) for c in load_cards().values()]
 
 
 @app.post("/api/rooms")
