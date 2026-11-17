@@ -1,4 +1,4 @@
-"""規則引擎:開局、回合流程、行動與戰鬥。卡片效果尚未支援(見 game-engine design)。"""
+"""規則引擎:開局、回合流程、行動與戰鬥。卡片效果由 effects 登記;未登記的效果尚未支援(見 game-engine design)。"""
 from __future__ import annotations
 
 import copy
@@ -6,6 +6,7 @@ import random
 from collections import Counter
 
 from ..cards import CardDef, Deck, Mana, load_cards, validate_deck
+from .effects import ANY_DEMON, SPELLS
 from .errors import IllegalCommand
 from .payment import auto_payment, pay, resolve_payment
 from .state import (
@@ -13,7 +14,7 @@ from .state import (
     CardInst, Demon, Game, GameState, PlayerState,
 )
 
-UNSUPPORTED = {"cast_spell", "use_magic", "fusion", "negotiate"}
+UNSUPPORTED = {"use_magic", "fusion", "negotiate"}
 
 
 # ---------------------------------------------------------------- 建立對局
@@ -190,7 +191,7 @@ def _faint(game: Game, batch: list[dict], controller: int, d: Demon, scorer: int
 
 
 def _check_faint(game: Game, batch: list[dict], d: Demon, cause: int) -> bool:
-    """戰鬥以外的數值變化後檢查氣絕。得點給造成的玩家;讓自己的仲魔氣絕時無人得分(Pending Confirmation)。"""
+    """戰鬥以外的數值變化或效果傷害後檢查氣絕。得點給造成的玩家;讓自己的仲魔氣絕時無人得分(Project Decision)。"""
     found = game.find_demon(d.uid)
     if found is None or d.damage < game.hp_of(d):
         return False
@@ -286,6 +287,35 @@ def _set_seal(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     game.emit(batch, "seal_set", player=player, sacrifice=sac, replaced=old)
 
 
+def _spell_targets(game: Game, effect) -> list[Demon]:
+    assert effect.target == ANY_DEMON
+    return [d for ps in game.state.players for d in ps.demons()]
+
+
+def _check_spell(game: Game, effect, ctx: dict) -> None:
+    if ctx["target"] not in [d.uid for d in _spell_targets(game, effect)]:
+        raise IllegalCommand("target.invalid", "目標必須是場上的仲魔")
+    for step in effect.steps:
+        step.check(game, ctx)
+
+
+def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
+    ps = game.state.players[player]
+    uid = cmd.get("card")
+    card = _from_hand(game, player, uid, "spell")
+    effect = SPELLS.get(card.id)
+    if effect is None:
+        raise IllegalCommand("effect.unsupported", "這張降魔的效果尚未支援")
+    ctx = {"player": player, "source": uid, "target": cmd.get("target")}
+    _check_spell(game, effect, ctx)
+    pay(game, batch, player, resolve_payment(game, player, card.cost, cmd.get("payment")))
+    ps.hand.remove(uid)
+    game.emit(batch, "spell_cast", player=player, card=uid, target=ctx["target"])
+    for step in effect.steps:
+        step.run(game, batch, ctx)
+    game.state.players[game.owner(uid)].trash.append(uid)
+
+
 def _swap(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     ps = game.state.players[player]
     target = _own_demon(game, player, cmd.get("target"))
@@ -354,7 +384,7 @@ def _strike(game: Game, batch: list[dict], striker_player: int, striker: Demon,
     amount = game.attack_of(striker)
     target.damage += amount
     game.emit(batch, "damage_dealt", player=target_player, demon=target.uid, amount=amount,
-              total=target.damage, by=striker.uid)
+              total=target.damage, by=striker.uid, attribute=game.attribute_of(striker))
     if target.damage >= game.hp_of(target):
         _faint(game, batch, target_player, target, striker_player)
         return True
@@ -367,6 +397,7 @@ ACTIONS = {
     "harmonize": _harmonize,
     "equip": _equip,
     "set_seal": _set_seal,
+    "cast_spell": _cast_spell,
     "swap": _swap,
     "attack": _attack,
     "end_turn": _end_turn_cmd,
@@ -401,6 +432,9 @@ def legal_commands(game: Game) -> list[dict]:
                         if game.card(d.uid).name_ja == card.name_ja and len(d.stack) < STACK_LIMIT]
         elif card.type == "equip" and auto_payment(game, p, card.cost) is not None:
             out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()]
+        elif card.type == "spell" and card.id in SPELLS and auto_payment(game, p, card.cost) is not None:
+            out += [{"type": "cast_spell", "card": u, "target": d.uid}
+                    for d in _spell_targets(game, SPELLS[card.id]) if _passes(game, SPELLS[card.id], p, u, d.uid)]
         elif card.type == "seal" and (ps.mana_up or ps.mana_down):
             out.append({"type": "set_seal", "card": u, "sacrifice": (ps.mana_down or ps.mana_up)[0]})
     for d in ps.bench:
@@ -414,3 +448,11 @@ def legal_commands(game: Game) -> list[dict]:
             out += [{"type": "attack", "target": d.uid} for d in opp.bench]
     out.append({"type": "end_turn"})
     return [dict(c, player=p) for c in out]
+
+
+def _passes(game: Game, effect, player: int, source: int, target: int) -> bool:
+    try:
+        _check_spell(game, effect, {"player": player, "source": source, "target": target})
+    except IllegalCommand:
+        return False
+    return True

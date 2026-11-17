@@ -7,7 +7,7 @@
 - `new_game(decks, seed, db, first_player=None)`:驗證牌組、指派 uid、洗牌、發 7 張、決定先攻並開始第一回合。開局事件放在 `game.log`。
 - `submit(game, cmd) -> events`:執行一個指令並回傳事件清單。非法指令拋出 `IllegalCommand(code)`,狀態與亂數產生器還原成送出前(先深複製快照)。
 - `awaited_player(game)`:目前該誰下指令;`legal_commands(game)`:列出目前合法的指令(自我對戰、NPC 與介面提示用)。
-- 模組:`state.py`(狀態與數值計算)、`payment.py`(付費檢查與自動挑選)、`engine.py`(回合流程與行動)、`errors.py`。
+- 模組:`state.py`(狀態與數值計算)、`payment.py`(付費檢查與自動挑選)、`engine.py`(回合流程與行動)、`effects/`(卡片效果的登記表與節點,見 card-effects design)、`errors.py`。
 
 ### 狀態模型
 
@@ -28,7 +28,8 @@
 | `swap` | `target` | 交戰區與指定的備戰區仲魔交換;交戰區空著時把它移上去;指定交戰區仲魔且備戰區有空位時移到備戰區 |
 | `attack` | `target?` | 攻擊;只有攻擊備戰區時要指定 |
 | `end_turn` | | 不攻擊,結束回合 |
-| `cast_spell` / `use_magic` / `fusion` / `negotiate` | | 本 change 一律拒絕:`effect.unsupported` |
+| `cast_spell` | `card`, `target`, `payment?` | 使用降魔;`target` 是場上任一仲魔 |
+| `use_magic` / `fusion` / `negotiate` | | 一律拒絕:`effect.unsupported` |
 
 `card` / `target` / `payment` / `sacrifice` 都是 uid。
 
@@ -44,14 +45,21 @@
 - 先攻首回合:不抽牌;進入回合進行時手牌沒有魔源就自動結束回合;有魔源時,在放置魔源之前,除 `place_source` 以外的指令一律 `first_turn.source_first`(包含 `end_turn`)。
 - 指令檢查順序:`game.over` → `command.player` → `turn.not_yours` → 未知 / 未支援指令 → `first_turn.source_first` → 各行動自己的檢查。
 
+### 降魔
+
+- `cast_spell` 的檢查全在付費之前:卡在手牌(`card.not_in_hand`)→ 是降魔(`card.wrong_type`)→ 已登記(`effect.unsupported`)→ 目標在範圍內(`target.invalid`)→ 各效果節點的 `check`。所以付不起且目標不合法時回 `target.invalid`。
+- 結算順序:付費 → 從手牌移除 → `spell_cast {player, card, target}` → 依序執行效果節點 → 降魔送進所有者的墓地。使用降魔不結束回合。
+- `legal_commands` 對每張已登記、自動付費付得起的降魔,列出每個通過檢查的目標各一個 `cast_spell`。
+
 ### 數值與氣絕
 
 - 攻擊力、HP、得點 = 疊放的每張卡相加 + 魔裝加減值;攻擊力最低 0。
-- 累積傷害 ≥ HP 時氣絕:疊放的卡與魔裝回各自所有者的墓地,得點給造成氣絕的玩家(戰鬥中是攻擊 / 反擊的一方,魔裝是裝備的玩家;讓自己的仲魔氣絕時沒有人得分)。得點 ≥ 20 立即勝利。
+- 累積傷害 ≥ HP 時氣絕:疊放的卡與魔裝回各自所有者的墓地,得點給造成氣絕的玩家(戰鬥中是攻擊 / 反擊的一方,魔裝是裝備的玩家,效果是使用者;讓自己的仲魔氣絕時沒有人得分)。得點 ≥ 20 立即勝利。
+- 傷害事件 `damage_dealt` 帶 `attribute`:戰鬥是攻擊仲魔的屬性,效果是效果文寫的屬性。【結界X】使 X 屬性的攻擊、反擊與效果傷害都無效(戰鬥發 `attack_nullified`,效果發 `damage_nullified`)。
 
 ### 尚未支援
 
-降魔、魔法、必殺、封魔發動、合體、交涉的指令一律回 `effect.unsupported`。戰鬥目前一次結算完;加入效果系統時要拆成「宣告攻擊 → 必殺 / 封魔時機 → 結算」並以 `GameState.pending` 詢問玩家。
+尚未登記效果的降魔,以及魔法、必殺、封魔發動、合體、交涉的指令一律回 `effect.unsupported`。戰鬥目前一次結算完;加入效果系統時要拆成「宣告攻擊 → 必殺 / 封魔時機 → 結算」並以 `GameState.pending` 詢問玩家。
 
 ## 行為決定與理由
 
@@ -68,6 +76,6 @@
 | 攻擊後即進入回合結束,不能再行動 | Project Decision(使用者 2026-11-17) | 回合流程是 回合進行 → 戰鬥 → 回合結束 的固定順序 |
 | 沉睡 / 橫置在**控制者**的回合開始時回復 | Project Decision(使用者 2026-11-17) | 回合開始的四步驟是對回合玩家的場面描述 |
 | 魔裝可以裝備在對手的仲魔上 | Project Decision(使用者 2026-11-17) | 說明書「裝備在仲魔身上」沒有限定;死神の鎌(-20 / -20)只有裝在對手身上才有意義 |
-| 魔裝使仲魔在戰鬥以外氣絕時,由裝備的玩家得到得點(裝備自己的仲魔時無人得分) | Project Decision(使用者 2026-11-17) | 說明書沒有提到;降魔等效果造成的戰鬥外氣絕沿用同一條 |
+| 魔裝或效果使仲魔在戰鬥以外氣絕時,由裝備 / 使用的玩家得到得點(讓自己的仲魔氣絕時無人得分) | Project Decision(使用者 2026-11-17) | 說明書沒有提到 |
 | 攻擊力最低為 0 | Project Decision(使用者 2026-11-17) | 卡面有攻擊力 0 的仲魔(ネクベト),沒有負的攻擊力 |
 | 沒有手牌上限 | Project Decision(使用者 2026-11-17) | 說明書沒有手牌上限 |

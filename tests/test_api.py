@@ -123,6 +123,16 @@ def test_decks_and_cards(client):
     assert cards["FD-053"]["cost"] == {"red": 1, "blue": 0, "white": 1} and cards["FD-053"]["name_ja"] == "ミズチ"
 
 
+def test_cards_implemented(client):
+    cards = {c["id"]: c for c in client.get("/api/cards").json()}
+    assert cards["FD-135"]["implemented"] is True                # アギ
+    assert cards["FD-100"]["implemented"] is False               # タルカジャ:尚未登記
+    assert cards["FD-053"]["implemented"] is True                # 香草仲魔
+    assert cards["FD-042"]["implemented"] is True                # 結界仲魔
+    assert cards["FD-162"]["implemented"] is True                # 魔源
+    assert cards["FD-158"]["implemented"] is False               # 封魔:發動尚未實作
+
+
 def test_index_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "text/html" in r.headers["content-type"]
