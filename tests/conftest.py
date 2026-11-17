@@ -1,0 +1,83 @@
+"""引擎測試的盤面工具:從空場開始,把指定的卡直接放進指定區域。"""
+from __future__ import annotations
+
+import copy
+
+import pytest
+
+from devil.cards import load_decks
+from devil.engine import Demon, Game, IllegalCommand, new_game, submit
+from devil.engine.state import CardInst
+
+RED, BLUE, COIN = "FD-162", "FD-163", "FD-161"
+
+
+class Board:
+    def __init__(self, game: Game):
+        self.g = game
+
+    @property
+    def st(self):
+        return self.g.state
+
+    def p(self, i: int):
+        return self.g.state.players[i]
+
+    def new(self, player: int, card_id: str) -> int:
+        uid = max(self.g.cards) + 1
+        self.g.cards[uid] = CardInst(uid, card_id, player)
+        return uid
+
+    def hand(self, player: int, card_id: str) -> int:
+        uid = self.new(player, card_id)
+        self.p(player).hand.append(uid)
+        return uid
+
+    def mana(self, player: int, *card_ids: str, down: bool = False) -> list[int]:
+        uids = [self.new(player, c) for c in card_ids]
+        (self.p(player).mana_down if down else self.p(player).mana_up).extend(uids)
+        return uids
+
+    def demon(self, player: int, card_id: str, zone: str = "battle", *, extra: int = 0, **kw) -> Demon:
+        uid = self.new(player, card_id)
+        d = Demon(uid=uid, stack=[uid] + [self.new(player, card_id) for _ in range(extra)], **kw)
+        if zone == "battle":
+            self.p(player).battle = d
+        else:
+            self.p(player).bench.append(d)
+        return d
+
+    def do(self, **cmd) -> list[dict]:
+        cmd.setdefault("player", self.st.turn_player)
+        return submit(self.g, cmd)
+
+    def reject(self, code: str, **cmd) -> None:
+        before = copy.deepcopy(self.g.state)
+        with pytest.raises(IllegalCommand) as exc:
+            self.do(**cmd)
+        assert exc.value.code == code
+        assert self.g.state == before
+
+
+def types(events: list[dict]) -> list[str]:
+    return [e["type"] for e in events]
+
+
+@pytest.fixture
+def decks():
+    d = load_decks()
+    return d["trial-heat"].card_ids(), d["trial-water-wind"].card_ids()
+
+
+@pytest.fixture
+def board(decks) -> Board:
+    """玩家 0 的第 3 回合,雙方手牌、魔力場、場面都清空,牌堆保留。"""
+    g = new_game(decks, seed=1, first_player=0)
+    st = g.state
+    st.turn, st.turn_player, st.must_place_source = 3, 0, False
+    for ps in st.players:
+        ps.hand.clear()
+        ps.mana_up.clear()
+        ps.mana_down.clear()
+        ps.source_placed = False
+    return Board(g)
