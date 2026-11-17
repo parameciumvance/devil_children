@@ -1,0 +1,82 @@
+"""視角過濾的唯一位置:送出伺服器的快照與事件都經過這裡。
+
+viewer:0 / 1(玩家視角)或 "all"(全知,本機房)。
+"""
+from __future__ import annotations
+
+from ..engine import Demon, Game, awaited_player, legal_commands
+
+Viewer = int | str
+
+
+def _sees_private(viewer: Viewer, player: int) -> bool:
+    return viewer == "all" or viewer == player
+
+
+def _card(game: Game, uid: int) -> dict:
+    return {"uid": uid, "card": game.cards[uid].card_id}
+
+
+def _demon(game: Game, d: Demon) -> dict:
+    return {
+        "uid": d.uid,
+        "cards": [game.cards[u].card_id for u in d.stack],
+        "equips": [_card(game, u) for u in d.equips],
+        "damage": d.damage,
+        "status": d.status,
+        "attack": game.attack_of(d),
+        "hp": game.hp_of(d),
+        "score": game.score_of(d),
+        "attribute": game.attribute_of(d),
+        "barrier": game.barrier_of(d),
+    }
+
+
+def _player(game: Game, p: int, viewer: Viewer) -> dict:
+    ps = game.state.players[p]
+    private = _sees_private(viewer, p)
+    if ps.seal is None:
+        seal = None
+    elif private:
+        seal = _card(game, ps.seal)
+    else:
+        seal = {"hidden": True}
+    return {
+        "hand": [_card(game, u) for u in ps.hand] if private else {"count": len(ps.hand)},
+        "deck_count": len(ps.deck),
+        "trash": [_card(game, u) for u in ps.trash],
+        "mana_up": [_card(game, u) for u in ps.mana_up],
+        "mana_down": [_card(game, u) for u in ps.mana_down],
+        "battle": _demon(game, ps.battle) if ps.battle else None,
+        "bench": [_demon(game, d) for d in ps.bench],
+        "seal": seal,
+        "score": ps.score,
+    }
+
+
+def snapshot(game: Game, viewer: Viewer) -> dict:
+    st = game.state
+    awaited = awaited_player(game)
+    legal = legal_commands(game) if awaited is not None and _sees_private(viewer, awaited) else []
+    return {
+        "viewer": viewer,
+        "turn": st.turn,
+        "turn_player": st.turn_player,
+        "first_player": st.first_player,
+        "phase": st.phase,
+        "must_place_source": st.must_place_source,
+        "winner": st.winner,
+        "win_reason": st.win_reason,
+        "awaited": awaited,
+        "players": [_player(game, p, viewer) for p in (0, 1)],
+        "legal": legal,
+    }
+
+
+def filter_events(events: list[dict], viewer: Viewer) -> list[dict]:
+    out = []
+    for e in events:
+        if e["type"] == "card_drawn" and not _sees_private(viewer, e["player"]):
+            e = {k: v for k, v in e.items() if k != "card"}
+        out.append(e)
+    return out

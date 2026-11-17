@@ -1,0 +1,526 @@
+/* Devil Children TCG:本機雙方對戰畫面。
+ * 規則判斷一律在伺服器:可做的動作只取自快照的 legal(見 battle-ui spec)。
+ */
+"use strict";
+
+const SESSION_KEY = "dc-local-room";
+const ATTR = { holy: "聖", dark: "闇", heat: "熱", wind: "風", water: "水" };
+const ZONE = { battle: "交戰區", bench: "備戰區" };
+const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
+const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
+const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完" };
+const SOURCE_CHIP = { "FD-162": ["紅", "red"], "FD-163": ["藍", "blue"], "FD-161": ["金", "coin"] };
+
+let CARDS = {};          // 卡號 → 卡片定義
+let SESSION = null;      // {code, tokens: [t0, t1]}
+let S = null;            // 目前快照
+const UIDS = {};         // uid → 卡號(累積自每次快照,行動記錄用)
+let selected = null;     // 目前選取的 uid
+
+const $ = (sel) => document.querySelector(sel);
+const P = (i) => `玩家 ${i + 1}`;
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+// ------------------------------------------------------------------ API
+
+async function api(method, path, body, token) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["X-Player-Token"] = token;
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.message || `HTTP ${res.status}`);
+    err.code = data.code || (Array.isArray(data.detail) ? "request.invalid" : `http.${res.status}`);
+    throw err;
+  }
+  return data;
+}
+
+function anyToken() { return SESSION.tokens[0]; }
+
+// ------------------------------------------------------------------ 卡名與 uid
+
+function cardOf(uid) { return CARDS[UIDS[uid]]; }
+function nameOfCard(id) { return CARDS[id] ? CARDS[id].name_ja : id; }
+function nameOf(uid) { const c = cardOf(uid); return c ? c.name_ja : `#${uid}`; }
+
+function rememberUids(state) {
+  const add = (c) => { if (c && c.uid !== undefined && c.card) UIDS[c.uid] = c.card; };
+  for (const p of state.players) {
+    if (Array.isArray(p.hand)) p.hand.forEach(add);
+    [p.trash, p.mana_up, p.mana_down].forEach((l) => l.forEach(add));
+    add(p.seal);
+    for (const d of [p.battle, ...p.bench]) {
+      if (!d) continue;
+      UIDS[d.uid] = d.cards[0];
+      d.equips.forEach(add);
+    }
+  }
+}
+
+function demonByUid(uid) {
+  for (let p = 0; p < 2; p++) {
+    const ps = S.players[p];
+    if (ps.battle && ps.battle.uid === uid) return { player: p, zone: "battle", demon: ps.battle };
+    const d = ps.bench.find((x) => x.uid === uid);
+    if (d) return { player: p, zone: "bench", demon: d };
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------ 行動記錄
+
+function describe(e) {
+  const pl = e.player !== undefined && e.player !== null ? P(e.player) : "";
+  switch (e.type) {
+    case "first_player_decided": return `${pl}先攻(${e.reason === "random" ? "隨機決定" : "指定"})`;
+    case "turn_started": return { text: `第 ${e.turn} 回合:${pl}`, cls: "turn" };
+    case "turn_ended": return null;
+    case "mana_returned": return `${pl}下魔力場的 ${e.sources.length} 張魔源回到上魔力場`;
+    case "demon_status": return `${pl}的 ${nameOf(e.demon)} ${e.status === "ready" ? "回復" : "從沉睡變為橫置"}`;
+    case "card_drawn": return `${pl}抽了 ${e.card !== undefined ? nameOf(e.card) : "一張卡"}`;
+    case "first_turn_no_source": return `${pl}手牌沒有魔源,首回合直接結束`;
+    case "source_placed": return `${pl}放置魔源 ${nameOf(e.card)}`;
+    case "mana_paid": return `${pl}支付:${e.sources.map(nameOf).join("、")}`;
+    case "demon_summoned": return `${pl}召喚 ${nameOf(e.card)} 到${ZONE[e.zone]}`;
+    case "demon_harmonized": return `${pl}將 ${nameOf(e.card)} 調和到 ${nameOf(e.demon)}(共 ${e.count} 張)`;
+    case "demon_equipped": return `${pl}把 ${nameOf(e.card)} 裝備到${P(e.controller)}的 ${nameOf(e.demon)}`;
+    case "seal_set": return `${pl}放置封魔(${nameOf(e.sacrifice)} 送進墓地${e.replaced ? `,換下 ${nameOf(e.replaced)}` : ""})`;
+    case "demon_moved": return `${pl}的 ${nameOf(e.demon)} 移到${ZONE[e.zone]}${e.swapped ? `(與 ${nameOf(e.swapped)} 交換)` : ""}`;
+    case "attack_declared": return `${pl}的 ${nameOf(e.attacker)} 攻擊${e.target ? ` ${nameOf(e.target)}` : "(對手場上沒有仲魔)"}`;
+    case "damage_dealt": return `${P(e.player)}的 ${nameOf(e.demon)} 受到 ${e.amount} 點傷害(累積 ${e.total})`;
+    case "counterattack": return `${pl}的 ${nameOf(e.attacker)} 反擊`;
+    case "attack_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的攻擊無效`;
+    case "demon_fainted": return `${pl}的 ${nameOf(e.demon)} 氣絕`;
+    case "score_gained": return `${pl}得到 ${e.amount} 點(合計 ${e.total})`;
+    case "battle_ended": return null;
+    case "game_over": return { text: `${P(e.winner)}勝利(${WIN_REASON[e.reason] || e.reason})`, cls: "turn" };
+    case "debug_edit": return { text: `[金手指] ${describeDebug(e)}`, cls: "debug" };
+    default: return `${e.type} ${JSON.stringify(e)}`;
+  }
+}
+
+function describeDebug(e) {
+  switch (e.op) {
+    case "add_to_hand": return `${P(e.player)}手牌加入 ${nameOfCard(e.card_id)}`;
+    case "add_mana": return `${P(e.player)}上魔力場加入 ${nameOfCard(e.card_id)}`;
+    case "set_score": return `${P(e.player)}得點設為 ${e.score}`;
+    case "set_damage": return `${P(e.player)}的 ${nameOf(e.demon)} 傷害設為 ${e.damage}`;
+    default: return e.op;
+  }
+}
+
+function appendLog(events) {
+  const log = $("#log");
+  for (const e of events) {
+    const d = describe(e);
+    if (!d) continue;
+    const item = typeof d === "string" ? { text: d } : d;
+    log.append(el("li", { class: item.cls || "" }, item.text));
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+// ------------------------------------------------------------------ 合法動作
+
+function cmdLabel(c) {
+  const target = c.target !== undefined ? demonByUid(c.target) : null;
+  switch (c.type) {
+    case "place_source": return "放置魔源";
+    case "summon": return `召喚到${ZONE[c.zone]}`;
+    case "harmonize": return `調和到 ${nameOf(c.target)}(${ZONE[target.zone]})`;
+    case "equip": return `裝備到${P(target.player)}的 ${nameOf(c.target)}`;
+    case "set_seal": return "放置封魔…";
+    case "swap": {
+      if (target.zone === "battle") return "移到備戰區";
+      return S.players[target.player].battle ? `與交戰區的 ${nameOf(S.players[target.player].battle.uid)} 交換` : "移到交戰區";
+    }
+    case "attack": {
+      if (c.target !== undefined) return `攻擊備戰區的 ${nameOf(c.target)}`;
+      const opp = S.players[1 - S.turn_player];
+      return opp.battle ? `攻擊 ${nameOf(opp.battle.uid)}` : "攻擊(對手場上沒有仲魔,直接得點)";
+    }
+    default: return c.type;
+  }
+}
+
+function actionsFor(uid) {
+  const own = S.players[S.turn_player];
+  return S.legal.filter((c) => {
+    if (c.type === "end_turn") return false;
+    if (c.card === uid) return true;
+    if (c.type === "swap") return c.target === uid;
+    if (c.type === "attack") return own.battle && own.battle.uid === uid;
+    return false;
+  });
+}
+
+function sealSacrificeMenu(cmd, x, y) {
+  const own = S.players[S.turn_player];
+  const items = [...own.mana_up, ...own.mana_down].map((s) => ({
+    label: `${nameOfCard(s.card)}(${own.mana_up.includes(s) ? "上" : "下"}魔力場)`,
+    fn: () => send({ ...cmd, sacrifice: s.uid }),
+  }));
+  openMenu(x, y, "選擇送進墓地的魔源", items);
+}
+
+function onCardClick(uid, ev) {
+  ev.stopPropagation();
+  selected = uid;
+  showDetail(uid);
+  renderBoard();
+  if (!$("#debug").hidden) renderDebug();
+  const acts = actionsFor(uid);
+  if (!acts.length) { closeMenu(); return; }
+  const { clientX: x, clientY: y } = ev;
+  openMenu(x, y, nameOf(uid), acts.map((c) => ({
+    label: cmdLabel(c),
+    fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)),
+  })));
+}
+
+async function send(cmd) {
+  closeMenu();
+  const { player, ...command } = cmd;
+  try {
+    const data = await api("POST", `/api/rooms/${SESSION.code}/commands`, { command }, SESSION.tokens[player]);
+    applyUpdate(data.state, data.events);
+  } catch (err) {
+    toast(`${err.message}(${err.code})`);
+  }
+}
+
+// ------------------------------------------------------------------ 浮動選單、提示、對話框
+
+function openMenu(x, y, title, items) {
+  const menu = $("#menu");
+  menu.replaceChildren(el("div", { class: "title" }, title),
+    ...items.map((it) => el("button", { onclick: (e) => { e.stopPropagation(); it.fn(); } }, it.label)));
+  menu.hidden = false;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = `${Math.min(x, window.innerWidth - w - 8)}px`;
+  menu.style.top = `${Math.min(y, window.innerHeight - h - 8)}px`;
+}
+function closeMenu() { $("#menu").hidden = true; }
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+function openModal(...content) {
+  $("#modal-body").replaceChildren(...content.filter((c) => c !== null && c !== undefined));
+  $("#modal").hidden = false;
+}
+function closeModal() { $("#modal").hidden = true; }
+
+// ------------------------------------------------------------------ 卡片元件
+
+function cardImg(cardId, extraClass = "") {
+  const def = CARDS[cardId];
+  const node = el("div", { class: `card ${extraClass}`, title: def ? `${def.name_ja}(${def.name_zh})` : cardId });
+  const img = el("img", { src: `/assets/cards/${cardId}.webp`, alt: def ? def.name_ja : cardId, loading: "lazy" });
+  img.addEventListener("error", () => img.replaceWith(el("div", { class: "fallback" }, def ? def.name_ja : cardId)));
+  node.append(img);
+  return node;
+}
+
+function cardNode(c) {
+  const node = cardImg(c.card);
+  if (actionsFor(c.uid).length) node.classList.add("playable");
+  if (selected === c.uid) node.classList.add("selected");
+  node.addEventListener("click", (ev) => onCardClick(c.uid, ev));
+  return node;
+}
+
+function demonNode(d) {
+  const node = cardImg(d.cards[0]);
+  if (actionsFor(d.uid).length) node.classList.add("playable");
+  if (selected === d.uid) node.classList.add("selected");
+  node.addEventListener("click", (ev) => onCardClick(d.uid, ev));
+  const left = d.hp - d.damage;
+  const badges = [];
+  if (d.cards.length > 1) badges.push(el("span", { class: "badge" }, `調和 ×${d.cards.length}`));
+  if (STATUS[d.status]) badges.push(el("span", { class: "badge status" }, STATUS[d.status]));
+  if (d.barrier) badges.push(el("span", { class: "badge" }, `結界${ATTR[d.barrier]}`));
+  for (const e of d.equips) {
+    badges.push(el("span", { class: "badge equip", onclick: (ev) => { ev.stopPropagation(); selected = e.uid; showDetail(e.uid); } },
+      nameOfCard(e.card)));
+  }
+  return el("div", { class: `demon ${d.status}` },
+    node,
+    el("div", { class: "stats" }, `攻 ${d.attack} / HP ${left}`, d.damage ? el("span", { class: "dmg" }, `(傷 ${d.damage})`) : "", ` ・${d.score} 點`),
+    el("div", { class: "badges" }, badges));
+}
+
+function sourceChip(c) {
+  const [text, cls] = SOURCE_CHIP[c.card] || [nameOfCard(c.card), ""];
+  const chip = el("span", { class: `badge chip-${cls}`, title: nameOfCard(c.card) }, text);
+  chip.style.cursor = "pointer";
+  chip.addEventListener("click", (ev) => onCardClick(c.uid, ev));
+  return chip;
+}
+
+// ------------------------------------------------------------------ 盤面
+
+function renderSide(p) {
+  const ps = S.players[p];
+  const side = $(`#side-${p}`);
+  side.classList.toggle("active", S.phase !== "game_over" && S.turn_player === p);
+  const seal = ps.seal ? (ps.seal.hidden ? el("div", { class: "card mini back", title: "封魔(蓋著)" }) : cardNode(ps.seal)) : el("span", { class: "muted" }, "無");
+  if (ps.seal && !ps.seal.hidden) seal.classList.add("mini");
+  const info = el("div", { class: "info" },
+    el("span", { class: "name" }, P(p), S.first_player === p ? "(先攻)" : ""),
+    el("span", { class: "score" }, `得點 ${ps.score} / 20`),
+    el("span", {}, `牌堆 ${ps.deck_count}`),
+    el("button", { onclick: () => showTrash(p) }, `墓地 ${ps.trash.length}`),
+    el("span", { class: "pile" }, "封魔", seal));
+  const field = el("div", { class: "field" },
+    el("div", { class: "zone battle" }, el("span", { class: "label" }, "交戰區"),
+      el("div", { class: "slots" }, ps.battle ? demonNode(ps.battle) : el("span", { class: "muted" }, "空"))),
+    el("div", { class: "zone bench" }, el("span", { class: "label" }, "備戰區"),
+      el("div", { class: "slots" }, ps.bench.length ? ps.bench.map(demonNode) : el("span", { class: "muted" }, "空"))));
+  const mana = el("div", { class: "mana" },
+    el("div", { class: "zone" }, el("span", { class: "label" }, `上魔力場 ${manaSummary(ps.mana_up)}`),
+      el("div", { class: "row" }, ps.mana_up.map(sourceChip))),
+    el("div", { class: "zone" }, el("span", { class: "label" }, `下魔力場(已使用)${ps.mana_down.length} 張`),
+      el("div", { class: "row" }, ps.mana_down.map(sourceChip))));
+  const handCards = Array.isArray(ps.hand) ? ps.hand.map(cardNode)
+    : Array.from({ length: ps.hand.count }, () => el("div", { class: "card back" }));
+  const hand = el("div", { class: "hand zone" }, el("span", { class: "label" }, `手牌 ${handCards.length}`),
+    el("div", { class: "slots" }, handCards));
+  side.replaceChildren(info, field, mana, hand);
+}
+
+function manaSummary(list) {
+  const n = { red: 0, blue: 0, white: 0 };
+  for (const c of list) {
+    const g = CARDS[c.card] && CARDS[c.card].source_gain;
+    if (g) { n.red += g.red; n.blue += g.blue; n.white += g.white; }
+  }
+  return `(紅 ${n.red}・藍 ${n.blue}・白 ${n.white})`;
+}
+
+function renderBoard() {
+  renderSide(0);
+  renderSide(1);
+}
+
+function render() {
+  renderBoard();
+  const over = S.phase === "game_over";
+  $("#turn-info").textContent = over ? `對局結束:${P(S.winner)}勝利` : `第 ${S.turn} 回合 ・ ${P(S.turn_player)}的回合`;
+  $("#hint").textContent = over ? "" : S.must_place_source ? "先攻首回合:請先放置魔源" : "";
+  $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
+  if (over) {
+    openModal(el("div", { class: "gameover" }, `${P(S.winner)}勝利`),
+      el("p", {}, `勝因:${WIN_REASON[S.win_reason] || S.win_reason}`),
+      el("button", { onclick: closeModal }, "查看盤面"), " ",
+      el("button", { class: "primary", onclick: leave }, "回首頁"));
+  }
+  if (!$("#debug").hidden) renderDebug();
+}
+
+function applyUpdate(state, events) {
+  S = state;
+  rememberUids(state);
+  appendLog(events);
+  render();
+}
+
+function showTrash(p) {
+  const list = S.players[p].trash;
+  openModal(el("h3", {}, `${P(p)}的墓地(${list.length})`),
+    el("div", { class: "grid" }, list.length ? list.map((c) => {
+      const n = cardImg(c.card);
+      n.addEventListener("click", () => showDetail(c.uid));
+      return n;
+    }) : el("span", { class: "muted" }, "空")),
+    el("p", {}, el("button", { onclick: closeModal }, "關閉")));
+}
+
+// ------------------------------------------------------------------ 卡片詳細
+
+function costText(m) {
+  const parts = [];
+  if (m.white) parts.push(`白 ${m.white}`);
+  if (m.red) parts.push(`紅 ${m.red}`);
+  if (m.blue) parts.push(`藍 ${m.blue}`);
+  return parts.join(" + ") || "0";
+}
+
+function showDetail(uid) {
+  const def = cardOf(uid);
+  if (!def) return;
+  const rows = [["類型", TYPE[def.type]]];
+  if (def.attribute) rows.push(["屬性", ATTR[def.attribute]]);
+  if (def.race) rows.push(["種族", def.race]);
+  if (def.type !== "source" && def.type !== "seal") rows.push(["費用", costText(def.cost)]);
+  if (def.type === "demon") rows.push(["攻 / HP / 得點", `${def.attack} / ${def.hp} / ${def.score}`]);
+  if (def.type === "equip") rows.push(["加減", `攻 ${def.attack_mod ?? "—"} / HP ${def.hp_mod ?? "—"}`]);
+  if (def.ability) {
+    const a = def.ability;
+    rows.push(["能力", a.kind === "barrier" ? `結界${ATTR[a.barrier_attribute]}` : `${a.kind === "magic" ? "魔法" : "必殺"} ${a.name || ""}`]);
+  }
+  if (def.source_gain) rows.push(["魔力", costText(def.source_gain)]);
+  const unsupported = def.type === "spell" || (def.ability && def.ability.kind !== "barrier") || (def.type === "seal")
+    ? el("p", { class: "muted" }, def.type === "seal" ? "封魔的發動效果尚未支援(可以放置)" : "此卡效果尚未支援")
+    : null;
+  $("#detail").replaceChildren(...[
+    el("div", { class: "name" }, def.name_ja, " ", el("span", { class: "zh" }, def.name_zh)),
+    el("div", { class: "muted" }, def.id, def.verified ? "" : "(資料未核對)"),
+    el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v)))),
+    def.effect_ja ? el("div", { class: "effect" }, def.effect_ja) : null,
+    unsupported].filter(Boolean));
+}
+
+// ------------------------------------------------------------------ 金手指
+
+let debugPlayer = 0;
+
+function renderDebug() {
+  const box = $("#debug");
+  const playerSel = el("select", { onchange: (e) => { debugPlayer = Number(e.target.value); renderDebug(); } },
+    [0, 1].map((p) => el("option", { value: p, selected: p === debugPlayer ? "" : null }, P(p))));
+  const list = el("datalist", { id: "debug-cards" },
+    Object.values(CARDS).map((c) => el("option", { value: `${c.id} ${c.name_ja}` })));
+  const search = el("input", { class: "search", list: "debug-cards", placeholder: "卡號或卡名" });
+  const pickId = () => {
+    const v = search.value.trim();
+    const hit = Object.values(CARDS).find((c) => v.startsWith(c.id) || c.name_ja === v || c.name_zh === v);
+    if (!hit) { toast("找不到這張卡"); return null; }
+    return hit.id;
+  };
+  const sourceButtons = Object.entries(SOURCE_CHIP).map(([id, [text]]) =>
+    el("button", { onclick: () => debug({ op: "add_mana", player: debugPlayer, card: id }) }, `+${text}`));
+  const score = el("input", { type: "number", min: 0, max: 19, value: S.players[debugPlayer].score });
+  const demon = selected !== null ? demonByUid(selected) : null;
+  const damage = el("input", { type: "number", min: 0, value: demon ? demon.demon.damage : 0 });
+  box.replaceChildren(
+    el("h3", {}, "金手指"),
+    el("div", { class: "row" }, "對象", playerSel),
+    el("div", { class: "row" }, search, list,
+      el("button", { onclick: () => { const id = pickId(); if (id) debug({ op: "add_to_hand", player: debugPlayer, card: id }); } }, "加進手牌")),
+    el("div", { class: "row" }, "上魔力場", sourceButtons),
+    el("div", { class: "row" }, "得點", score,
+      el("button", { onclick: () => debug({ op: "set_score", player: debugPlayer, score: Number(score.value) }) }, "設定")),
+    demon
+      ? el("div", { class: "row" }, `${nameOf(demon.demon.uid)} 傷害`, damage,
+        el("button", { onclick: () => debug({ op: "set_damage", demon: demon.demon.uid, damage: Number(damage.value) }) }, "設定"))
+      : el("div", { class: "row muted" }, "點選場上仲魔可調整傷害"));
+}
+
+async function debug(op) {
+  try {
+    const data = await api("POST", `/api/rooms/${SESSION.code}/debug`, op, anyToken());
+    applyUpdate(data.state, data.events);
+  } catch (err) {
+    toast(`${err.message}(${err.code})`);
+  }
+}
+
+// ------------------------------------------------------------------ 首頁與進出對局
+
+function show(section) {
+  $("#home").hidden = section !== "home";
+  $("#game").hidden = section !== "game";
+}
+
+function saveSession() {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(SESSION)); } catch (_) { /* 只在本次有效 */ }
+}
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (_) { return null; }
+}
+function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (_) { /* 忽略 */ }
+}
+
+async function startGame() {
+  const first = $("#first").value;
+  const body = { mode: "local", decks: [$("#deck-0").value, $("#deck-1").value] };
+  if (first !== "") body.first_player = Number(first);
+  try {
+    const data = await api("POST", "/api/rooms", body);
+    SESSION = { code: data.code, tokens: data.player_tokens };
+    saveSession();
+    enterGame(data.state, data.events);
+  } catch (err) {
+    $("#home-error").textContent = `${err.message}(${err.code})`;
+  }
+}
+
+async function resumeGame(saved) {
+  SESSION = saved;
+  try {
+    const [state, events] = await Promise.all([
+      api("GET", `/api/rooms/${saved.code}/state`, undefined, saved.tokens[0]),
+      api("GET", `/api/rooms/${saved.code}/events`, undefined, saved.tokens[0]),
+    ]);
+    enterGame(state, events);
+    return true;
+  } catch (_) {
+    clearSession();
+    SESSION = null;
+    return false;
+  }
+}
+
+function enterGame(state, events) {
+  $("#log").replaceChildren();
+  selected = null;
+  closeModal();
+  show("game");
+  applyUpdate(state, events);
+}
+
+function leave() {
+  closeModal();
+  closeMenu();
+  show("home");
+  $("#resume").hidden = !loadSession();
+}
+
+async function init() {
+  const [cards, decks] = await Promise.all([api("GET", "/api/cards"), api("GET", "/api/decks")]);
+  for (const c of cards) CARDS[c.id] = c;
+  ["#deck-0", "#deck-1"].forEach((sel, i) => {
+    $(sel).replaceChildren(...decks.map((d) => el("option", { value: d.id }, `${d.name}(${d.count} 張)`)));
+    if (decks[i]) $(sel).value = decks[i].id;
+  });
+  $("#start").addEventListener("click", startGame);
+  $("#resume").addEventListener("click", async () => {
+    if (!(await resumeGame(loadSession()))) { $("#resume").hidden = true; $("#home-error").textContent = "對局已不存在"; }
+  });
+  $("#end-turn").addEventListener("click", () => send({ type: "end_turn", player: S.awaited }));
+  $("#leave").addEventListener("click", leave);
+  $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) closeMenu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); } });
+
+  const saved = loadSession();
+  if (saved && (await resumeGame(saved))) return;
+  show("home");
+}
+
+init().catch((err) => {
+  document.body.prepend(el("p", { class: "error" }, `載入失敗:${err.message}`));
+});
