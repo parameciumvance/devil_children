@@ -17,5 +17,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 同步 delta spec 到 `openspec/specs/card-effects/`、`game-engine/`、`battle-ui/`;寫 `card-effects/design.md`(效果系統結構與行為決定);更新 `game-engine/design.md` 的「尚未支援」與事件說明、`battle-ui/design.md` 的選單與記錄說明、`battle-api/design.md` 關於事件與 `implemented` 的說明
-- [ ] 4.2 更新 `openspec/capability-map.md` 中 card-effects、game-engine、battle-api 的狀態,然後歸檔
+- [x] 4.1 同步 delta spec 到 `openspec/specs/card-effects/`、`game-engine/`、`battle-ui/`;寫 `card-effects/design.md`(效果系統結構與行為決定);更新 `game-engine/design.md` 的「尚未支援」與事件說明、`battle-ui/design.md` 的選單與記錄說明、`battle-api/design.md` 關於事件與 `implemented` 的說明
+- [x] 4.2 更新 `openspec/capability-map.md` 中 card-effects、game-engine、battle-api 的狀態,然後歸檔

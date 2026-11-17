@@ -15,13 +15,14 @@ src/devil/api/
 - 房號 6 碼大寫英數;token 為 `secrets.token_hex(12)`,本機房建房時一次發兩個。伺服器以 token 決定指令的 `player`,忽略指令自報的值。
 - 同一房間的指令與金手指以 `Room.lock`(`asyncio.Lock`)序列化,為線上對戰預留。
 - 事件記錄就是引擎的 `game.log`(開局事件、每次合法指令的事件、金手指的 `debug_edit`);`GET /events` 由它過濾,房間不另存。
+- `GET /api/cards` 在卡片定義之外加上 `implemented`,由引擎的 `effects.is_implemented` 決定(見 card-effects design)。
 - 錯誤回應一律是 `{code, message}`;`message` 是伺服器端的中文說明,前端直接顯示。
 
 ## 觀看者與資訊隱藏
 
 - 觀看者由 token 決定:本機房一律 `all`;線上房(尚未實作)會是 `0` / `1`。`views.py` 已實作並測試 `0` / `1` 的過濾,線上對戰不必改寫。
 - 對手的手牌與牌堆只給張數,對手的封魔只給 `{hidden: true}`,對手的 `card_drawn` 去掉 `card`;場上、魔力場、墓地、得點都是公開資訊。
-- 引擎的 `seal_set` 事件本來就不含封魔卡號(只有 `sacrifice` / `replaced`;`replaced` 已進墓地,屬公開資訊)。之後新增事件時,含私有資訊的欄位要在 `filter_events` 處理。
+- 引擎的 `seal_set` 事件本來就不含封魔卡號(只有 `sacrifice` / `replaced`;`replaced` 已進墓地,屬公開資訊)。之後新增事件時,含私有資訊的欄位要在 `filter_events` 處理;降魔相關事件(`spell_cast`、`damage_nullified`、`damage_removed`)都是公開資訊。
 
 ## 快照
 
