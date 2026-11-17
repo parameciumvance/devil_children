@@ -1,0 +1,66 @@
+{
+ "id": "trial-water-wind",
+ "name": "水風之試煉",
+ "cards": [
+  {
+   "id": "FD-061",
+   "count": 3
+  },
+  {
+   "id": "FD-072",
+   "count": 3
+  },
+  {
+   "id": "FD-076",
+   "count": 2
+  },
+  {
+   "id": "FD-042",
+   "count": 2
+  },
+  {
+   "id": "FD-053",
+   "count": 2
+  },
+  {
+   "id": "FD-075",
+   "count": 2
+  },
+  {
+   "id": "FD-082",
+   "count": 2
+  },
+  {
+   "id": "FD-129",
+   "count": 2
+  },
+  {
+   "id": "FD-134",
+   "count": 2
+  },
+  {
+   "id": "FD-136",
+   "count": 2
+  },
+  {
+   "id": "FD-147",
+   "count": 2
+  },
+  {
+   "id": "FD-149",
+   "count": 2
+  },
+  {
+   "id": "FD-162",
+   "count": 9
+  },
+  {
+   "id": "FD-163",
+   "count": 4
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}
