@@ -14,5 +14,5 @@
 
 ## 3. Reconciliation
 
-- [ ] 3.1 同步 delta spec;更新 `battle-ui/design.md`(盤面配置、尺寸、場地墊風格)
-- [ ] 3.2 更新 `openspec/capability-map.md` 的 battle-ui 狀態,然後歸檔
+- [x] 3.1 同步 delta spec;更新 `battle-ui/design.md`(盤面配置、尺寸、場地墊風格)
+- [x] 3.2 更新 `openspec/capability-map.md` 的 battle-ui 狀態,然後歸檔
