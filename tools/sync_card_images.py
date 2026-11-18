@@ -30,6 +30,18 @@ def pick_images(source: Path) -> dict[str, Path]:
     return picked
 
 
+def sync_card_back(source: Path) -> None:
+    """卡背:使用者從 megatenwiki 手動下載的 DCCG_Card_Back_Card.png(該網站有 Cloudflare 驗證,工具無法下載),
+    放在卡圖資料夾的 cards/ 底下或直接放在 frontend/assets/cards/,轉存為 back.webp。"""
+    found = sorted(DEST.glob("*Card_Back*.png")) + sorted((source / "cards").rglob("*Card_Back*"))
+    if not found:
+        print("找不到卡背圖(DCCG_Card_Back_Card.png);前端會改用花紋")
+        return
+    from PIL import Image
+    Image.open(found[0]).save(DEST / "back.webp", "WEBP", lossless=True)       # 保留透明圓角
+    print(f"已同步卡背:{found[0].name}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=DEFAULT_SOURCE)
@@ -46,6 +58,7 @@ def main() -> int:
             raise SystemExit(f"{cid}: 卡圖不是 webp({src.name}),需要先轉檔")
         shutil.copyfile(src, DEST / f"{cid}.webp")
     print(f"已同步 {len(load_cards()) - len(missing)} 張到 {DEST}")
+    sync_card_back(args.root)
     if missing:
         print("找不到卡圖:", ", ".join(missing))
         return 1

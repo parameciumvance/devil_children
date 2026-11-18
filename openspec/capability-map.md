@@ -23,7 +23,7 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 | `game-engine` | 規則:開局、回合四階段、魔源與費用、召喚與換位、戰鬥與反擊、傷害累積與氣絕、得點與勝敗、沉睡 / 橫置、調和、合體、交涉 | `openspec/specs/game-engine/spec.md` | `openspec/specs/game-engine/design.md` | 已完成香草卡規則與降魔使用(合體、交涉、魔法、必殺、封魔發動未支援) |
 | `local-test-mode` | 本機房的金手指(加卡進手牌、加魔源、調得點與傷害) | `openspec/specs/local-test-mode/spec.md` | `openspec/specs/local-test-mode/design.md` | 已完成金手指(加卡、加魔源、調得點與傷害) |
 | `battle-api` | 對局指令、視角化快照與事件、WebSocket 推送 | `openspec/specs/battle-api/spec.md` | `openspec/specs/battle-api/design.md` | 已完成本機房與卡片 `implemented` 欄位(WebSocket 待 online-room) |
-| `battle-ui` | 對戰畫面:盤面、操作與決策、行動記錄 | `openspec/specs/battle-ui/spec.md` | `openspec/specs/battle-ui/design.md` | 已完成本機雙方對戰畫面與事件動畫 |
+| `battle-ui` | 對戰畫面:盤面、操作與決策、行動記錄 | `openspec/specs/battle-ui/spec.md` | `openspec/specs/battle-ui/design.md` | 已完成本機雙方對戰畫面(場地墊版面)與事件動畫 |
 | `card-effects` | 逐卡效果(魔法、必殺、結界、降魔、魔裝、封魔) | `openspec/specs/card-effects/spec.md` | `openspec/specs/card-effects/design.md` | 第一批:5 張基本降魔(アギ、アギラオ、ブフ、ブフーラ、ディア);其餘分批 |
 | `deck-builder` | 牌組構築(40 張以上、同名 ≤4、魔源不限)、瀏覽器儲存、牌組碼 | None | None | 第 5 步 |
 | `online-room` | 房號約戰、token 身分、斷線重連、觀戰 | None | None | 第 6 步 |
