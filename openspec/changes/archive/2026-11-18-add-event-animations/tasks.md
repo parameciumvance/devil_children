@@ -23,5 +23,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 同步 delta spec;更新 `battle-ui/design.md`(資料流、事件動畫管線、事件對應表、演出設定、DOM 標記)
-- [ ] 4.2 更新 `openspec/capability-map.md` 的 battle-ui 狀態,然後歸檔
+- [x] 4.1 同步 delta spec;更新 `battle-ui/design.md`(資料流、事件動畫管線、事件對應表、演出設定、DOM 標記)
+- [x] 4.2 更新 `openspec/capability-map.md` 的 battle-ui 狀態,然後歸檔
