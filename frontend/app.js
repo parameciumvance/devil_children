@@ -201,7 +201,7 @@ async function send(cmd) {
   const { player, ...command } = cmd;
   try {
     const data = await api("POST", `/api/rooms/${SESSION.code}/commands`, { command }, SESSION.tokens[player]);
-    applyUpdate(data.state, data.events);
+    await applyUpdate(data.state, data.events, true);
   } catch (err) {
     toast(`${err.message}(${err.code})`);
   }
@@ -231,9 +231,10 @@ function toast(msg) {
 
 function openModal(...content) {
   $("#modal-body").replaceChildren(...content.filter((c) => c !== null && c !== undefined));
+  $("#modal").classList.remove("zoom");
   $("#modal").hidden = false;
 }
-function closeModal() { $("#modal").hidden = true; }
+function closeModal() { $("#modal").hidden = true; $("#modal").classList.remove("zoom"); }
 
 // ------------------------------------------------------------------ 卡片元件
 
@@ -248,6 +249,7 @@ function cardImg(cardId, extraClass = "") {
 
 function cardNode(c) {
   const node = cardImg(c.card);
+  node.dataset.uid = c.uid;
   if (actionsFor(c.uid).length) node.classList.add("playable");
   if (selected === c.uid) node.classList.add("selected");
   node.addEventListener("click", (ev) => onCardClick(c.uid, ev));
@@ -264,22 +266,49 @@ function demonNode(d) {
   if (d.cards.length > 1) badges.push(el("span", { class: "badge" }, `調和 ×${d.cards.length}`));
   if (STATUS[d.status]) badges.push(el("span", { class: "badge status" }, STATUS[d.status]));
   if (d.barrier) badges.push(el("span", { class: "badge" }, `結界${ATTR[d.barrier]}`));
-  for (const e of d.equips) {
-    badges.push(el("span", { class: "badge equip", onclick: (ev) => { ev.stopPropagation(); selected = e.uid; showDetail(e.uid); } },
-      nameOfCard(e.card)));
-  }
-  return el("div", { class: `demon ${d.status}` },
-    node,
+  // 固定大小的格:左邊卡圖(旋轉時也放得下)與傷害標示,右邊預留魔裝欄
+  return el("div", { class: `demon ${d.status}`, "data-uid": d.uid },
+    el("div", { class: "art" }, node, damageTokens(d.damage)),
+    el("div", { class: "equips" }, d.equips.map(equipNode)),
     el("div", { class: "stats" }, `攻 ${d.attack} / HP ${left}`, d.damage ? el("span", { class: "dmg" }, `(傷 ${d.damage})`) : "", ` ・${d.score} 點`),
     el("div", { class: "badges" }, badges));
 }
 
+// 傷害標示:一個 = 10 點(card-effects 的 Project Decision);不是 10 的倍數時(只有金手指會)無條件進位
+const TOKEN_MAX = 6;
+function damageTokens(damage) {
+  const n = Math.ceil(damage / 10);
+  const box = el("div", { class: "dmg-tokens", title: n ? `傷害標示 ${n} 個(${damage} 點)` : null });
+  if (n > TOKEN_MAX) box.append(el("span", { class: "token" }), el("span", { class: "token-count" }, `×${n}`));
+  else for (let i = 0; i < n; i++) box.append(el("span", { class: "token" }));
+  return box;
+}
+
+function emptySlot() { return el("div", { class: "slot empty" }, "空"); }
+
+function modText(def) {
+  const f = (v) => (v > 0 ? `+${v}` : `${v}`);
+  const parts = [];
+  if (def.attack_mod) parts.push(`攻${f(def.attack_mod)}`);
+  if (def.hp_mod) parts.push(`HP${f(def.hp_mod)}`);
+  return parts.join("\n");
+}
+
+// 魔裝:仲魔下方的小卡圖,標出加減值;點選看詳細
+function equipNode(e) {
+  const node = cardNode(e);
+  node.classList.add("mini-card");
+  const def = CARDS[e.card];
+  const mods = def ? modText(def) : "";
+  node.title = `${def ? def.name_ja : e.card}${mods ? `(${mods})` : ""}`;
+  return el("div", { class: "equip-item" }, node, mods ? el("span", { class: "mod" }, mods) : null);
+}
+
+// 魔力場的魔源:小卡圖;點選看詳細
 function sourceChip(c) {
-  const [text, cls] = SOURCE_CHIP[c.card] || [nameOfCard(c.card), ""];
-  const chip = el("span", { class: `badge chip-${cls}`, title: nameOfCard(c.card) }, text);
-  chip.style.cursor = "pointer";
-  chip.addEventListener("click", (ev) => onCardClick(c.uid, ev));
-  return chip;
+  const node = cardNode(c);
+  node.classList.add("mini-card");
+  return node;
 }
 
 // ------------------------------------------------------------------ 盤面
@@ -292,24 +321,24 @@ function renderSide(p) {
   if (ps.seal && !ps.seal.hidden) seal.classList.add("mini");
   const info = el("div", { class: "info" },
     el("span", { class: "name" }, P(p), S.first_player === p ? "(先攻)" : ""),
-    el("span", { class: "score" }, `得點 ${ps.score} / 20`),
-    el("span", {}, `牌堆 ${ps.deck_count}`),
-    el("button", { onclick: () => showTrash(p) }, `墓地 ${ps.trash.length}`),
-    el("span", { class: "pile" }, "封魔", seal));
+    el("span", { class: "score", "data-anchor": `score-${p}` }, `得點 ${ps.score} / 20`),
+    el("span", { class: "pile" }, el("div", { class: "card mini back deck-pile", "data-anchor": `deck-${p}`, title: "牌堆" }), `牌堆 ${ps.deck_count}`),
+    el("button", { onclick: () => showTrash(p), "data-anchor": `trash-${p}` }, `墓地 ${ps.trash.length}`),
+    el("span", { class: "pile", "data-anchor": `seal-${p}` }, "封魔", seal));
   const field = el("div", { class: "field" },
     el("div", { class: "zone battle" }, el("span", { class: "label" }, "交戰區"),
-      el("div", { class: "slots" }, ps.battle ? demonNode(ps.battle) : el("span", { class: "muted" }, "空"))),
+      el("div", { class: "slots" }, el("div", { class: "slot" }, ps.battle ? demonNode(ps.battle) : "空"))),
     el("div", { class: "zone bench" }, el("span", { class: "label" }, "備戰區"),
-      el("div", { class: "slots" }, ps.bench.length ? ps.bench.map(demonNode) : el("span", { class: "muted" }, "空"))));
+      el("div", { class: "slots" }, [0, 1].map((i) => (ps.bench[i] ? el("div", { class: "slot" }, demonNode(ps.bench[i])) : emptySlot())))));
   const mana = el("div", { class: "mana" },
     el("div", { class: "zone" }, el("span", { class: "label" }, `上魔力場 ${manaSummary(ps.mana_up)}`),
-      el("div", { class: "row" }, ps.mana_up.map(sourceChip))),
+      el("div", { class: "row", "data-anchor": `mana-up-${p}` }, ps.mana_up.map(sourceChip))),
     el("div", { class: "zone" }, el("span", { class: "label" }, `下魔力場(已使用)${ps.mana_down.length} 張`),
-      el("div", { class: "row" }, ps.mana_down.map(sourceChip))));
+      el("div", { class: "row", "data-anchor": `mana-down-${p}` }, ps.mana_down.map(sourceChip))));
   const handCards = Array.isArray(ps.hand) ? ps.hand.map(cardNode)
     : Array.from({ length: ps.hand.count }, () => el("div", { class: "card back" }));
   const hand = el("div", { class: "hand zone" }, el("span", { class: "label" }, `手牌 ${handCards.length}`),
-    el("div", { class: "slots" }, handCards));
+    el("div", { class: "slots", "data-anchor": `hand-${p}` }, handCards));
   side.replaceChildren(info, field, mana, hand);
 }
 
@@ -342,11 +371,17 @@ function render() {
   if (!$("#debug").hidden) renderDebug();
 }
 
-function applyUpdate(state, events) {
-  S = state;
+/* animate 為 true 時經動畫管線(見 anim.js):動畫播完才把 S 換成新快照並重繪。
+ * 重新整理接回、開局與金手指不播動畫。 */
+function applyUpdate(state, events, animate = false) {
   rememberUids(state);
-  appendLog(events);
-  render();
+  if (!animate || !S || Anim.mode() === "off") {
+    S = state;
+    appendLog(events);
+    render();
+    return Promise.resolve();
+  }
+  return Anim.play(events, S, state, { log: appendLog, render: () => { S = state; render(); } });
 }
 
 function showTrash(p) {
@@ -387,12 +422,36 @@ function showDetail(uid) {
   const unsupported = !def.implemented
     ? el("p", { class: "muted" }, def.type === "seal" ? "封魔的發動效果尚未支援(可以放置)" : "此卡效果尚未支援")
     : null;
+  const art = cardImg(def.id, "detail-art");
+  art.title = "點選放大";
+  art.addEventListener("click", () => zoomCard(def.id));
+  // 調和的仲魔:列出疊放的每一張(底下在前),點選放大
+  const found = S && demonByUid(uid);
+  const stack = found && found.demon.cards.length > 1
+    ? el("div", { class: "detail-stack" }, el("span", { class: "muted" }, "疊放"),
+      found.demon.cards.map((id) => {
+        const n = cardImg(id, "mini-card");
+        n.addEventListener("click", () => zoomCard(id));
+        return n;
+      }))
+    : null;
   $("#detail").replaceChildren(...[
-    el("div", { class: "name" }, def.name_ja, " ", el("span", { class: "zh" }, def.name_zh)),
-    el("div", { class: "muted" }, def.id, def.verified ? "" : "(資料未核對)"),
-    el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v)))),
+    el("div", { class: "detail-head" }, art, el("div", { class: "detail-info" },
+      el("div", { class: "name" }, def.name_ja, " ", el("span", { class: "zh" }, def.name_zh)),
+      el("div", { class: "muted" }, def.id, def.verified ? "" : "(資料未核對)"),
+      el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v)))))),
+    stack,
     def.effect_ja ? el("div", { class: "effect" }, def.effect_ja) : null,
     unsupported].filter(Boolean));
+}
+
+// 放大檢視:原尺寸卡圖,點任何地方關閉
+function zoomCard(cardId) {
+  const def = CARDS[cardId];
+  const img = el("img", { class: "zoom-img", src: `/assets/cards/${cardId}.webp`, alt: def ? def.name_ja : cardId });
+  img.addEventListener("error", () => img.replaceWith(el("div", { class: "card" }, def ? def.name_ja : cardId)));
+  openModal(img);
+  $("#modal").classList.add("zoom");
 }
 
 // ------------------------------------------------------------------ 金手指
@@ -489,6 +548,7 @@ async function resumeGame(saved) {
 
 function enterGame(state, events) {
   $("#log").replaceChildren();
+  S = null;
   selected = null;
   closeModal();
   show("game");
@@ -515,8 +575,16 @@ async function init() {
   });
   $("#end-turn").addEventListener("click", () => send({ type: "end_turn", player: S.awaited }));
   $("#leave").addEventListener("click", leave);
+  const motionBtn = $("#motion");
+  const MOTION_LABEL = { normal: "演出:標準", fast: "演出:快", off: "演出:關" };
+  motionBtn.textContent = MOTION_LABEL[Anim.mode()];
+  motionBtn.addEventListener("click", () => {
+    const order = ["normal", "fast", "off"];
+    Anim.setMode(order[(order.indexOf(Anim.mode()) + 1) % order.length]);
+    motionBtn.textContent = MOTION_LABEL[Anim.mode()];
+  });
   $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
-  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || $("#modal").classList.contains("zoom")) closeModal(); });
   document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) closeMenu(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); } });
 
