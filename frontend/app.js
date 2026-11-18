@@ -284,7 +284,6 @@ function damageTokens(damage) {
   return box;
 }
 
-function emptySlot() { return el("div", { class: "slot empty" }, "空"); }
 
 function modText(def) {
   const f = (v) => (v > 0 ? `+${v}` : `${v}`);
@@ -313,33 +312,67 @@ function sourceChip(c) {
 
 // ------------------------------------------------------------------ 盤面
 
+// 場地墊(見 battle-ui design「盤面配置」):玩家 1 的墊在下,玩家 2 的墊旋轉 180° 在上。
+// 旋轉只靠 CSS 的 grid-template-areas 對調與卡圖倒置,DOM 結構兩邊相同。
 function renderSide(p) {
   const ps = S.players[p];
-  const side = $(`#side-${p}`);
-  side.classList.toggle("active", S.phase !== "game_over" && S.turn_player === p);
-  const seal = ps.seal ? (ps.seal.hidden ? el("div", { class: "card mini back", title: "封魔(蓋著)" }) : cardNode(ps.seal)) : el("span", { class: "muted" }, "無");
-  if (ps.seal && !ps.seal.hidden) seal.classList.add("mini");
-  const info = el("div", { class: "info" },
+  const mat = $(`#side-${p}`);
+  mat.classList.toggle("active", S.phase !== "game_over" && S.turn_player === p);
+
+  const info = el("div", { class: "mat-info" },
     el("span", { class: "name" }, P(p), S.first_player === p ? "(先攻)" : ""),
-    el("span", { class: "score", "data-anchor": `score-${p}` }, `得點 ${ps.score} / 20`),
-    el("span", { class: "pile" }, el("div", { class: "card mini back deck-pile", "data-anchor": `deck-${p}`, title: "牌堆" }), `牌堆 ${ps.deck_count}`),
-    el("button", { onclick: () => showTrash(p), "data-anchor": `trash-${p}` }, `墓地 ${ps.trash.length}`),
-    el("span", { class: "pile", "data-anchor": `seal-${p}` }, "封魔", seal));
-  const field = el("div", { class: "field" },
-    el("div", { class: "zone battle" }, el("span", { class: "label" }, "交戰區"),
-      el("div", { class: "slots" }, el("div", { class: "slot" }, ps.battle ? demonNode(ps.battle) : "空"))),
-    el("div", { class: "zone bench" }, el("span", { class: "label" }, "備戰區"),
-      el("div", { class: "slots" }, [0, 1].map((i) => (ps.bench[i] ? el("div", { class: "slot" }, demonNode(ps.bench[i])) : emptySlot())))));
-  const mana = el("div", { class: "mana" },
-    el("div", { class: "zone" }, el("span", { class: "label" }, `上魔力場 ${manaSummary(ps.mana_up)}`),
-      el("div", { class: "row", "data-anchor": `mana-up-${p}` }, ps.mana_up.map(sourceChip))),
-    el("div", { class: "zone" }, el("span", { class: "label" }, `下魔力場(已使用)${ps.mana_down.length} 張`),
-      el("div", { class: "row", "data-anchor": `mana-down-${p}` }, ps.mana_down.map(sourceChip))));
+    el("span", { class: "score", "data-anchor": `score-${p}` }, `得點 ${ps.score} / 20`));
+
+  let sealCard = null;
+  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: "封魔(蓋著)" }) : cardNode(ps.seal);
+  const seal = el("div", { class: "area seal" },
+    el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}` }, sealCard || el("span", { class: "mat-label" }, "封魔")));
+
+  const battle = el("div", { class: "area battle" },
+    el("div", { class: "slot" }, ps.battle ? demonNode(ps.battle) : el("span", { class: "mat-label" }, "仲魔交戰區")));
+  const bench = el("div", { class: "area bench" },
+    el("div", { class: "bench-slots" }, [0, 1].map((i) => el("div", { class: "slot" }, ps.bench[i] ? demonNode(ps.bench[i]) : null))),
+    el("span", { class: "mat-label caption" }, "仲魔備戰區"));
+
+  const manaZone = (key, label, list) => el("div", { class: `area mana ${key}` },
+    el("div", { class: "mana-frame" },
+      el("div", { class: "mat-label" }, label),
+      el("div", { class: "mana-cards", "data-anchor": `${key}-${p}` }, list.map(sourceChip))));
+  const up = manaZone("mana-up", `上魔力場 ${manaSummary(ps.mana_up)}`, ps.mana_up);
+  const down = manaZone("mana-down", `下魔力場 ${ps.mana_down.length} 張`, ps.mana_down);
+  down.append(el("span", { class: "cycle", title: "回合開始時,下魔力場的魔源回到上魔力場" }, "⟲"));
+
+  const deck = el("div", { class: "area deck" },
+    el("div", { class: "slot-frame" },
+      ps.deck_count ? el("div", { class: "card back deck-pile", "data-anchor": `deck-${p}`, title: `牌堆 ${ps.deck_count} 張` })
+        : el("div", { class: "deck-pile empty", "data-anchor": `deck-${p}` })),
+    el("span", { class: "mat-label caption" }, `牌堆 ${ps.deck_count}`));
+  const top = ps.trash[ps.trash.length - 1];
+  const trashTop = top ? cardImg(top.card) : null;
+  const trash = el("div", { class: "area trash" },
+    el("div", { class: "slot-frame", "data-anchor": `trash-${p}`, title: "點選查看墓地", onclick: () => showTrash(p) }, trashTop),
+    el("span", { class: "mat-label caption" }, `墓地 ${ps.trash.length}`));
+
+  mat.replaceChildren(info, seal, battle, bench, up, down, deck, trash);
+
   const handCards = Array.isArray(ps.hand) ? ps.hand.map(cardNode)
     : Array.from({ length: ps.hand.count }, () => el("div", { class: "card back" }));
-  const hand = el("div", { class: "hand zone" }, el("span", { class: "label" }, `手牌 ${handCards.length}`),
-    el("div", { class: "slots", "data-anchor": `hand-${p}` }, handCards));
-  side.replaceChildren(info, field, mana, hand);
+  $(`#hand-row-${p}`).replaceChildren(
+    el("span", { class: "hand-label" }, `${P(p)} 手牌 ${handCards.length}`),
+    el("div", { class: "hand-cards", "data-anchor": `hand-${p}` }, handCards));
+}
+
+// 交戰圈:圓的上下緣穿過雙方交戰區的中心
+function positionRing() {
+  const table = document.querySelector("#board .table");
+  const ring = table && table.querySelector(".ring");
+  const a = $("#side-1 .area.battle .slot"), b = $("#side-0 .area.battle .slot");
+  if (!ring || !a || !b) return;
+  const t = table.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  const top = ra.top + ra.height / 2 - t.top, bottom = rb.top + rb.height / 2 - t.top;
+  const d = bottom - top;
+  const cx = rb.left + rb.width / 2 - t.left;
+  Object.assign(ring.style, { top: `${top}px`, left: `${cx - d / 2}px`, width: `${d}px`, height: `${d}px` });
 }
 
 function manaSummary(list) {
@@ -354,6 +387,7 @@ function manaSummary(list) {
 function renderBoard() {
   renderSide(0);
   renderSide(1);
+  positionRing();
 }
 
 function render() {
@@ -584,6 +618,7 @@ async function init() {
     motionBtn.textContent = MOTION_LABEL[Anim.mode()];
   });
   $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
+  window.addEventListener("resize", positionRing);
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || $("#modal").classList.contains("zoom")) closeModal(); });
   document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) closeMenu(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); } });

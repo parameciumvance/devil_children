@@ -81,7 +81,7 @@ const Anim = (() => {
   }
 
   function centerRect() {
-    const w = 84 * 2.2, h = 123 * 2.2;
+    const w = 185, h = 185 * 123 / 84;      // 固定大小,不隨盤面卡片尺寸變化
     return new DOMRect((window.innerWidth - w) / 2, (window.innerHeight - h) / 2, w, h);
   }
 
