@@ -248,6 +248,7 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .fx-float.heal { color: #6fd38a; }
 .fx-float.score { color: var(--accent); }
 .fx-float.nullify { color: var(--turn); }
+.fx-float.magic { color: #d6a8ff; font-size: 22px; }
 .fx-banner {
   display: flex; align-items: center; justify-content: center;
   font-size: 28px; font-weight: bold; color: var(--text);
@@ -267,3 +268,6 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #modal.zoom #modal-body { background: none; border: none; padding: 0; max-height: 95vh; }
 #modal.zoom { cursor: zoom-out; }
 .zoom-img { display: block; height: min(90vh, 640px); width: auto; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
+
+/* 選擇對象(魔法、降魔) */
+.demon.targetable .art > .card { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); cursor: crosshair; }

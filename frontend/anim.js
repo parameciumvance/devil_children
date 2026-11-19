@@ -258,6 +258,12 @@ const Anim = (() => {
     counterattack: (e) => lunge(e.attacker, e.target, e.player),
     damage_dealt: (e) => hit(e.demon, `−${e.amount}`, "dmg", e.total),
     damage_removed: (e) => hit(e.demon, `+${e.amount}`, "heal", e.total),
+    magic_used: async (e) => {
+      const node = byUid(e.demon);
+      await Promise.all([glow(node), floatText(node, e.magic, "magic")]);
+      if (e.target !== null && e.target !== undefined && e.target !== e.demon) await glow(byUid(e.target));
+    },
+    magic_nullified: (e) => nullified(e.demon),
     attack_nullified: (e) => nullified(e.demon),
     damage_nullified: (e) => nullified(e.demon),
     demon_fainted: async (e) => {
