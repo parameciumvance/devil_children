@@ -135,5 +135,5 @@ def test_effect_cards_unsupported(board):
     target = board.demon(1, MIZUCHI)
     spell = board.hand(0, "FD-100")                         # タルカジャ:尚未登記
     board.reject("effect.unsupported", type="cast_spell", card=spell, target=target.uid)
-    board.reject("effect.unsupported", type="use_magic", demon=1)
+    board.reject("effect.unsupported", type="fusion")
     board.reject("command.unknown", type="dance")

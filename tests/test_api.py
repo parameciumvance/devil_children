@@ -131,6 +131,14 @@ def test_cards_implemented(client):
     assert cards["FD-042"]["implemented"] is True                # 結界仲魔
     assert cards["FD-162"]["implemented"] is True                # 魔源
     assert cards["FD-158"]["implemented"] is False               # 封魔:發動尚未實作
+    assert cards["FD-001"]["implemented"] is True                # クール:魔法已實作
+
+
+def test_cards_implemented_magic_unregistered(client, monkeypatch):
+    from devil.engine.effects import MAGIC
+    monkeypatch.delitem(MAGIC, "FD-001")
+    cards = {c["id"]: c for c in client.get("/api/cards").json()}
+    assert cards["FD-001"]["implemented"] is False
 
 
 def test_index_served(client):

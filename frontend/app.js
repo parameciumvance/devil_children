@@ -7,6 +7,7 @@ const SESSION_KEY = "dc-local-room";
 const ATTR = { holy: "聖", dark: "闇", heat: "熱", wind: "風", water: "水" };
 const ZONE = { battle: "交戰區", bench: "備戰區" };
 const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
+const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
 const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
 const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完" };
 const SOURCE_CHIP = { "FD-162": ["紅", "red"], "FD-163": ["藍", "blue"], "FD-161": ["金", "coin"] };
@@ -16,6 +17,7 @@ let SESSION = null;      // {code, tokens: [t0, t1]}
 let S = null;            // 目前快照
 const UIDS = {};         // uid → 卡號(累積自每次快照,行動記錄用)
 let selected = null;     // 目前選取的 uid
+let picking = null;      // 選擇對象中:{label, cmds}(cmds 的 target 各不相同)
 
 const $ = (sel) => document.querySelector(sel);
 const P = (i) => `玩家 ${i + 1}`;
@@ -90,7 +92,14 @@ function describe(e) {
     case "turn_started": return { text: `第 ${e.turn} 回合:${pl}`, cls: "turn" };
     case "turn_ended": return null;
     case "mana_returned": return `${pl}下魔力場的 ${e.sources.length} 張魔源回到上魔力場`;
-    case "demon_status": return `${pl}的 ${nameOf(e.demon)} ${e.status === "ready" ? "回復" : "從沉睡變為橫置"}`;
+    case "demon_status": {
+      if (e.by === undefined) return `${pl}的 ${nameOf(e.demon)} ${e.status === "ready" ? "回復" : "從沉睡變為橫置"}`;
+      if (e.by === e.demon) return null;                       // 使用魔法後橫置:已由 magic_used 說明
+      return `${pl}的 ${nameOf(e.demon)} 因 ${nameOf(e.by)} 變成${STATE_NAME[e.status]}`;
+    }
+    case "magic_used": return `${pl}的 ${nameOf(e.demon)} 使用魔法 ${e.magic}`
+      + (e.target !== null && e.target !== undefined && e.target !== e.demon ? `(對 ${nameOf(e.target)})` : "") + ",變成橫置";
+    case "magic_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的魔法無效`;
     case "card_drawn": return `${pl}抽了 ${e.card !== undefined ? nameOf(e.card) : "一張卡"}`;
     case "first_turn_no_source": return `${pl}手牌沒有魔源,首回合直接結束`;
     case "source_placed": return `${pl}放置魔源 ${nameOf(e.card)}`;
@@ -147,7 +156,14 @@ function cmdLabel(c) {
     case "harmonize": return `調和到 ${nameOf(c.target)}(${ZONE[target.zone]})`;
     case "equip": return `裝備到${P(target.player)}的 ${nameOf(c.target)}`;
     case "set_seal": return "放置封魔…";
-    case "cast_spell": return `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用`;
+    case "cast_spell": return target ? `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用` : "使用";
+    case "use_magic": {
+      const def = cardOf(c.demon);
+      const name = `魔法 ${def && def.ability ? def.ability.name : ""}`;
+      if (!target) return name;
+      if (c.target === c.demon) return `${name}:對自己使用`;
+      return `${name}:對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用`;
+    }
     case "swap": {
       if (target.zone === "battle") return "移到備戰區";
       return S.players[target.player].battle ? `與交戰區的 ${nameOf(S.players[target.player].battle.uid)} 交換` : "移到交戰區";
@@ -165,6 +181,7 @@ function actionsFor(uid) {
   const own = S.players[S.turn_player];
   return S.legal.filter((c) => {
     if (c.type === "end_turn") return false;
+    if (c.type === "use_magic") return c.demon === uid;
     if (c.card === uid) return true;
     if (c.type === "swap") return c.target === uid;
     if (c.type === "attack") return own.battle && own.battle.uid === uid;
@@ -181,8 +198,64 @@ function sealSacrificeMenu(cmd, x, y) {
   openMenu(x, y, "選擇送進墓地的魔源", items);
 }
 
+// 有對象的魔法與降魔:選單只列一項,選了之後到場上點對象(使用者要求)
+const PICK_TYPES = new Set(["use_magic", "cast_spell"]);
+
+function pickLabel(c) {
+  if (c.type === "use_magic") {
+    const def = cardOf(c.demon);
+    return `使用魔法 ${def && def.ability ? def.ability.name : ""}`;
+  }
+  return "使用";
+}
+
+function menuItems(acts, x, y) {
+  const items = [];
+  const groups = new Map();
+  for (const c of acts) {
+    if (PICK_TYPES.has(c.type) && c.target !== undefined) {
+      const key = `${c.type}:${c.demon ?? c.card}`;
+      if (!groups.has(key)) {
+        const g = { label: pickLabel(c), cmds: [] };
+        groups.set(key, g);
+        items.push({ label: g.label, fn: () => startPicking(g) });
+      }
+      groups.get(key).cmds.push(c);
+    } else {
+      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)) });
+    }
+  }
+  return items;
+}
+
+function startPicking(group) {
+  closeMenu();
+  picking = group;
+  render();
+}
+
+function endPicking() {
+  if (!picking) return;
+  picking = null;
+  render();
+}
+
+function markTargets() {
+  if (!picking) return;
+  for (const c of picking.cmds) {
+    const node = document.querySelector(`#board .demon[data-uid="${c.target}"]`);
+    if (node) node.classList.add("targetable");
+  }
+}
+
 function onCardClick(uid, ev) {
   ev.stopPropagation();
+  if (picking) {                                   // 選擇對象中:點對象就送出,點其他地方取消
+    const cmd = picking.cmds.find((c) => c.target === uid);
+    endPicking();
+    if (cmd) send(cmd);
+    return;
+  }
   selected = uid;
   showDetail(uid);
   renderBoard();
@@ -190,10 +263,7 @@ function onCardClick(uid, ev) {
   const acts = actionsFor(uid);
   if (!acts.length) { closeMenu(); return; }
   const { clientX: x, clientY: y } = ev;
-  openMenu(x, y, nameOf(uid), acts.map((c) => ({
-    label: cmdLabel(c),
-    fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)),
-  })));
+  openMenu(x, y, nameOf(uid), menuItems(acts, x, y));
 }
 
 async function send(cmd) {
@@ -388,13 +458,15 @@ function renderBoard() {
   renderSide(0);
   renderSide(1);
   positionRing();
+  markTargets();
 }
 
 function render() {
   renderBoard();
   const over = S.phase === "game_over";
   $("#turn-info").textContent = over ? `對局結束:${P(S.winner)}勝利` : `第 ${S.turn} 回合 ・ ${P(S.turn_player)}的回合`;
-  $("#hint").textContent = over ? "" : S.must_place_source ? "先攻首回合:請先放置魔源" : "";
+  $("#hint").textContent = over ? "" : picking ? `${picking.label}:請點選場上發光的仲魔(Esc 或點其他地方取消)`
+    : S.must_place_source ? "先攻首回合:請先放置魔源" : "";
   $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
   if (over) {
     openModal(el("div", { class: "gameover" }, `${P(S.winner)}勝利`),
@@ -409,6 +481,7 @@ function render() {
  * 重新整理接回、開局與金手指不播動畫。 */
 function applyUpdate(state, events, animate = false) {
   rememberUids(state);
+  picking = null;
   if (!animate || !S || Anim.mode() === "off") {
     S = state;
     appendLog(events);
@@ -620,8 +693,8 @@ async function init() {
   $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
   window.addEventListener("resize", positionRing);
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || $("#modal").classList.contains("zoom")) closeModal(); });
-  document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) closeMenu(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); } });
+  document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) { closeMenu(); endPicking(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); endPicking(); } });
 
   const saved = loadSession();
   if (saved && (await resumeGame(saved))) return;

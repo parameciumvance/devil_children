@@ -124,3 +124,25 @@ def test_random_self_play_finishes(decks):
         assert g.state.win_reason in ("score", "deck_out")
         casts += sum(e["type"] == "spell_cast" for e in g.log)
     assert casts > 0                                         # 自我對戰確實用到降魔
+
+
+MAGIC_DECK = (["FD-001", "FD-033", "FD-036", "FD-038", "FD-045", "FD-052", "FD-057", "FD-021"] * 3
+              + ["FD-094", "FD-097", "FD-113", "FD-110", "FD-079", "FD-081"]
+              + ["FD-162"] * 9 + ["FD-163"] * 5 + ["FD-161"])
+
+
+@pytest.mark.slow
+def test_random_self_play_with_magic(decks):
+    used = 0
+    for seed in range(20):
+        g = new_game((MAGIC_DECK, decks[1]), seed=seed)
+        r = random.Random(seed)
+        for _ in range(3000):
+            if g.state.phase == "game_over":
+                break
+            cmds = legal_commands(g)
+            non_end = [c for c in cmds if c["type"] != "end_turn"]
+            submit(g, r.choice(non_end if non_end and r.random() > 0.1 else cmds))
+        assert g.state.phase == "game_over", seed
+        used += sum(e["type"] == "magic_used" for e in g.log)
+    assert used > 0

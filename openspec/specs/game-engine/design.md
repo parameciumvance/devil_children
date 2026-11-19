@@ -28,8 +28,9 @@
 | `swap` | `target` | 交戰區與指定的備戰區仲魔交換;交戰區空著時把它移上去;指定交戰區仲魔且備戰區有空位時移到備戰區 |
 | `attack` | `target?` | 攻擊;只有攻擊備戰區時要指定 |
 | `end_turn` | | 不攻擊,結束回合 |
-| `cast_spell` | `card`, `target`, `payment?` | 使用降魔;`target` 是場上任一仲魔 |
-| `use_magic` / `fusion` / `negotiate` | | 一律拒絕:`effect.unsupported` |
+| `cast_spell` | `card`, `target?`, `payment?` | 使用降魔;`target` 依效果的目標範圍,沒有目標的降魔必須省略 |
+| `use_magic` | `demon`, `target?`, `payment?` | 使用仲魔的魔法;只能對自己的魔法可省略 `target` |
+| `fusion` / `negotiate` | | 一律拒絕:`effect.unsupported` |
 
 `card` / `target` / `payment` / `sacrifice` 都是 uid。
 
@@ -49,17 +50,23 @@
 
 - `cast_spell` 的檢查全在付費之前:卡在手牌(`card.not_in_hand`)→ 是降魔(`card.wrong_type`)→ 已登記(`effect.unsupported`)→ 目標在範圍內(`target.invalid`)→ 各效果節點的 `check`。所以付不起且目標不合法時回 `target.invalid`。
 - 結算順序:付費 → 從手牌移除 → `spell_cast {player, card, target}` → 依序執行效果節點 → 降魔送進所有者的墓地。使用降魔不結束回合。
-- `legal_commands` 對每張已登記、自動付費付得起的降魔,列出每個通過檢查的目標各一個 `cast_spell`。
+- `legal_commands` 對每張已登記、自動付費付得起的降魔,列出每個通過檢查的目標各一個 `cast_spell`;沒有目標的降魔列一個不帶 `target` 的指令。
+
+### 魔法
+
+- `use_magic` 的檢查全在付費之前:`demon` 是自己場上的仲魔(`target.invalid`)→ 有魔法(`magic.none`)→ 已登記(`effect.unsupported`)→ 直立(`magic.not_ready`)→ 目標合乎範圍(`target.invalid`)→ 目標沒有同屬性結界時,各節點的 `check`。交戰區與備戰區的仲魔都能用。
+- 結算順序:付費(`ability.cost`)→ `magic_used {player, demon, magic, target}` → 仲魔橫置(`demon_status`,`by` = 自己)→ 目標有【結界(仲魔屬性)】時發 `magic_nullified {demon, by, barrier}` 且不執行節點,否則依序執行節點。先發 `magic_used` 再橫置,讓動畫先演出使用者發光。使用魔法不結束回合。
+- `legal_commands`:自己每隻直立、魔法已登記、自動付費付得起的仲魔,依目標範圍列出(ANY_DEMON 每個通過檢查的目標一個,目標有同屬性結界時照列;SELF 一個;NONE 一個)。
 
 ### 數值與氣絕
 
 - 攻擊力、HP、得點 = 疊放的每張卡相加 + 魔裝加減值;攻擊力最低 0。
 - 累積傷害 ≥ HP 時氣絕:疊放的卡與魔裝回各自所有者的墓地,得點給造成氣絕的玩家(戰鬥中是攻擊 / 反擊的一方,魔裝是裝備的玩家,效果是使用者;讓自己的仲魔氣絕時沒有人得分)。得點 ≥ 20 立即勝利。
-- 傷害事件 `damage_dealt` 帶 `attribute`:戰鬥是攻擊仲魔的屬性,效果是效果文寫的屬性。【結界X】使 X 屬性的攻擊、反擊與效果傷害都無效(戰鬥發 `attack_nullified`,效果發 `damage_nullified`)。
+- 傷害事件 `damage_dealt` 帶 `attribute`:戰鬥是攻擊仲魔的屬性,效果是效果文寫的屬性。【結界X】使 X 屬性的攻擊、反擊、效果傷害與 X 屬性仲魔的魔法都無效(戰鬥發 `attack_nullified`,效果傷害發 `damage_nullified`,魔法發 `magic_nullified`)。
 
 ### 尚未支援
 
-尚未登記效果的降魔,以及魔法、必殺、封魔發動、合體、交涉的指令一律回 `effect.unsupported`。戰鬥目前一次結算完;加入效果系統時要拆成「宣告攻擊 → 必殺 / 封魔時機 → 結算」並以 `GameState.pending` 詢問玩家。
+尚未登記效果的降魔與魔法,以及必殺、封魔發動、合體、交涉的指令一律回 `effect.unsupported`。戰鬥目前一次結算完;加入效果系統時要拆成「宣告攻擊 → 必殺 / 封魔時機 → 結算」並以 `GameState.pending` 詢問玩家。
 
 ## 行為決定與理由
 
@@ -79,3 +86,5 @@
 | 魔裝或效果使仲魔在戰鬥以外氣絕時,由裝備 / 使用的玩家得到得點(讓自己的仲魔氣絕時無人得分) | Project Decision(使用者 2026-11-17) | 說明書沒有提到 |
 | 攻擊力最低為 0 | Project Decision(使用者 2026-11-17) | 卡面有攻擊力 0 的仲魔(ネクベト),沒有負的攻擊力 |
 | 沒有手牌上限 | Project Decision(使用者 2026-11-17) | 說明書沒有手牌上限 |
+| 魔法被結界擋下時:費用照付、仲魔照樣橫置,產生 `magic_nullified`;不跑節點的 `check` | Inferred | 與「對同屬性結界的仲魔使用傷害降魔:照付費用、傷害無效」一致;結界是目標的能力,先於效果判斷 |
+| 剛召喚的仲魔當回合可以使用魔法 | Inferred | 沿用「剛召喚的仲魔當回合可以攻擊」 |
