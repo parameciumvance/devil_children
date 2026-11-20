@@ -146,3 +146,32 @@ def test_random_self_play_with_magic(decks):
         assert g.state.phase == "game_over", seed
         used += sum(e["type"] == "magic_used" for e in g.log)
     assert used > 0
+
+
+BATCH_A_DECK = (["FD-002", "FD-003", "FD-054", "FD-064", "FD-043", "FD-053"] * 3
+                + ["FD-084", "FD-087", "FD-088", "FD-089", "FD-090", "FD-091", "FD-101", "FD-107", "FD-112",
+                   "FD-117", "FD-118", "FD-119", "FD-120", "FD-126", "FD-130", "FD-131", "FD-132", "FD-133",
+                   "FD-146", "FD-149"]
+                + ["FD-162"] * 7 + ["FD-163"] * 7)
+
+
+@pytest.mark.slow
+def test_random_self_play_with_batch_a(decks):
+    """新卡隨機混用仍能打完局,且每張降魔與ルシファー的魔法至少被用過一次。
+    ゼブル召喚費用 10,隨機局到不了場上;它的魔法由 test_card_effects_batch_a 覆蓋。"""
+    from devil.engine.effects import SPELLS
+    used = set()
+    for seed in range(200):
+        g = new_game((BATCH_A_DECK, decks[1]), seed=seed)
+        r = random.Random(seed)
+        for _ in range(3000):
+            if g.state.phase == "game_over":
+                break
+            cmds = legal_commands(g)
+            non_end = [c for c in cmds if c["type"] != "end_turn"]
+            submit(g, r.choice(non_end if non_end and r.random() > 0.1 else cmds))
+        assert g.state.phase == "game_over", seed
+        used |= {g.card(e["card"]).id for e in g.log if e["type"] == "spell_cast"}
+        used |= {g.card(e["demon"]).id for e in g.log if e["type"] == "magic_used"}
+    expected = {c for c in BATCH_A_DECK if c in SPELLS} | {"FD-002"}
+    assert expected - used == set()

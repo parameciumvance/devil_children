@@ -132,6 +132,8 @@ def test_cards_implemented(client):
     assert cards["FD-162"]["implemented"] is True                # 魔源
     assert cards["FD-158"]["implemented"] is False               # 封魔:發動尚未實作
     assert cards["FD-001"]["implemented"] is True                # クール:魔法已實作
+    assert cards["FD-002"]["implemented"] is True                # ルシファー:目標是魔力戰士的魔法
+    assert cards["FD-120"]["implemented"] is True                # カオスブレイク
 
 
 def test_cards_implemented_magic_unregistered(client, monkeypatch):

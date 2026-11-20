@@ -6,7 +6,8 @@ import random
 from collections import Counter
 
 from ..cards import CardDef, Deck, Mana, load_cards, validate_deck
-from .effects import ANY_DEMON, MAGIC, NONE, SELF, SPELLS
+from .effects import MAGIC, SPELLS
+from .effects.registry import NO_TARGET, PLAYER, SELF
 from .errors import IllegalCommand
 from .payment import auto_payment, pay, resolve_payment
 from .state import (
@@ -289,27 +290,55 @@ def _set_seal(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
 
 # ---------------------------------------------------------------- 效果(降魔與魔法共用)
 
-def _effect_targets(game: Game, effect, source: Demon | None = None) -> list[int | None]:
-    """效果的合法目標;NONE 時唯一的「目標」是 None。"""
-    if effect.target == ANY_DEMON:
-        return [d.uid for ps in game.state.players for d in ps.demons()]
-    if effect.target == SELF:
-        return [source.uid]
-    assert effect.target == NONE
-    return [None]
+TARGET_FIELDS = ("target", "target_player", "attack_target")
+
+
+def _selections(game: Game, effect, player: int, source: Demon | None = None) -> list[dict]:
+    """效果的每個可能選擇(目標欄位的組合,未經 check);沒有目標時唯一的選擇是 {}。"""
+    spec = effect.target
+    cands = spec.candidates(game, player, source)
+    if spec.kind == NO_TARGET:
+        sels = [{}]
+    elif spec.kind == PLAYER:
+        sels = [{"target_player": t} for t in cands]
+    else:
+        sels = [{"target": t} for t in cands]
+    attack = next((s for s in effect.steps if getattr(s, "uses_attack_target", False)), None)
+    if attack is None:
+        return sels
+    out = []
+    for sel in sels:
+        ctx = {"player": player, "target": sel.get("target")}
+        out += [dict(sel, attack_target=a) if a is not None else sel for a in attack.attack_options(game, ctx)]
+    return out
 
 
 def _magic_blocked(game: Game, ctx: dict) -> str | None:
-    """魔法的目標有同屬性結界時回傳結界屬性(整個魔法無效,Project Decision)。"""
+    """魔法的目標仲魔有同屬性結界時回傳結界屬性(整個魔法無效,Project Decision)。"""
     if ctx["source_kind"] != "magic" or ctx["target"] is None or ctx["attribute"] is None:
         return None
-    barrier = game.barrier_of(game.find_demon(ctx["target"])[1])
+    found = game.find_demon(ctx["target"])
+    if found is None:
+        return None
+    barrier = game.barrier_of(found[1])
     return barrier if barrier == ctx["attribute"] else None
 
 
 def _check_effect(game: Game, effect, ctx: dict, source: Demon | None = None) -> None:
-    if ctx["target"] not in _effect_targets(game, effect, source):
-        raise IllegalCommand("target.invalid", "不是這個效果能指定的目標")
+    spec = effect.target
+    cands = spec.candidates(game, ctx["player"], source)
+    if spec.empty_no_effect and not cands:
+        raise IllegalCommand("spell.no_effect", "沒有可以作用的對象")
+    field = {NO_TARGET: None, PLAYER: "target_player"}.get(spec.kind, "target")
+    for f in ("target", "target_player"):
+        value = ctx[f]
+        if f == field:
+            if value not in cands:
+                raise IllegalCommand("target.invalid", "不是這個效果能指定的目標")
+        elif value is not None:
+            raise IllegalCommand("target.invalid", "這個效果不能指定這種目標")
+    if ctx["attack_target"] is not None and not any(getattr(s, "uses_attack_target", False) for s in effect.steps):
+        raise IllegalCommand("target.invalid", "這個效果不會發動攻擊")
     if _magic_blocked(game, ctx):
         return                  # 會被結界擋下:使用合法,不看效果本身能不能作用
     for step in effect.steps:
@@ -324,14 +353,23 @@ def _passes(game: Game, effect, ctx: dict, source: Demon | None = None) -> bool:
     return True
 
 
-def _spell_ctx(game: Game, player: int, uid: int, target) -> dict:
-    return {"player": player, "source": uid, "target": target, "source_kind": "spell",
-            "attribute": game.card(uid).attribute}
+def _base_ctx(player: int, source: int, sel: dict, kind: str, attribute) -> dict:
+    ctx = {"player": player, "source": source, "source_kind": kind, "attribute": attribute}
+    for f in TARGET_FIELDS:
+        ctx[f] = sel.get(f)
+    return ctx
 
 
-def _magic_ctx(game: Game, player: int, d: Demon, target) -> dict:
-    return {"player": player, "source": d.uid, "target": target, "source_kind": "magic",
-            "attribute": game.attribute_of(d)}
+def _spell_ctx(game: Game, player: int, uid: int, sel: dict) -> dict:
+    return _base_ctx(player, uid, sel, "spell", game.card(uid).attribute)
+
+
+def _magic_ctx(game: Game, player: int, d: Demon, sel: dict) -> dict:
+    return _base_ctx(player, d.uid, sel, "magic", game.attribute_of(d))
+
+
+def _targets_of(ctx: dict) -> dict:
+    return {f: ctx[f] for f in TARGET_FIELDS if ctx[f] is not None}
 
 
 def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -341,14 +379,23 @@ def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     effect = SPELLS.get(card.id)
     if effect is None:
         raise IllegalCommand("effect.unsupported", "這張降魔的效果尚未支援")
-    ctx = _spell_ctx(game, player, uid, cmd.get("target"))
+    ctx = _spell_ctx(game, player, uid, cmd)
     _check_effect(game, effect, ctx)
     pay(game, batch, player, resolve_payment(game, player, card.cost, cmd.get("payment")))
     ps.hand.remove(uid)
-    game.emit(batch, "spell_cast", player=player, card=uid, target=ctx["target"])
+    game.emit(batch, "spell_cast", player=player, card=uid, target=ctx["target"],
+              **{k: v for k, v in _targets_of(ctx).items() if k != "target"})
+    # 發動攻擊的降魔先進墓地再戰鬥(Project Decision,使用者 2026-11-20);其他降魔在效果結算後進墓地
+    attacks = any(getattr(step, "uses_attack_target", False) for step in effect.steps)
+    if attacks:
+        game.state.players[game.owner(uid)].trash.append(uid)
     for step in effect.steps:
         step.run(game, batch, ctx)
-    game.state.players[game.owner(uid)].trash.append(uid)
+    if not attacks:
+        game.state.players[game.owner(uid)].trash.append(uid)
+    if ctx.get("attacked") and game.state.phase != GAME_OVER:
+        game.emit(batch, "battle_ended", player=player)
+        _end_turn(game, batch)
 
 
 def _use_magic(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -362,21 +409,25 @@ def _use_magic(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         raise IllegalCommand("effect.unsupported", "這個魔法的效果尚未支援")
     if d.status != READY:
         raise IllegalCommand("magic.not_ready", "橫置或沉睡的仲魔不能使用魔法")
-    target = cmd.get("target")
-    if effect.target == SELF and target is None:
-        target = d.uid
-    ctx = _magic_ctx(game, player, d, target)
+    sel = {f: cmd.get(f) for f in TARGET_FIELDS}
+    if effect.target is SELF and sel["target"] is None:
+        sel["target"] = d.uid
+    ctx = _magic_ctx(game, player, d, sel)
     _check_effect(game, effect, ctx, d)
     pay(game, batch, player, resolve_payment(game, player, ability.cost, cmd.get("payment")))
-    game.emit(batch, "magic_used", player=player, demon=d.uid, magic=ability.name, target=target)
+    game.emit(batch, "magic_used", player=player, demon=d.uid, magic=ability.name, target=ctx["target"],
+              **{k: v for k, v in _targets_of(ctx).items() if k != "target"})
     d.status = TAPPED
     game.emit(batch, "demon_status", player=player, demon=d.uid, status=TAPPED, by=d.uid)
     barrier = _magic_blocked(game, ctx)
     if barrier:
-        game.emit(batch, "magic_nullified", demon=target, by=d.uid, barrier=barrier)
+        game.emit(batch, "magic_nullified", demon=ctx["target"], by=d.uid, barrier=barrier)
         return
     for step in effect.steps:
         step.run(game, batch, ctx)
+    if ctx.get("attacked") and game.state.phase != GAME_OVER:
+        game.emit(batch, "battle_ended", player=player)
+        _end_turn(game, batch)
 
 
 def _swap(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -406,6 +457,22 @@ def _end_turn_cmd(game: Game, batch: list[dict], player: int, cmd: dict) -> None
 
 # ---------------------------------------------------------------- 戰鬥
 
+def _choose_defender(opp: PlayerState, target) -> Demon | None:
+    """一般攻擊規則的攻擊對象:對手交戰區優先;空著時要指定一隻備戰區仲魔;都沒有時直接攻擊(None)。"""
+    if opp.battle is not None:
+        if target not in (None, opp.battle.uid):
+            raise IllegalCommand("attack.target", "對手交戰區有仲魔時只能攻擊它")
+        return opp.battle
+    if opp.bench:
+        defender = next((d for d in opp.bench if d.uid == target), None)
+        if defender is None:
+            raise IllegalCommand("attack.target", "對手交戰區沒有仲魔,要指定一隻備戰區仲魔")
+        return defender
+    if target is not None:
+        raise IllegalCommand("attack.target", "對手場上沒有仲魔")
+    return None
+
+
 def _attack(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     st = game.state
     me, opp = st.players[player], st.players[1 - player]
@@ -414,28 +481,22 @@ def _attack(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         raise IllegalCommand("attack.no_attacker", "交戰區沒有仲魔")
     if attacker.status != READY:
         raise IllegalCommand("attack.not_ready", "橫置或沉睡的仲魔不能攻擊")
-    target = cmd.get("target")
-    if opp.battle is not None:
-        if target not in (None, opp.battle.uid):
-            raise IllegalCommand("attack.target", "對手交戰區有仲魔時只能攻擊它")
-        defender = opp.battle
-    elif opp.bench:
-        defender = next((d for d in opp.bench if d.uid == target), None)
-        if defender is None:
-            raise IllegalCommand("attack.target", "對手交戰區沒有仲魔,要指定一隻備戰區仲魔")
-    else:
-        defender = None
+    defender = _choose_defender(opp, cmd.get("target"))
+    _battle(game, batch, player, attacker, defender)
+    if st.phase != GAME_OVER:
+        game.emit(batch, "battle_ended", player=player)
+        _end_turn(game, batch)
+
+
+def _battle(game: Game, batch: list[dict], player: int, attacker: Demon, defender: Demon | None) -> None:
+    """戰鬥結算(宣告、傷害、氣絕 / 反擊),不含回合結束。一般攻擊與以效果發動的攻擊共用。"""
     game.emit(batch, "attack_declared", player=player, attacker=attacker.uid,
               target=defender.uid if defender else None)
-
     if defender is None:
         _gain_score(game, batch, player, game.score_of(attacker), attacker.uid)
     elif not _strike(game, batch, player, attacker, 1 - player, defender) and defender.status == READY:
         game.emit(batch, "counterattack", player=1 - player, attacker=defender.uid, target=attacker.uid)
         _strike(game, batch, 1 - player, defender, player, attacker)
-    if st.phase != GAME_OVER:
-        game.emit(batch, "battle_ended", player=player)
-        _end_turn(game, batch)
 
 
 def _strike(game: Game, batch: list[dict], striker_player: int, striker: Demon,
@@ -498,8 +559,8 @@ def legal_commands(game: Game) -> list[dict]:
             out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()]
         elif card.type == "spell" and card.id in SPELLS and auto_payment(game, p, card.cost) is not None:
             effect = SPELLS[card.id]
-            out += [_with_target({"type": "cast_spell", "card": u}, t) for t in _effect_targets(game, effect)
-                    if _passes(game, effect, _spell_ctx(game, p, u, t))]
+            out += [dict({"type": "cast_spell", "card": u}, **sel) for sel in _selections(game, effect, p)
+                    if _passes(game, effect, _spell_ctx(game, p, u, sel))]
         elif card.type == "seal" and (ps.mana_up or ps.mana_down):
             out.append({"type": "set_seal", "card": u, "sacrifice": (ps.mana_down or ps.mana_up)[0]})
     for d in ps.demons():
@@ -507,8 +568,8 @@ def legal_commands(game: Game) -> list[dict]:
         effect = MAGIC.get(card.id)
         if effect is None or d.status != READY or auto_payment(game, p, card.ability.cost) is None:
             continue
-        out += [_with_target({"type": "use_magic", "demon": d.uid}, t) for t in _effect_targets(game, effect, d)
-                if _passes(game, effect, _magic_ctx(game, p, d, t), d)]
+        out += [dict({"type": "use_magic", "demon": d.uid}, **sel) for sel in _selections(game, effect, p, d)
+                if _passes(game, effect, _magic_ctx(game, p, d, sel), d)]
     for d in ps.bench:
         out.append({"type": "swap", "target": d.uid})
     if ps.battle and len(ps.bench) < BENCH_LIMIT:
@@ -522,6 +583,3 @@ def legal_commands(game: Game) -> list[dict]:
     return [dict(c, player=p) for c in out]
 
 
-
-def _with_target(cmd: dict, target) -> dict:
-    return dict(cmd, target=target) if target is not None else cmd

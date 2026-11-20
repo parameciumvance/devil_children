@@ -5,7 +5,7 @@
 
 const SESSION_KEY = "dc-local-room";
 const ATTR = { holy: "聖", dark: "闇", heat: "熱", wind: "風", water: "水" };
-const ZONE = { battle: "交戰區", bench: "備戰區" };
+const ZONE = { battle: "交戰區", bench: "備戰區", mana_up: "上魔力場", mana_down: "下魔力場" };
 const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
 const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
 const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
@@ -17,7 +17,7 @@ let SESSION = null;      // {code, tokens: [t0, t1]}
 let S = null;            // 目前快照
 const UIDS = {};         // uid → 卡號(累積自每次快照,行動記錄用)
 let selected = null;     // 目前選取的 uid
-let picking = null;      // 選擇對象中:{label, cmds}(cmds 的 target 各不相同)
+let picking = null;      // 選擇對象中:{label, cmds, step}(見 startPicking)
 
 const $ = (sel) => document.querySelector(sel);
 const P = (i) => `玩家 ${i + 1}`;
@@ -98,7 +98,8 @@ function describe(e) {
       return `${pl}的 ${nameOf(e.demon)} 因 ${nameOf(e.by)} 變成${STATE_NAME[e.status]}`;
     }
     case "magic_used": return `${pl}的 ${nameOf(e.demon)} 使用魔法 ${e.magic}`
-      + (e.target !== null && e.target !== undefined && e.target !== e.demon ? `(對 ${nameOf(e.target)})` : "") + ",變成橫置";
+      + (e.target !== null && e.target !== undefined && e.target !== e.demon ? `(對 ${nameOf(e.target)})` : "")
+      + (e.target_player !== undefined ? `(對${P(e.target_player)})` : "") + ",變成橫置";
     case "magic_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的魔法無效`;
     case "card_drawn": return `${pl}抽了 ${e.card !== undefined ? nameOf(e.card) : "一張卡"}`;
     case "first_turn_no_source": return `${pl}手牌沒有魔源,首回合直接結束`;
@@ -111,7 +112,17 @@ function describe(e) {
     case "demon_moved": return `${pl}的 ${nameOf(e.demon)} 移到${ZONE[e.zone]}${e.swapped ? `(與 ${nameOf(e.swapped)} 交換)` : ""}`;
     case "attack_declared": return `${pl}的 ${nameOf(e.attacker)} 攻擊${e.target ? ` ${nameOf(e.target)}` : "(對手場上沒有仲魔)"}`;
     case "damage_dealt": return `${P(e.player)}的 ${nameOf(e.demon)} 受到 ${e.amount} 點${ATTR[e.attribute] || ""}傷害(累積 ${e.total})`;
-    case "spell_cast": return `${pl}對 ${nameOf(e.target)} 使用降魔 ${nameOf(e.card)}`;
+    case "spell_cast": {
+      const to = e.target !== null && e.target !== undefined ? `對 ${nameOf(e.target)} `
+        : e.target_player !== undefined ? `對${P(e.target_player)}` : "";
+      return `${pl}${to}使用降魔 ${nameOf(e.card)}`;
+    }
+    case "card_trashed": return `${P(e.player)}${e.zone === "equip" ? `的 ${nameOf(e.demon)} 身上` : ZONE[e.zone]}的 ${nameOf(e.card)} 被送進墓地`;
+    case "hand_discarded": return `${pl}捨掉全部手牌(${e.cards.length} 張)`;
+    case "demon_returned": return `${pl}的 ${nameOf(e.demon)} 回到手牌`
+      + (e.trashed.length ? `,魔裝 ${e.trashed.map(nameOf).join("、")} 送進墓地` : "");
+    case "equip_returned": return `${nameOf(e.card)} 從 ${nameOf(e.demon)} 身上回到${P(e.owner)}的手牌`;
+    case "effect_faint": return `${nameOf(e.demon)} 因 ${nameOf(e.by)} 的${ATTR[e.attribute] || ""}傷害氣絕`;
     case "damage_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的傷害無效`;
     case "damage_removed": return `${P(e.player)}的 ${nameOf(e.demon)} 取下 ${e.amount} 點傷害(累積 ${e.total})`;
     case "counterattack": return `${pl}的 ${nameOf(e.attacker)} 反擊`;
@@ -135,10 +146,30 @@ function describeDebug(e) {
   }
 }
 
+// 連續的 card_trashed(全體送墓)每位魔力戰士合成一行,其餘事件一條一行
+function summarizeTrashed(run) {
+  const lines = [];
+  for (const p of [...new Set(run.map((e) => e.player))]) {
+    const mine = run.filter((e) => e.player === p);
+    const counts = new Map();
+    for (const e of mine) counts.set(nameOf(e.card), (counts.get(nameOf(e.card)) || 0) + 1);
+    const kind = mine.every((e) => e.zone === "equip") ? "魔裝" : mine.every((e) => e.zone !== "equip") ? "魔源" : "卡";
+    const detail = [...counts].map(([n, k]) => (k > 1 ? `${n} ×${k}` : n)).join("、");
+    lines.push({ type: "_summary", text: `${P(p)}的 ${mine.length} 張${kind}被送進墓地(${detail})` });
+  }
+  return lines;
+}
+
 function appendLog(events) {
   const log = $("#log");
-  for (const e of events) {
-    const d = describe(e);
+  const merged = [];
+  for (let i = 0; i < events.length; i++) {
+    let j = i;
+    while (events[i].type === "card_trashed" && j + 1 < events.length && events[j + 1].type === "card_trashed") j++;
+    if (j > i) { merged.push(...summarizeTrashed(events.slice(i, j + 1))); i = j; } else merged.push(events[i]);
+  }
+  for (const e of merged) {
+    const d = e.type === "_summary" ? e.text : describe(e);
     if (!d) continue;
     const item = typeof d === "string" ? { text: d } : d;
     log.append(el("li", { class: item.cls || "" }, item.text));
@@ -198,8 +229,11 @@ function sealSacrificeMenu(cmd, x, y) {
   openMenu(x, y, "選擇送進墓地的魔源", items);
 }
 
-// 有對象的魔法與降魔:選單只列一項,選了之後到場上點對象(使用者要求)
+// 有對象的魔法與降魔:選單只列一項,選了之後到畫面上點對象(使用者要求)。
+// 對象欄位依序比對:target(仲魔 / 魔源 / 魔裝)或 target_player(魔力戰士),再來 attack_target。
 const PICK_TYPES = new Set(["use_magic", "cast_spell"]);
+const PICK_KEYS = ["target", "target_player", "attack_target"];
+const pickKeys = (c) => PICK_KEYS.filter((k) => c[k] !== undefined);
 
 function pickLabel(c) {
   if (c.type === "use_magic") {
@@ -213,10 +247,10 @@ function menuItems(acts, x, y) {
   const items = [];
   const groups = new Map();
   for (const c of acts) {
-    if (PICK_TYPES.has(c.type) && c.target !== undefined) {
+    if (PICK_TYPES.has(c.type) && pickKeys(c).length) {
       const key = `${c.type}:${c.demon ?? c.card}`;
       if (!groups.has(key)) {
-        const g = { label: pickLabel(c), cmds: [] };
+        const g = { label: pickLabel(c), cmds: [], step: 0 };
         groups.set(key, g);
         items.push({ label: g.label, fn: () => startPicking(g) });
       }
@@ -240,20 +274,43 @@ function endPicking() {
   render();
 }
 
+// 目前這一步要比對的欄位(同一組指令的欄位結構相同)
+function pickingKey() {
+  return picking ? pickKeys(picking.cmds[0])[picking.step] : null;
+}
+
+function pickHint() {
+  const key = pickingKey();
+  const what = key === "target_player" ? "發光的魔力戰士得點區" : key === "attack_target" ? "發光的攻擊對象" : "發光的對象";
+  return `${picking.label}:請點選${what}(Esc 或點其他地方取消)`;
+}
+
+// 點了一個對象:縮小候選,只剩一個指令時送出
+function pickValue(value) {
+  const key = pickingKey();
+  const left = picking.cmds.filter((c) => c[key] === value);
+  if (!left.length) { endPicking(); return; }
+  if (left.length === 1) { endPicking(); send(left[0]); return; }
+  picking = { ...picking, cmds: left, step: picking.step + 1 };
+  render();
+}
+
 function markTargets() {
-  if (!picking) return;
+  const key = pickingKey();
+  if (!key) return;
   for (const c of picking.cmds) {
-    const node = document.querySelector(`#board .demon[data-uid="${c.target}"]`);
+    const v = c[key];
+    const node = key === "target_player" ? document.querySelector(`#side-${v} .mat-info`)
+      : document.querySelector(`#board .demon[data-uid="${v}"], #board .card[data-uid="${v}"]`);
     if (node) node.classList.add("targetable");
   }
 }
 
 function onCardClick(uid, ev) {
   ev.stopPropagation();
-  if (picking) {                                   // 選擇對象中:點對象就送出,點其他地方取消
-    const cmd = picking.cmds.find((c) => c.target === uid);
-    endPicking();
-    if (cmd) send(cmd);
+  if (picking) {                                   // 選擇對象中:點對象就縮小候選,點其他地方取消
+    if (pickingKey() === "target_player") endPicking();
+    else pickValue(uid);
     return;
   }
   selected = uid;
@@ -389,7 +446,7 @@ function renderSide(p) {
   const mat = $(`#side-${p}`);
   mat.classList.toggle("active", S.phase !== "game_over" && S.turn_player === p);
 
-  const info = el("div", { class: "mat-info" },
+  const info = el("div", { class: "mat-info", onclick: (ev) => onPlayerClick(p, ev) },
     el("span", { class: "name" }, P(p), S.first_player === p ? "(先攻)" : ""),
     el("span", { class: "score", "data-anchor": `score-${p}` }, `得點 ${ps.score} / 20`));
 
@@ -432,6 +489,14 @@ function renderSide(p) {
     el("div", { class: "hand-cards", "data-anchor": `hand-${p}` }, handCards));
 }
 
+// 點墊上的得點區:選擇魔力戰士為對象時使用
+function onPlayerClick(p, ev) {
+  if (!picking) return;
+  ev.stopPropagation();
+  if (pickingKey() === "target_player") pickValue(p);
+  else endPicking();
+}
+
 // 交戰圈:圓的上下緣穿過雙方交戰區的中心
 function positionRing() {
   const table = document.querySelector("#board .table");
@@ -465,7 +530,7 @@ function render() {
   renderBoard();
   const over = S.phase === "game_over";
   $("#turn-info").textContent = over ? `對局結束:${P(S.winner)}勝利` : `第 ${S.turn} 回合 ・ ${P(S.turn_player)}的回合`;
-  $("#hint").textContent = over ? "" : picking ? `${picking.label}:請點選場上發光的仲魔(Esc 或點其他地方取消)`
+  $("#hint").textContent = over ? "" : picking ? pickHint()
     : S.must_place_source ? "先攻首回合:請先放置魔源" : "";
   $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
   if (over) {

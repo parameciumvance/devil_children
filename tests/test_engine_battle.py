@@ -134,3 +134,8 @@ def test_faint_sends_stack_and_equips_to_owners(board):
     board.do(type="attack")
     assert set(d.stack) <= set(board.p(1).trash) and equip in board.p(0).trash
     assert board.p(0).score == 4
+
+
+def test_direct_attack_rejects_target(board):
+    a = board.demon(0, TROLL)
+    board.reject("attack.target", type="attack", target=a.uid)

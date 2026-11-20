@@ -251,10 +251,12 @@ const Anim = (() => {
     spell_cast: async (e) => {
       const ghost = await showcase(e.card, UIDS[e.card], byUid(e.card), "keep");
       ctx.spell = { ghost, player: trashOf(e.card) ?? e.player };
-      await glow(byUid(e.target));
+      if (e.target_player !== undefined) await glow(anchor(`score-${e.target_player}`));
+      else await glow(byUid(e.target));
     },
     mana_paid: (e) => Promise.all(e.sources.filter(isCoin).map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
-    attack_declared: (e) => lunge(e.attacker, e.target, e.player),
+    // 以降魔發動的攻擊:降魔先飛進墓地,再演出戰鬥(使用者要求)
+    attack_declared: async (e) => { await finishSpell(); await lunge(e.attacker, e.target, e.player); },
     counterattack: (e) => lunge(e.attacker, e.target, e.player),
     damage_dealt: (e) => hit(e.demon, `−${e.amount}`, "dmg", e.total),
     damage_removed: (e) => hit(e.demon, `+${e.amount}`, "heal", e.total),
@@ -262,6 +264,7 @@ const Anim = (() => {
       const node = byUid(e.demon);
       await Promise.all([glow(node), floatText(node, e.magic, "magic")]);
       if (e.target !== null && e.target !== undefined && e.target !== e.demon) await glow(byUid(e.target));
+      if (e.target_player !== undefined) await glow(anchor(`score-${e.target_player}`));
     },
     magic_nullified: (e) => nullified(e.demon),
     attack_nullified: (e) => nullified(e.demon),
@@ -289,7 +292,26 @@ const Anim = (() => {
         floatText(node, `+${e.amount}`, "score"),
       ]);
     },
+    // 效果送墓地(連續的 card_trashed 由 GROUPS 一起演出)
+    card_trashed: (e) => flyToTrash(byUid(e.card), UIDS[e.card], e.owner),
+    hand_discarded: (e) => Promise.all(e.cards.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
+    demon_returned: async (e) => {
+      const node = byUid(e.demon);
+      await glow(node);
+      const from = rectOf(node);
+      if (from) for (const u of e.cards) ctx.origins[u] = from;      // 重繪後由 FLIP 從場上移到手牌
+      await Promise.all(e.trashed.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player)));
+    },
+    equip_returned: (e) => glow(byUid(e.card)),
+    effect_faint: async (e) => {
+      const node = byUid(e.demon);
+      await Promise.all([glow(node), floatText(node, "氣絕", "dmg")]);
+    },
     turn_started: (e) => banner(`第 ${e.turn} 回合 ・ 玩家 ${e.player + 1}`),
+  };
+
+  const GROUPS = {
+    card_trashed: (es) => Promise.all(es.map((e) => STEPS.card_trashed(e))),
   };
 
   // 時間軸最後:還在中央的降魔飛進墓地
@@ -373,7 +395,20 @@ const Anim = (() => {
     let before = null;
     try {
       before = measure();
-      for (const e of events) {
+      for (let i = 0; i < events.length; i++) {
+        const e = events[i];
+        const group = GROUPS[e.type];
+        if (group) {                          // 同類的連續事件一起演出(例如全體送墓)
+          let j = i;
+          while (j + 1 < events.length && events[j + 1].type === e.type) j++;
+          const run = events.slice(i, j + 1);
+          hooks.log(run);
+          await withLimit(group(run));
+          active = [];
+          skipping = false;
+          i = j;
+          continue;
+        }
         hooks.log([e]);
         const step = STEPS[e.type];
         if (step) {
