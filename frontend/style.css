@@ -271,3 +271,5 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 
 /* 選擇對象(魔法、降魔) */
 .demon.targetable .art > .card { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); cursor: crosshair; }
+.card.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 12px 3px rgba(214,168,255,.85); cursor: crosshair; }
+.mat-info.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); border-radius: 6px; cursor: crosshair; }

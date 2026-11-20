@@ -34,6 +34,77 @@
   ]
  },
  {
+  "id": "FD-002",
+  "name_ja": "ルシファー",
+  "name_zh": "路西法",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 70,
+  "hp": 40,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ジゴクノゴウカ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 5
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ジゴクノゴウカ\n好きなマスター１人の手札を全部捨てさせる。",
+  "verified": false,
+  "review_notes": [
+   "attack/hp: foil 反光,讀作 70/40",
+   "ability.cost: 魔法框左側小圓點讀作白 5"
+  ]
+ },
+ {
+  "id": "FD-003",
+  "name_ja": "ゼブル",
+  "name_zh": "澤布林",
+  "type": "demon",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 70,
+  "hp": 80,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "メガサイクロン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 8
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】メガサイクロン\n自分を含め全部の魔源をトラッシュに送る。",
+  "verified": false,
+  "review_notes": [
+   "attack/hp: foil 反光,讀作 70/80(HP 第一位數字難辨)",
+   "race: 卡面「仲魔」下方沒有看到種族字樣",
+   "ability.cost: 魔法框左側小圓點讀作白 8"
+  ]
+ },
+ {
   "id": "FD-004",
   "name_ja": "オーディン",
   "name_zh": "奧丁",
@@ -1536,6 +1607,148 @@
   "review_notes": []
  },
  {
+  "id": "FD-084",
+  "name_ja": "天使のワッカ",
+  "name_zh": "天使光環",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の魔源をトラッシュに送る。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-087",
+  "name_ja": "ナマズのヒゲ",
+  "name_zh": "鯰魚鬚",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部のマグネタイトをトラッシュに送る。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-088",
+  "name_ja": "裁きの勾玉",
+  "name_zh": "裁決勾玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔源１つを破壊する。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-089",
+  "name_ja": "ガイアの勾玉",
+  "name_zh": "蓋亞勾玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマグネタイト１つをトラッシュに送る。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-090",
+  "name_ja": "恨みの勾玉",
+  "name_zh": "怨恨勾玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔石１つをトラッシュに送る。",
+  "verified": false,
+  "review_notes": [
+   "cost: 左上圖示讀作白 1 + 藍 2,與ガイアの勾玉相同,請確認"
+  ]
+ },
+ {
+  "id": "FD-091",
+  "name_ja": "ムドラ",
+  "name_zh": "穆多拉",
+  "type": "spell",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 4,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を闇のダメージで気絶させる。",
+  "verified": false,
+  "review_notes": [
+   "cost: 左上圖示讀作白 1 + 藍 4,請確認"
+  ]
+ },
+ {
   "id": "FD-094",
   "name_ja": "タカジョー・ゼット",
   "name_zh": "高城澤特",
@@ -1613,6 +1826,52 @@
   ]
  },
  {
+  "id": "FD-101",
+  "name_ja": "マハラギオン",
+  "name_zh": "瑪哈拉基翁",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に熱のダメージ４０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-107",
+  "name_ja": "マカイゲート",
+  "name_zh": "魔界之門",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体をカード所有者の手札に戻す。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
   "id": "FD-110",
   "name_ja": "ディアラハン",
   "name_zh": "迪亞拉罕",
@@ -1661,6 +1920,29 @@
   "review_notes": [
    "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
   ]
+ },
+ {
+  "id": "FD-112",
+  "name_ja": "パトラ",
+  "name_zh": "帕特拉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔装１つをトラッシュに送る。",
+  "verified": false,
+  "review_notes": []
  },
  {
   "id": "FD-113",
@@ -1713,6 +1995,121 @@
   ]
  },
  {
+  "id": "FD-117",
+  "name_ja": "デカジャ",
+  "name_zh": "迪卡加",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔装１つをカード所有者の手札に戻す。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-118",
+  "name_ja": "サークルストーン",
+  "name_zh": "圓環石",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の、ベンチとバトルサークルの仲魔を入れ替える。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-119",
+  "name_ja": "ローアタック",
+  "name_zh": "低位攻擊",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "相手ベンチの仲魔１体に攻撃できる。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-120",
+  "name_ja": "カオスブレイク",
+  "name_zh": "混沌破壞",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のベンチの仲魔１体が攻撃できる。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-126",
+  "name_ja": "マハジオ",
+  "name_zh": "瑪哈吉歐",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に風のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
   "id": "FD-129",
   "name_ja": "ブフ",
   "name_zh": "布芙",
@@ -1732,6 +2129,98 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体に水のダメージ１０点を与える。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-130",
+  "name_ja": "メパトラ",
+  "name_zh": "梅帕特拉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の魔装をトラッシュに送る。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-131",
+  "name_ja": "マハブフ",
+  "name_zh": "瑪哈布芙",
+  "type": "spell",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に水のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-132",
+  "name_ja": "デビホン",
+  "name_zh": "惡魔電話",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の仲魔１体をカード所有者の手札に戻す。",
+  "verified": false,
+  "review_notes": []
+ },
+ {
+  "id": "FD-133",
+  "name_ja": "マハラギ",
+  "name_zh": "瑪哈拉基",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に熱のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
   "verified": false,
   "review_notes": []
  },
