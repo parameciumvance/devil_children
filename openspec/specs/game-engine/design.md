@@ -26,10 +26,10 @@
 | `equip` | `card`, `target`, `payment?` | 魔裝 |
 | `set_seal` | `card`, `sacrifice` | 放置封魔;`sacrifice` 是上或下魔力場的魔源 |
 | `swap` | `target` | 交戰區與指定的備戰區仲魔交換;交戰區空著時把它移上去;指定交戰區仲魔且備戰區有空位時移到備戰區 |
-| `attack` | `target?` | 攻擊;只有攻擊備戰區時要指定 |
+| `attack` | `target?` | 攻擊;只有攻擊備戰區時要指定,對手場上沒有仲魔時不可帶(`attack.target`) |
 | `end_turn` | | 不攻擊,結束回合 |
-| `cast_spell` | `card`, `target?`, `payment?` | 使用降魔;`target` 依效果的目標範圍,沒有目標的降魔必須省略 |
-| `use_magic` | `demon`, `target?`, `payment?` | 使用仲魔的魔法;只能對自己的魔法可省略 `target` |
+| `cast_spell` | `card`, `target?`, `target_player?`, `attack_target?`, `payment?` | 使用降魔;目標欄位依效果的目標範圍(見 card-effects design),`attack_target` 只用於發動攻擊的降魔 |
+| `use_magic` | `demon`, `target?`, `target_player?`, `payment?` | 使用仲魔的魔法;只能對自己的魔法可省略 `target` |
 | `fusion` / `negotiate` | | 一律拒絕:`effect.unsupported` |
 
 `card` / `target` / `payment` / `sacrifice` 都是 uid。
@@ -50,13 +50,18 @@
 
 - `cast_spell` 的檢查全在付費之前:卡在手牌(`card.not_in_hand`)→ 是降魔(`card.wrong_type`)→ 已登記(`effect.unsupported`)→ 目標在範圍內(`target.invalid`)→ 各效果節點的 `check`。所以付不起且目標不合法時回 `target.invalid`。
 - 結算順序:付費 → 從手牌移除 → `spell_cast {player, card, target}` → 依序執行效果節點 → 降魔送進所有者的墓地。使用降魔不結束回合。
-- `legal_commands` 對每張已登記、自動付費付得起的降魔,列出每個通過檢查的目標各一個 `cast_spell`;沒有目標的降魔列一個不帶 `target` 的指令。
+- 結算順序的例外:效果會發動攻擊的降魔(ローアタック、カオスブレイク)在執行節點之前就進墓地,戰鬥後發 `battle_ended` 並結束回合(戰鬥中達到 20 分則遊戲結束)。
+- `legal_commands` 對每張已登記、自動付費付得起的降魔,列出每個通過檢查的選擇(目標欄位的組合,含 `attack_target`)各一個 `cast_spell`;沒有目標的降魔列一個不帶目標欄位的指令。
 
 ### 魔法
 
 - `use_magic` 的檢查全在付費之前:`demon` 是自己場上的仲魔(`target.invalid`)→ 有魔法(`magic.none`)→ 已登記(`effect.unsupported`)→ 直立(`magic.not_ready`)→ 目標合乎範圍(`target.invalid`)→ 目標沒有同屬性結界時,各節點的 `check`。交戰區與備戰區的仲魔都能用。
 - 結算順序:付費(`ability.cost`)→ `magic_used {player, demon, magic, target}` → 仲魔橫置(`demon_status`,`by` = 自己)→ 目標有【結界(仲魔屬性)】時發 `magic_nullified {demon, by, barrier}` 且不執行節點,否則依序執行節點。先發 `magic_used` 再橫置,讓動畫先演出使用者發光。使用魔法不結束回合。
 - `legal_commands`:自己每隻直立、魔法已登記、自動付費付得起的仲魔,依目標範圍列出(ANY_DEMON 每個通過檢查的目標一個,目標有同屬性結界時照列;SELF 一個;NONE 一個)。
+
+### 戰鬥
+
+- 攻擊對象由 `_choose_defender` 決定(對手交戰區優先;空著時要指定備戰區仲魔;都沒有時直接攻擊),結算由 `_battle` 處理(宣告、傷害、氣絕 / 反擊),不含回合結束。一般攻擊在 `_battle` 後發 `battle_ended` 並結束回合;以效果發動的攻擊(card-effects 的 `Attack` 節點)共用這兩個函式。
 
 ### 數值與氣絕
 
