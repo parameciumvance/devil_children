@@ -6,13 +6,13 @@
 
 - `new_game(decks, seed, db, first_player=None)`:驗證牌組、指派 uid、洗牌、發 7 張、決定先攻並開始第一回合。開局事件放在 `game.log`。
 - `submit(game, cmd) -> events`:執行一個指令並回傳事件清單。非法指令拋出 `IllegalCommand(code)`,狀態與亂數產生器還原成送出前(先深複製快照)。
-- `awaited_player(game)`:目前該誰下指令;`legal_commands(game)`:列出目前合法的指令(自我對戰、NPC 與介面提示用)。
+- `awaited_player(game)`:目前該誰下指令(有等待中的選擇時是被問的玩家);`legal_commands(game)`:列出目前合法的指令(自我對戰、NPC 與介面提示用)。
 - 模組:`state.py`(狀態與數值計算)、`payment.py`(付費檢查與自動挑選)、`engine.py`(回合流程與行動)、`effects/`(卡片效果的登記表與節點,見 card-effects design)、`errors.py`。
 
 ### 狀態模型
 
 - 每張實體卡有唯一的 `uid`(`Game.cards: uid → CardInst(uid, card_id, owner)`),各區域只放 uid。手牌、牌堆、墓地、上 / 下魔力場都是 uid 清單;牌堆的 `[0]` 是最上面。
-- 場上的仲魔是 `Demon(uid, stack, damage, status, equips)`:`uid` 用最底下那張卡的 uid,`stack` 是調和疊上的卡,`status` 為 `ready` / `tapped` / `asleep`。交戰區 `battle: Demon | None`,備戰區 `bench: list[Demon]`(最多 2)。
+- 場上的仲魔是 `Demon(uid, stack, damage, status, equips, mods, temp)`(`mods`:回合內 / 戰鬥中的加減值;`temp`:デビライザー叫出、回合結束時送墓地):`uid` 用最底下那張卡的 uid,`stack` 是調和疊上的卡,`status` 為 `ready` / `tapped` / `asleep`。交戰區 `battle: Demon | None`,備戰區 `bench: list[Demon]`(最多 2)。
 - 卡的所有者記在 `CardInst.owner`,與目前在誰的場上無關(交涉之後會用到);離場一律回所有者的墓地。
 - 牌組、手牌與蓋著的封魔是私有資訊;視角化留給 battle-api,引擎狀態本身是全知的。
 
@@ -23,14 +23,14 @@
 | `place_source` | `card` | 放置魔源 |
 | `summon` | `card`, `zone`(`battle` / `bench`), `payment?` | 召喚 |
 | `harmonize` | `card`, `target`, `payment?` | 調和 |
-| `equip` | `card`, `target`, `payment?` | 魔裝 |
+| `equip` | `card`, `target`, `zone?`, `payment?` | 魔裝;ネクロマ的 `target` 是自己墓地中的仲魔卡,並以 `zone` 指定出場的區域 |
 | `set_seal` | `card`, `sacrifice` | 放置封魔;`sacrifice` 是上或下魔力場的魔源 |
 | `swap` | `target` | 交戰區與指定的備戰區仲魔交換;交戰區空著時把它移上去;指定交戰區仲魔且備戰區有空位時移到備戰區 |
 | `attack` | `target?` | 攻擊;只有攻擊備戰區時要指定,對手場上沒有仲魔時不可帶(`attack.target`) |
 | `end_turn` | | 不攻擊,結束回合 |
 | `cast_spell` | `card`, `target?`, `target_player?`, `attack_target?`, `payment?` | 使用降魔;目標欄位依效果的目標範圍(見 card-effects design),`attack_target` 只用於發動攻擊的降魔 |
 | `use_magic` | `demon`, `target?`, `target_player?`, `payment?` | 使用仲魔的魔法;只能對自己的魔法可省略 `target` |
-| `fusion` / `negotiate` | | 一律拒絕:`effect.unsupported` |
+| `choose` | 依 pending 的種類:`cards` / `count` / `target` / `zone` / `use`(+ 目標欄位或 `skip_turn`) | 回答等待中的選擇;由被問的玩家送出 |
 
 `card` / `target` / `payment` / `sacrifice` 都是 uid。
 
@@ -44,34 +44,56 @@
 
 - 回合開始全自動(說明書四步驟 + 抽牌),沒有需要玩家輸入的時機;牌堆抽完時該玩家敗北。之後進入回合進行(`main`),攻擊後戰鬥立即結算,接著回合結束並自動開始對手的回合。
 - 先攻首回合:不抽牌;進入回合進行時手牌沒有魔源就自動結束回合;有魔源時,在放置魔源之前,除 `place_source` 以外的指令一律 `first_turn.source_first`(包含 `end_turn`)。
-- 指令檢查順序:`game.over` → `command.player` → `turn.not_yours` → 未知 / 未支援指令 → `first_turn.source_first` → 各行動自己的檢查。
+- 指令檢查順序:`game.over` → `command.player` → 有 pending 時(`turn.not_yours` → `pending.required` → 回答的驗證 `choice.invalid`)/ 沒有 pending 時(`turn.not_yours` → `pending.none` → 未知指令 `command.unknown` → `first_turn.source_first` → 各行動自己的檢查)。
+- 回合開始的順序:魔源回上魔力場 → 橫置轉正位(帶パララマ的不轉)→ 沉睡轉橫置 → 回合玩家場上仲魔的「回合開始時」效果(`TURN_START`,目前只有アンクー)→ 抽牌。
+- 回合結束(`_end_turn`):`turn_ended` → 清除 `lands` 與所有仲魔的 `mods`(有清到東西時 `effects_expired`)→ `temp` 的仲魔送墓地(`demon_trashed`,`reason: temp`)、傷害 ≥ HP 的仲魔氣絕(不給得點)→ 開始對手的回合。
 
 ### 降魔
 
 - `cast_spell` 的檢查全在付費之前:卡在手牌(`card.not_in_hand`)→ 是降魔(`card.wrong_type`)→ 已登記(`effect.unsupported`)→ 目標在範圍內(`target.invalid`)→ 各效果節點的 `check`。所以付不起且目標不合法時回 `target.invalid`。
-- 結算順序:付費 → 從手牌移除 → `spell_cast {player, card, target}` → 依序執行效果節點 → 降魔送進所有者的墓地。使用降魔不結束回合。
+- 結算順序:付費 → 從手牌移除 → `spell_cast {player, card, target}` → 封魔的回應時機(`spell`)→ 再 `check` 一次(不能作用或被マカフージ無效時不結算)→ 依序執行效果節點(可能停在 pending)→ 降魔送進所有者的墓地。使用降魔不結束回合。
 - 結算順序的例外:效果會發動攻擊的降魔(ローアタック、カオスブレイク)在執行節點之前就進墓地,戰鬥後發 `battle_ended` 並結束回合(戰鬥中達到 20 分則遊戲結束)。
 - `legal_commands` 對每張已登記、自動付費付得起的降魔,列出每個通過檢查的選擇(目標欄位的組合,含 `attack_target`)各一個 `cast_spell`;沒有目標的降魔列一個不帶目標欄位的指令。
 
 ### 魔法
 
 - `use_magic` 的檢查全在付費之前:`demon` 是自己場上的仲魔(`target.invalid`)→ 有魔法(`magic.none`)→ 已登記(`effect.unsupported`)→ 直立(`magic.not_ready`)→ 目標合乎範圍(`target.invalid`)→ 目標沒有同屬性結界時,各節點的 `check`。交戰區與備戰區的仲魔都能用。
-- 結算順序:付費(`ability.cost`)→ `magic_used {player, demon, magic, target}` → 仲魔橫置(`demon_status`,`by` = 自己)→ 目標有【結界(仲魔屬性)】時發 `magic_nullified {demon, by, barrier}` 且不執行節點,否則依序執行節點。先發 `magic_used` 再橫置,讓動畫先演出使用者發光。使用魔法不結束回合。
+- 結算順序:付費(`ability.cost`)→ `magic_used {player, demon, magic, target}` → 仲魔橫置(`demon_status`,`by` = 自己)→ 封魔的回應時機(`magic`)→ 使用魔法的仲魔已離場時 `effect_fizzled`;目標有【結界(仲魔屬性)】時發 `magic_nullified {demon, by, barrier}` 且不執行節點;否則再 `check` 一次後依序執行節點。先發 `magic_used` 再橫置,讓動畫先演出使用者發光。使用魔法不結束回合。
 - `legal_commands`:自己每隻直立、魔法已登記、自動付費付得起的仲魔,依目標範圍列出(ANY_DEMON 每個通過檢查的目標一個,目標有同屬性結界時照列;SELF 一個;NONE 一個)。
 
 ### 戰鬥
 
-- 攻擊對象由 `_choose_defender` 決定(對手交戰區優先;空著時要指定備戰區仲魔;都沒有時直接攻擊),結算由 `_battle` 處理(宣告、傷害、氣絕 / 反擊),不含回合結束。一般攻擊在 `_battle` 後發 `battle_ended` 並結束回合;以效果發動的攻擊(card-effects 的 `Attack` 節點)共用這兩個函式。
+- 攻擊對象由 `_choose_defender` 決定(對手交戰區優先;空著時要指定備戰區仲魔;都沒有時直接攻擊)。`push_battle` 把 `battle` 框架推上堆疊,一般攻擊在它底下先放 `attack_end`(發 `battle_ended` 並結束回合);以效果發動的攻擊(card-effects 的 `Attack` 節點)也呼叫 `push_battle`,由降魔 / 魔法的框架在結算完後推 `attack_end`。
+- `battle` 框架的階段:0 宣告(`attack_declared`)並開回應時機(`attack`,先問被攻擊方再問攻擊方)→ 1 攻擊方的必殺(條件成立時自動生效)、傷害;被攻擊仲魔氣絕、不是正位或必殺禁止反擊時結束,否則發 `counterattack` → 2 反擊方的必殺、反擊。結束時清掉雙方 `until: battle` 的加減值。
+- 回應之後攻擊仲魔或原本的攻擊對象不在場上:`battle_cancelled`,沒有傷害與得點;スモークボム(`smoke`)同樣直接結束。デビライザー把框架的 `defender` 改成叫出的仲魔。
+- 帶ジバブー的仲魔不能宣告攻擊(`attack.forbidden`)。
 
 ### 數值與氣絕
 
-- 攻擊力、HP、得點 = 疊放的每張卡相加 + 魔裝加減值;攻擊力最低 0。
+- 攻擊力、HP、得點 = 疊放的每張卡相加 + 魔裝加減值 + `Demon.mods` 的加減(`until: turn` / `battle`)+ ランド(同屬性每張 +20);攻擊力最低 0。`mods` 裡有 `attack_set` 時攻擊力直接是那個值(フェンリル、ドッペルゲンガー)。結界的屬性在 `lands` 裡時視為沒有結界。
 - 累積傷害 ≥ HP 時氣絕:疊放的卡與魔裝回各自所有者的墓地,得點給造成氣絕的玩家(戰鬥中是攻擊 / 反擊的一方,魔裝是裝備的玩家,效果是使用者;讓自己的仲魔氣絕時沒有人得分)。得點 ≥ 20 立即勝利。
 - 傷害事件 `damage_dealt` 帶 `attribute`:戰鬥是攻擊仲魔的屬性,效果是效果文寫的屬性。【結界X】使 X 屬性的攻擊、反擊、效果傷害與 X 屬性仲魔的魔法都無效(戰鬥發 `attack_nullified`,效果傷害發 `damage_nullified`,魔法發 `magic_nullified`)。
 
+### 結算堆疊與中途的選擇
+
+```
+submit --> 行動的檢查與付費 --> 把框架推上 state.stack
+       --> _run: 反覆處理最上面的框架,直到 堆疊清空 / 對局結束 / state.pending 被設定
+choose --> 驗證回答 --> 寫進最上面框架的 ctx[key] 或 answer --> _run
+```
+
+- 框架是 dict(可深複製,非法指令照樣整個還原):`spell` / `magic` / `seal`(效果,帶 `table`、`card_id`、`index`、`ctx`)、`window`(封魔的回應時機:`trigger`、`info`、`queue`)、`battle`、`attack_end`、`end_turn`、`faint_check`(魔裝裝上後的氣絕判定)。
+- `pending = {kind, player, ...}`;`kind` 與回答的欄位見 spec「中途的選擇」。效果節點問的問題帶 `key`,答案寫進 `ctx[key]` 後重跑同一步;框架自己問的(封魔)寫進框架的 `answer`。
+- `cards` 的 pending 可以帶 `combos`(可選的組合清單,目前只有合體的素材):`choose` 只接受其中之一,`legal_commands` 也只列這些。
+- `legal_commands` 在等待選擇時只列 `choose`;`cards` 的組合以 `CHOICE_ENUM_LIMIT = 60` 為上限(完整選法看 pending 的 `candidates` / `min` / `max`)。
+- 封魔的回應時機:每個行動在宣告之後、結算之前呼叫 `_window(trigger, info)`;`trigger` 是 `source` / `summon`(含調和)/ `equip` / `spell` / `magic` / `swap` / `set_seal` / `end_turn` / `attack`。`_seal_selections` 找出該玩家蓋著的封魔在這個時機的合法用法,沒有就不問。回答 `skip_turn` 記在 `PlayerState.seal_skip_turn`(回合數),該回合 `attack` 以外的時機不再問。
+- 翻開封魔:封魔進墓地、發 `seal_flipped`、推上 `seal` 框架;它結算完後 `window` 繼續問佇列中的下一位。
+- 效果結算中拋出的 `IllegalCommand`(對象在回應中離場等)在 `_run_steps` 轉成 `effect_fizzled` 並結束該效果;只有 `choice.invalid` 會往外拋(拒絕那個回答)。
+- 骰子:`Game.roll(batch, player, by)`,先用 `state.dice_queue`(測試與金手指),沒有時用對局亂數。
+
 ### 尚未支援
 
-尚未登記效果的降魔與魔法,以及必殺、封魔發動、合體、交涉的指令一律回 `effect.unsupported`。戰鬥目前一次結算完;加入效果系統時要拆成「宣告攻擊 → 必殺 / 封魔時機 → 結算」並以 `GameState.pending` 詢問玩家。
+FD-001–163 的效果都已登記。沒有登記效果的降魔與魔法(之後收錄的卡)回 `effect.unsupported`。
 
 ## 行為決定與理由
 
@@ -92,4 +114,6 @@
 | 攻擊力最低為 0 | Project Decision(使用者 2026-11-17) | 卡面有攻擊力 0 的仲魔(ネクベト),沒有負的攻擊力 |
 | 沒有手牌上限 | Project Decision(使用者 2026-11-17) | 說明書沒有手牌上限 |
 | 魔法被結界擋下時:費用照付、仲魔照樣橫置,產生 `magic_nullified`;不跑節點的 `check` | Inferred | 與「對同屬性結界的仲魔使用傷害降魔:照付費用、傷害無效」一致;結界是目標的能力,先於效果判斷 |
+| 必殺一律自動生效,不問「使用 / 不使用」(含卡面寫「できる」的ドッペルゲンガー,以及裝了魔裝時可能吃虧的フェンリル) | Project Decision(使用者 2026-11-22) | 使用者決定「都一致自動」;少按很多次,吃虧的情況只在這兩隻裝了加攻擊力的魔裝時 |
+| 擲骰、交涉與合體、回合內的加減值、必殺的其餘解讀、封魔的翻開時機、中途的選擇 | Pending Confirmation(agent 2026-11-21 判斷,待使用者統一確認) | 逐項的做法、理由與其他選項見 `docs/pending-decisions.md` 的 C、D、E、H、I、J 節 |
 | 剛召喚的仲魔當回合可以使用魔法 | Inferred | 沿用「剛召喚的仲魔當回合可以攻擊」 |
