@@ -5,6 +5,7 @@ viewer:0 / 1(玩家視角)或 "all"(全知,本機房)。
 from __future__ import annotations
 
 from ..engine import Demon, Game, awaited_player, legal_commands
+from ..engine.effects import FINISHERS
 
 Viewer = int | str
 
@@ -29,6 +30,9 @@ def _demon(game: Game, d: Demon) -> dict:
         "score": game.score_of(d),
         "attribute": game.attribute_of(d),
         "barrier": game.barrier_of(d),
+        "owner": game.owner(d.uid),
+        "temp": d.temp,
+        "finisher": game.cards[d.uid].card_id in FINISHERS,
     }
 
 
@@ -54,6 +58,16 @@ def _player(game: Game, p: int, viewer: Viewer) -> dict:
     }
 
 
+def _pending(game: Game, viewer: Viewer) -> dict | None:
+    """等待中的選擇:被等待的玩家看得到完整內容(候選、上下限、封魔的選項),其他人只知道在等誰。"""
+    p = game.state.pending
+    if p is None:
+        return None
+    if _sees_private(viewer, p["player"]):
+        return dict(p)
+    return {"kind": "wait", "player": p["player"]}
+
+
 def snapshot(game: Game, viewer: Viewer) -> dict:
     st = game.state
     awaited = awaited_player(game)
@@ -68,6 +82,8 @@ def snapshot(game: Game, viewer: Viewer) -> dict:
         "winner": st.winner,
         "win_reason": st.win_reason,
         "awaited": awaited,
+        "pending": _pending(game, viewer),
+        "lands": list(st.lands),
         "players": [_player(game, p, viewer) for p in (0, 1)],
         "legal": legal,
     }
@@ -78,5 +94,7 @@ def filter_events(events: list[dict], viewer: Viewer) -> list[dict]:
     for e in events:
         if e["type"] == "card_drawn" and not _sees_private(viewer, e["player"]):
             e = {k: v for k, v in e.items() if k != "card"}
+        elif e["type"] == "hand_revealed" and viewer not in ("all", e["player"], e["to"]):
+            e = {k: v for k, v in e.items() if k != "cards"}
         out.append(e)
     return out

@@ -242,6 +242,7 @@ def test_mudola_faints_and_scores(board):
 
 
 def test_mudola_dark_barrier(board):
+    board.g.db = dict(board.g.db)                           # 不要改到 load_cards() 的快取
     makara = board.g.db[MAKARA]
     board.g.db["TEST-DARK"] = dataclasses.replace(
         makara, id="TEST-DARK", ability=dataclasses.replace(makara.ability, barrier_attribute="dark"))
@@ -354,8 +355,9 @@ def test_attack_spell_in_trash_before_battle(board, monkeypatch):
     attacker = board.demon(0, GINGITSUNE, "bench")
     board.demon(1, SEKIRYU)
     seen = []
-    real = engine._battle
-    monkeypatch.setattr(engine, "_battle", lambda g, *a: (seen.append(list(g.state.players[0].trash)), real(g, *a)))
+    real = engine.FRAMES["battle"]
+    monkeypatch.setitem(engine.FRAMES, "battle",
+                        lambda g, *a: (seen.append(list(g.state.players[0].trash)), real(g, *a)))
     uid, _ = cast(board, CHAOS, target=attacker.uid)
     assert uid in seen[0]                                   # 戰鬥開始時已在墓地
     assert board.p(0).trash.count(uid) == 1

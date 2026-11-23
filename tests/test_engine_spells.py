@@ -84,7 +84,9 @@ def test_legal_one_per_target(board):
     assert all(c["player"] == 0 for c in casts)
 
 
-def test_legal_excludes_unpayable_unsupported_and_no_effect(board):
+def test_legal_excludes_unpayable_unsupported_and_no_effect(board, monkeypatch):
+    from devil.engine.effects import SPELLS
+    monkeypatch.delitem(SPELLS, "FD-100")                    # 模擬尚未登記效果的降魔
     board.mana(0, BLUE, BLUE)                                # タルカジャ(藍 1 白 1)也付得起
     hurt = board.demon(1, MIZUCHI, damage=10)
     board.demon(1, MIZUCHI, "bench")

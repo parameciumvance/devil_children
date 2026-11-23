@@ -10,10 +10,16 @@
 
 <section id="home" hidden>
   <h1>Devil Children TCG</h1>
-  <p class="sub">本機雙方對戰(同一個畫面操作雙方)</p>
+  <p class="sub">非官方對戰網頁</p>
   <div class="deck-pick">
-    <label>玩家 1 預組 <select id="deck-0"></select></label>
-    <label>玩家 2 預組 <select id="deck-1"></select></label>
+    <label>模式
+      <select id="mode">
+        <option value="npc">對 NPC</option>
+        <option value="local">本機雙方(同一個畫面操作雙方)</option>
+      </select>
+    </label>
+    <label><span id="deck-label-0">你的牌組</span> <select id="deck-0"></select></label>
+    <label><span id="deck-label-1">NPC 的牌組</span> <select id="deck-1"></select></label>
     <label>先攻
       <select id="first">
         <option value="">隨機</option>
@@ -25,6 +31,7 @@
   <div class="home-buttons">
     <button id="start" class="primary">開始</button>
     <button id="resume" hidden>返回進行中的對局</button>
+    <button id="open-builder">牌組構築</button>
   </div>
   <p id="home-error" class="error"></p>
 </section>
@@ -58,14 +65,19 @@
       </div>
     </aside>
   </div>
+  <div id="prompt" hidden></div>
   <div id="menu" hidden></div>
-  <div id="toast" hidden></div>
-  <div id="modal" hidden><div id="modal-body"></div></div>
 </section>
+
+<section id="builder" hidden></section>
+
+<div id="toast" hidden></div>
+<div id="modal" hidden><div id="modal-body"></div></div>
 <div id="fx-layer"></div>
 <div id="anim-shield" hidden></div>
 
 <script src="anim.js"></script>
+<script src="decks.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

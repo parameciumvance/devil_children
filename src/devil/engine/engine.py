@@ -1,12 +1,18 @@
-"""規則引擎:開局、回合流程、行動與戰鬥。卡片效果由 effects 登記;未登記的效果尚未支援(見 game-engine design)。"""
+"""規則引擎:開局、回合流程、行動與戰鬥。卡片效果由 effects 登記(見 game-engine design)。
+
+結算以堆疊進行:每個行動把框架(dict)推上 `state.stack`,`_run` 反覆處理最上面的框架,
+直到堆疊清空、對局結束,或某個框架需要玩家回答(`state.pending`)。玩家以 `choose` 指令回答後繼續。
+"""
 from __future__ import annotations
 
 import copy
 import random
 from collections import Counter
+from itertools import combinations, islice
 
 from ..cards import CardDef, Deck, Mana, load_cards, validate_deck
-from .effects import MAGIC, SPELLS
+from .effects import EQUIP_FLAGS, FINISHERS, MAGIC, SEALS, SPELLS, TURN_START, equip_flag
+from .effects.nodes import PUSHED
 from .effects.registry import NO_TARGET, PLAYER, SELF
 from .errors import IllegalCommand
 from .payment import auto_payment, pay, resolve_payment
@@ -15,7 +21,7 @@ from .state import (
     CardInst, Demon, Game, GameState, PlayerState,
 )
 
-UNSUPPORTED = {"fusion", "negotiate"}
+CHOICE_ENUM_LIMIT = 60     # legal_commands 列舉「選卡」組合的上限(完整的選法以 pending 的 candidates / min / max 為準)
 
 
 # ---------------------------------------------------------------- 建立對局
@@ -57,6 +63,8 @@ def awaited_player(game: Game) -> int | None:
     st = game.state
     if st.phase == GAME_OVER:
         return None
+    if st.pending is not None:
+        return st.pending["player"]
     return st.turn_player
 
 
@@ -83,17 +91,104 @@ def _submit(game: Game, batch: list[dict], command: dict) -> None:
     player = command.get("player")
     if player not in (0, 1):
         raise IllegalCommand("command.player", "指令須帶 player 欄位(0 / 1)")
-    if player != st.turn_player:
-        raise IllegalCommand("turn.not_yours", "不是你的回合")
     ctype = command.get("type")
-    handler = ACTIONS.get(ctype)
-    if handler is None:
-        if ctype in UNSUPPORTED:
-            raise IllegalCommand("effect.unsupported", "卡片效果尚未支援")
-        raise IllegalCommand("command.unknown", f"未知的指令 {ctype!r}")
-    if st.must_place_source and ctype != "place_source":
-        raise IllegalCommand("first_turn.source_first", "先攻方第 1 回合要先放置魔源")
-    handler(game, batch, player, command)
+    if st.pending is not None:
+        if player != st.pending["player"]:
+            raise IllegalCommand("turn.not_yours", "現在等待另一位玩家的選擇")
+        if ctype != "choose":
+            raise IllegalCommand("pending.required", "要先完成目前的選擇")
+        _choose(game, command)
+    else:
+        if player != st.turn_player:
+            raise IllegalCommand("turn.not_yours", "不是你的回合")
+        if ctype == "choose":
+            raise IllegalCommand("pending.none", "目前沒有等待中的選擇")
+        handler = ACTIONS.get(ctype)
+        if handler is None:
+            raise IllegalCommand("command.unknown", f"未知的指令 {ctype!r}")
+        if st.must_place_source and ctype != "place_source":
+            raise IllegalCommand("first_turn.source_first", "先攻方第 1 回合要先放置魔源")
+        handler(game, batch, player, command)
+    _run(game, batch)
+
+
+def _run(game: Game, batch: list[dict]) -> None:
+    st = game.state
+    while st.stack and st.pending is None and st.phase != GAME_OVER:
+        frame = st.stack[-1]
+        FRAMES[frame["kind"]](game, batch, frame)
+    if st.phase == GAME_OVER:
+        st.stack.clear()
+        st.pending = None
+
+
+def _pop(game: Game, frame: dict) -> None:
+    game.state.stack.remove(frame)
+
+
+# ---------------------------------------------------------------- 中途的選擇
+
+def _choose(game: Game, cmd: dict) -> None:
+    """驗證對 pending 的回答,交給最上面的框架:有 key 的寫進框架的 ctx[key],否則寫進框架的 answer。"""
+    st = game.state
+    p = st.pending
+    kind = p["kind"]
+    bad = IllegalCommand("choice.invalid", "不是可以選的選項")
+    if kind == "cards":
+        value = cmd.get("cards")
+        if (not isinstance(value, list) or len(set(value)) != len(value)
+                or not p["min"] <= len(value) <= p["max"] or any(u not in p["candidates"] for u in value)):
+            raise bad
+        if "combos" in p and sorted(value) not in [sorted(c) for c in p["combos"]]:
+            raise bad               # 只有列出的組合可以選(合體的素材)
+        value = list(value)
+    elif kind == "count":
+        value = cmd.get("count")
+        if not isinstance(value, int) or isinstance(value, bool) or not p["min"] <= value <= p["max"]:
+            raise bad
+    elif kind == "demon":
+        value = cmd.get("target")
+        if value not in p["candidates"]:
+            raise bad
+    elif kind == "zone":
+        value = cmd.get("zone")
+        if value not in p["options"]:
+            raise bad
+    else:       # seal
+        if cmd.get("use") is True:
+            sel = {f: cmd[f] for f in TARGET_FIELDS if cmd.get(f) is not None}
+            if sel not in p["selections"]:
+                raise bad
+            value = {"use": True, **sel}
+        elif cmd.get("use") is False:
+            value = {"use": False, "skip": cmd.get("skip_turn") is True}
+        else:
+            raise bad
+    st.pending = None
+    top = st.stack[-1]
+    if p.get("key") is not None:
+        top["ctx"][p["key"]] = value
+    else:
+        top["answer"] = value
+
+
+def _pending_commands(game: Game) -> list[dict]:
+    p = game.state.pending
+    kind = p["kind"]
+    if kind == "cards" and "combos" in p:
+        out = [{"cards": list(c)} for c in p["combos"]]
+    elif kind == "cards":
+        combos = (list(c) for k in range(p["min"], p["max"] + 1) for c in combinations(p["candidates"], k))
+        out = [{"cards": c} for c in islice(combos, CHOICE_ENUM_LIMIT)]
+    elif kind == "count":
+        out = [{"count": n} for n in range(p["min"], p["max"] + 1)]
+    elif kind == "demon":
+        out = [{"target": u} for u in p["candidates"]]
+    elif kind == "zone":
+        out = [{"zone": o} for o in p["options"]]
+    else:
+        out = [{"use": False}] + [dict(sel, use=True) for sel in p["selections"]]
+    return [dict(c, type="choose", player=p["player"]) for c in out]
 
 
 # ---------------------------------------------------------------- 回合流程
@@ -112,12 +207,16 @@ def _start_turn(game: Game, batch: list[dict], player: int) -> None:
         ps.mana_up += ps.mana_down
         ps.mana_down.clear()
     for d in ps.demons():
-        if d.status == TAPPED:
+        if d.status == TAPPED and equip_flag(game, d, "no_untap") is None:
             d.status = READY
             game.emit(batch, "demon_status", player=player, demon=d.uid, status=READY)
         elif d.status == ASLEEP:
             d.status = TAPPED
             game.emit(batch, "demon_status", player=player, demon=d.uid, status=TAPPED)
+    for d in list(ps.demons()):
+        effect = TURN_START.get(game.cards[d.uid].card_id)
+        if effect is not None:
+            effect(game, batch, player, d)
 
     first_turn = st.turn == 1
     if not first_turn:
@@ -138,7 +237,28 @@ def _start_turn(game: Game, batch: list[dict], player: int) -> None:
 def _end_turn(game: Game, batch: list[dict]) -> None:
     st = game.state
     game.emit(batch, "turn_ended", turn=st.turn, player=st.turn_player)
+    _expire_turn_effects(game, batch)
     _start_turn(game, batch, 1 - st.turn_player)
+
+
+def _expire_turn_effects(game: Game, batch: list[dict]) -> None:
+    """回合結束:本回合的降魔、魔法、封魔效果消失;因此氣絕的仲魔不給得點;デビライザー叫出的仲魔送墓地。"""
+    st = game.state
+    expired = bool(st.lands)
+    st.lands.clear()
+    for p in (st.turn_player, 1 - st.turn_player):
+        for d in list(st.players[p].demons()):
+            if d.mods:
+                d.mods.clear()
+                expired = True
+    if expired:
+        game.emit(batch, "effects_expired")
+    for p in (st.turn_player, 1 - st.turn_player):
+        for d in list(st.players[p].demons()):
+            if d.temp:
+                _remove_demon(game, batch, p, d, "temp")
+            elif d.damage >= game.hp_of(d):
+                _faint(game, batch, p, d, None)
 
 
 def _game_over(game: Game, batch: list[dict], winner: int, reason: str) -> None:
@@ -175,20 +295,31 @@ def _own_demon(game: Game, player: int, uid) -> Demon:
     return found[1]
 
 
-def _faint(game: Game, batch: list[dict], controller: int, d: Demon, scorer: int | None) -> None:
-    """仲魔氣絕:連同疊著的卡與魔裝送進各自所有者的墓地;scorer 得到它的得點。"""
+def _leave(game: Game, controller: int, d: Demon) -> None:
+    """仲魔離場:疊著的卡與魔裝送進各自所有者的墓地。"""
     st = game.state
     ps = st.players[controller]
-    score = game.score_of(d)
     if ps.battle is d:
         ps.battle = None
     else:
         ps.bench.remove(d)
     for u in d.stack + d.equips:
         st.players[game.owner(u)].trash.append(u)
+
+
+def _faint(game: Game, batch: list[dict], controller: int, d: Demon, scorer: int | None) -> None:
+    """仲魔氣絕:連同疊著的卡與魔裝送進各自所有者的墓地;scorer 得到它的得點。"""
+    score = game.score_of(d)
+    _leave(game, controller, d)
     game.emit(batch, "demon_fainted", player=controller, demon=d.uid, cards=d.stack + d.equips)
     if scorer is not None:
         _gain_score(game, batch, scorer, score, d.uid)
+
+
+def _remove_demon(game: Game, batch: list[dict], controller: int, d: Demon, reason: str) -> None:
+    """仲魔不經氣絕直接送墓地(合體的素材、封魔、ネクロマ被取下、デビライザー的回合結束),沒有人得點。"""
+    _leave(game, controller, d)
+    game.emit(batch, "demon_trashed", player=controller, demon=d.uid, cards=d.stack + d.equips, reason=reason)
 
 
 def _check_faint(game: Game, batch: list[dict], d: Demon, cause: int) -> bool:
@@ -199,6 +330,66 @@ def _check_faint(game: Game, batch: list[dict], d: Demon, cause: int) -> bool:
     controller = found[0]
     _faint(game, batch, controller, d, cause if cause != controller else None)
     return True
+
+
+# ---------------------------------------------------------------- 封魔的回應時機
+
+def _window(game: Game, trigger: str, info: dict, players: list[int] | None = None) -> None:
+    """開一個封魔的回應時機:依序問 players(預設是非回合玩家)要不要翻開封魔。"""
+    st = game.state
+    queue = [1 - st.turn_player] if players is None else list(players)
+    st.stack.append({"kind": "window", "trigger": trigger, "info": info, "queue": queue})
+
+
+def _seal_ctx(game: Game, player: int, uid: int, sel: dict, frame: dict) -> dict:
+    ctx = _base_ctx(player, uid, sel, "seal", game.card(uid).attribute)
+    ctx["trigger"] = dict(frame["info"], kind=frame["trigger"])
+    return ctx
+
+
+def _seal_selections(game: Game, player: int, frame: dict) -> list[dict]:
+    st = game.state
+    ps = st.players[player]
+    if ps.seal is None:
+        return []
+    effect = SEALS.get(game.cards[ps.seal].card_id)
+    if effect is None or frame["trigger"] not in effect.triggers:
+        return []
+    if frame["trigger"] != "attack" and ps.seal_skip_turn == st.turn:
+        return []
+    return [sel for sel in _selections(game, effect, player)
+            if _passes(game, effect, _seal_ctx(game, player, ps.seal, sel, frame))]
+
+
+def _f_window(game: Game, batch: list[dict], f: dict) -> None:
+    st = game.state
+    if "answer" in f:
+        ans, p = f.pop("answer"), f["asked"]
+        ps = st.players[p]
+        if ans["use"]:
+            uid = ps.seal
+            sel = {k: v for k, v in ans.items() if k != "use"}
+            ps.seal = None
+            st.players[game.owner(uid)].trash.append(uid)
+            game.emit(batch, "seal_flipped", player=p, card=uid, trigger=f["trigger"], **sel)
+            st.stack.append({"kind": "seal", "table": "seal", "card_id": game.cards[uid].card_id, "uid": uid,
+                             "player": p, "index": 0, "ctx": _seal_ctx(game, p, uid, sel, f)})
+        elif ans["skip"]:
+            ps.seal_skip_turn = st.turn
+        return
+    if not f["queue"]:
+        _pop(game, f)
+        return
+    p = f["asked"] = f["queue"].pop(0)
+    sels = _seal_selections(game, p, f)
+    if sels:
+        st.pending = {"kind": "seal", "player": p, "seal": st.players[p].seal, "trigger": f["trigger"],
+                      "selections": sels}
+
+
+def _f_seal(game: Game, batch: list[dict], f: dict) -> None:
+    if _run_steps(game, batch, f):
+        _pop(game, f)
 
 
 # ---------------------------------------------------------------- 行動
@@ -214,6 +405,7 @@ def _place_source(game: Game, batch: list[dict], player: int, cmd: dict) -> None
     ps.source_placed = True
     game.state.must_place_source = False
     game.emit(batch, "source_placed", player=player, card=uid)
+    _window(game, "source", {"card": uid})
 
 
 def _summon(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -235,6 +427,7 @@ def _summon(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     else:
         ps.bench.append(demon)
     game.emit(batch, "demon_summoned", player=player, card=uid, zone=zone)
+    _window(game, "summon", {"card": uid, "demon": uid, "harmonize": False})
 
 
 def _harmonize(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -251,21 +444,58 @@ def _harmonize(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     ps.hand.remove(uid)
     target.stack.append(uid)
     game.emit(batch, "demon_harmonized", player=player, card=uid, demon=target.uid, count=len(target.stack))
+    _window(game, "summon", {"card": uid, "demon": target.uid, "harmonize": True})
+
+
+def _necroma_targets(game: Game, player: int) -> list[int]:
+    return [u for u in game.state.players[player].trash if game.card(u).type == "demon"]
 
 
 def _equip(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     ps = game.state.players[player]
     uid = cmd.get("card")
     card = _from_hand(game, player, uid, "equip")
-    found = game.find_demon(cmd.get("target"))
-    if found is None:
-        raise IllegalCommand("target.invalid", "目標必須是場上的仲魔")
-    controller, target = found
-    pay(game, batch, player, resolve_payment(game, player, card.cost, cmd.get("payment")))
-    ps.hand.remove(uid)
-    target.equips.append(uid)
+    if EQUIP_FLAGS.get(card.id) == "necroma":
+        # ネクロマ:裝在自己墓地的一隻仲魔上,把牠放到場上(target 是墓地中的卡,zone 是要放的區域)
+        target_uid, zone = cmd.get("target"), cmd.get("zone")
+        if target_uid not in _necroma_targets(game, player):
+            raise IllegalCommand("target.invalid", "目標必須是自己墓地中的仲魔")
+        if zone not in ("battle", "bench"):
+            raise IllegalCommand("summon.zone", "zone 必須是 battle 或 bench")
+        if len(ps.demons()) >= FIELD_LIMIT:
+            raise IllegalCommand("summon.field_full", "場上已有 3 隻仲魔")
+        if (zone == "battle" and ps.battle) or (zone == "bench" and len(ps.bench) >= BENCH_LIMIT):
+            raise IllegalCommand("summon.zone_occupied", "該區域已滿")
+        pay(game, batch, player, resolve_payment(game, player, card.cost, cmd.get("payment")))
+        ps.hand.remove(uid)
+        ps.trash.remove(target_uid)
+        target = Demon(uid=target_uid, stack=[target_uid], equips=[uid])
+        if zone == "battle":
+            ps.battle = target
+        else:
+            ps.bench.append(target)
+        controller = player
+        game.emit(batch, "demon_summoned", player=player, card=target_uid, zone=zone, by=uid, from_zone="trash")
+    else:
+        if cmd.get("zone") is not None:
+            raise IllegalCommand("target.invalid", "這張魔裝不能指定區域")
+        found = game.find_demon(cmd.get("target"))
+        if found is None:
+            raise IllegalCommand("target.invalid", "目標必須是場上的仲魔")
+        controller, target = found
+        pay(game, batch, player, resolve_payment(game, player, card.cost, cmd.get("payment")))
+        ps.hand.remove(uid)
+        target.equips.append(uid)
     game.emit(batch, "demon_equipped", player=player, card=uid, demon=target.uid, controller=controller)
-    _check_faint(game, batch, target, player)
+    game.state.stack.append({"kind": "faint_check", "demon": target.uid, "player": player})
+    _window(game, "equip", {"card": uid, "demon": target.uid})
+
+
+def _f_faint_check(game: Game, batch: list[dict], f: dict) -> None:
+    _pop(game, f)
+    found = game.find_demon(f["demon"])
+    if found is not None:
+        _check_faint(game, batch, found[1], f["player"])
 
 
 def _set_seal(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -286,11 +516,13 @@ def _set_seal(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         game.state.players[game.owner(old)].trash.append(old)
     ps.seal = uid
     game.emit(batch, "seal_set", player=player, sacrifice=sac, replaced=old)
+    _window(game, "set_seal", {})
 
 
-# ---------------------------------------------------------------- 效果(降魔與魔法共用)
+# ---------------------------------------------------------------- 效果(降魔、魔法、封魔共用)
 
 TARGET_FIELDS = ("target", "target_player", "attack_target")
+TABLES = {"spell": SPELLS, "magic": MAGIC, "seal": SEALS}
 
 
 def _selections(game: Game, effect, player: int, source: Demon | None = None) -> list[dict]:
@@ -372,6 +604,37 @@ def _targets_of(ctx: dict) -> dict:
     return {f: ctx[f] for f in TARGET_FIELDS if ctx[f] is not None}
 
 
+def _run_steps(game: Game, batch: list[dict], f: dict) -> bool:
+    """從 f["index"] 接著結算效果;回傳是否全部結算完。中途需要玩家選擇時設 pending 並回傳 False。
+    結算時已經不能作用(對象在回應中離場等)就在那一步中止(effect_fizzled)。"""
+    steps = TABLES[f["table"]][f["card_id"]].steps
+    ctx = f["ctx"]
+    while f["index"] < len(steps):
+        try:
+            result = steps[f["index"]].run(game, batch, ctx)
+        except IllegalCommand as exc:
+            if exc.code == "choice.invalid":
+                raise
+            game.emit(batch, "effect_fizzled", source=ctx["source"])
+            f["index"] = len(steps)
+            return True
+        if isinstance(result, dict):
+            game.state.pending = result
+            return False
+        f["index"] += 1
+        if result == PUSHED:
+            return False
+    return True
+
+
+def _still_valid(game: Game, batch: list[dict], f: dict, source: Demon | None = None) -> bool:
+    """回應時機過後、結算之前再確認一次效果還能作用;不能時發出 effect_fizzled。"""
+    if _passes(game, TABLES[f["table"]][f["card_id"]], f["ctx"], source):
+        return True
+    game.emit(batch, "effect_fizzled", source=f["ctx"]["source"])
+    return False
+
+
 def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     ps = game.state.players[player]
     uid = cmd.get("card")
@@ -385,17 +648,35 @@ def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     ps.hand.remove(uid)
     game.emit(batch, "spell_cast", player=player, card=uid, target=ctx["target"],
               **{k: v for k, v in _targets_of(ctx).items() if k != "target"})
-    # 發動攻擊的降魔先進墓地再戰鬥(Project Decision,使用者 2026-11-20);其他降魔在效果結算後進墓地
-    attacks = any(getattr(step, "uses_attack_target", False) for step in effect.steps)
-    if attacks:
-        game.state.players[game.owner(uid)].trash.append(uid)
-    for step in effect.steps:
-        step.run(game, batch, ctx)
-    if not attacks:
-        game.state.players[game.owner(uid)].trash.append(uid)
-    if ctx.get("attacked") and game.state.phase != GAME_OVER:
-        game.emit(batch, "battle_ended", player=player)
-        _end_turn(game, batch)
+    game.state.stack.append({"kind": "spell", "table": "spell", "card_id": card.id, "uid": uid, "player": player,
+                             "index": 0, "ctx": ctx, "stage": 0, "nullified": False, "trashed": False})
+
+
+def _f_spell(game: Game, batch: list[dict], f: dict) -> None:
+    st = game.state
+    uid = f["uid"]
+
+    def trash() -> None:
+        if not f["trashed"]:
+            st.players[game.owner(uid)].trash.append(uid)
+            f["trashed"] = True
+
+    if f["stage"] == 0:
+        f["stage"] = 1
+        _window(game, "spell", {"card": uid})
+    elif f["stage"] == 1:
+        f["stage"] = 2
+        effect = SPELLS[f["card_id"]]
+        # 發動攻擊的降魔先進墓地再戰鬥(Project Decision,使用者 2026-11-20);其他降魔在效果結算後進墓地
+        if any(getattr(step, "uses_attack_target", False) for step in effect.steps):
+            trash()
+        if f["nullified"] or not _still_valid(game, batch, f):
+            f["index"] = len(effect.steps)
+    elif _run_steps(game, batch, f):
+        trash()
+        _pop(game, f)
+        if f["ctx"].get("attacked"):
+            st.stack.append({"kind": "attack_end", "player": f["player"]})
 
 
 def _use_magic(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -419,15 +700,32 @@ def _use_magic(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
               **{k: v for k, v in _targets_of(ctx).items() if k != "target"})
     d.status = TAPPED
     game.emit(batch, "demon_status", player=player, demon=d.uid, status=TAPPED, by=d.uid)
-    barrier = _magic_blocked(game, ctx)
-    if barrier:
-        game.emit(batch, "magic_nullified", demon=ctx["target"], by=d.uid, barrier=barrier)
-        return
-    for step in effect.steps:
-        step.run(game, batch, ctx)
-    if ctx.get("attacked") and game.state.phase != GAME_OVER:
-        game.emit(batch, "battle_ended", player=player)
-        _end_turn(game, batch)
+    game.state.stack.append({"kind": "magic", "table": "magic", "card_id": card.id, "demon": d.uid,
+                             "player": player, "index": 0, "ctx": ctx, "stage": 0})
+
+
+def _f_magic(game: Game, batch: list[dict], f: dict) -> None:
+    ctx = f["ctx"]
+    if f["stage"] == 0:
+        f["stage"] = 1
+        _window(game, "magic", {"demon": f["demon"]})
+    elif f["stage"] == 1:
+        f["stage"] = 2
+        steps = MAGIC[f["card_id"]].steps
+        found = game.find_demon(f["demon"])
+        barrier = _magic_blocked(game, ctx)
+        if found is None:               # 使用魔法的仲魔在回應中離場:魔法不結算(Inferred)
+            game.emit(batch, "effect_fizzled", source=ctx["source"])
+            f["index"] = len(steps)
+        elif barrier:
+            game.emit(batch, "magic_nullified", demon=ctx["target"], by=f["demon"], barrier=barrier)
+            f["index"] = len(steps)
+        elif not _still_valid(game, batch, f, found[1]):
+            f["index"] = len(steps)
+    elif _run_steps(game, batch, f):
+        _pop(game, f)
+        if ctx.get("attacked"):
+            game.state.stack.append({"kind": "attack_end", "player": f["player"]})
 
 
 def _swap(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -439,19 +737,26 @@ def _swap(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         ps.battle = None
         ps.bench.append(target)
         game.emit(batch, "demon_moved", player=player, demon=target.uid, zone="bench")
-        return
-    i = ps.bench.index(target)
-    old = ps.battle
-    ps.battle = target
-    if old is None:
-        del ps.bench[i]
     else:
-        ps.bench[i] = old
-    game.emit(batch, "demon_moved", player=player, demon=target.uid, zone="battle",
-              swapped=old.uid if old else None)
+        i = ps.bench.index(target)
+        old = ps.battle
+        ps.battle = target
+        if old is None:
+            del ps.bench[i]
+        else:
+            ps.bench[i] = old
+        game.emit(batch, "demon_moved", player=player, demon=target.uid, zone="battle",
+                  swapped=old.uid if old else None)
+    _window(game, "swap", {})
 
 
 def _end_turn_cmd(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
+    game.state.stack.append({"kind": "end_turn"})
+    _window(game, "end_turn", {})
+
+
+def _f_end_turn(game: Game, batch: list[dict], f: dict) -> None:
+    _pop(game, f)
     _end_turn(game, batch)
 
 
@@ -481,22 +786,76 @@ def _attack(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         raise IllegalCommand("attack.no_attacker", "交戰區沒有仲魔")
     if attacker.status != READY:
         raise IllegalCommand("attack.not_ready", "橫置或沉睡的仲魔不能攻擊")
+    if equip_flag(game, attacker, "no_attack") is not None:
+        raise IllegalCommand("attack.forbidden", "這隻仲魔的魔裝使牠不能攻擊")
     defender = _choose_defender(opp, cmd.get("target"))
-    _battle(game, batch, player, attacker, defender)
-    if st.phase != GAME_OVER:
-        game.emit(batch, "battle_ended", player=player)
-        _end_turn(game, batch)
+    st.stack.append({"kind": "attack_end", "player": player})
+    push_battle(game, player, attacker, defender)
 
 
-def _battle(game: Game, batch: list[dict], player: int, attacker: Demon, defender: Demon | None) -> None:
-    """戰鬥結算(宣告、傷害、氣絕 / 反擊),不含回合結束。一般攻擊與以效果發動的攻擊共用。"""
-    game.emit(batch, "attack_declared", player=player, attacker=attacker.uid,
-              target=defender.uid if defender else None)
-    if defender is None:
-        _gain_score(game, batch, player, game.score_of(attacker), attacker.uid)
-    elif not _strike(game, batch, player, attacker, 1 - player, defender) and defender.status == READY:
-        game.emit(batch, "counterattack", player=1 - player, attacker=defender.uid, target=attacker.uid)
-        _strike(game, batch, 1 - player, defender, player, attacker)
+def push_battle(game: Game, player: int, attacker: Demon, defender: Demon | None) -> None:
+    """把一場戰鬥推上結算堆疊(一般攻擊與以效果發動的攻擊共用);不含回合結束。"""
+    game.state.stack.append({"kind": "battle", "player": player, "attacker": attacker.uid,
+                             "defender": defender.uid if defender else None, "direct": defender is None,
+                             "stage": 0, "smoke": False, "no_counter": False})
+
+
+def _f_attack_end(game: Game, batch: list[dict], f: dict) -> None:
+    _pop(game, f)
+    game.emit(batch, "battle_ended", player=f["player"])
+    _end_turn(game, batch)
+
+
+def _use_finisher(game: Game, batch: list[dict], f: dict, player: int, me: Demon, other: Demon | None,
+                  role: str) -> None:
+    """me 的【必殺】在條件成立時自動生效(不詢問控制者)。"""
+    fin = FINISHERS.get(game.cards[me.uid].card_id)
+    if fin is not None and fin.usable(game, me, other, role):
+        game.emit(batch, "finisher_used", player=player, demon=me.uid)
+        fin.apply(game, batch, player, me, other, f)
+
+
+def _f_battle(game: Game, batch: list[dict], f: dict) -> None:
+    """戰鬥:宣告 → 封魔的回應 → 攻擊方的必殺(自動)→ 傷害 / 氣絕 → 反擊方的必殺(自動)→ 反擊。"""
+    p = f["player"]
+    if f["stage"] == 0:
+        f["stage"] = 1
+        game.emit(batch, "attack_declared", player=p, attacker=f["attacker"], target=f["defender"])
+        _window(game, "attack", {"attacker": f["attacker"], "defender": f["defender"]}, [1 - p, p])
+        return
+
+    def finish() -> None:
+        for uid in (f["attacker"], f["defender"]):
+            found = game.find_demon(uid) if uid is not None else None
+            if found is not None:
+                found[1].mods[:] = [m for m in found[1].mods if m["until"] != "battle"]
+        _pop(game, f)
+
+    found_a = game.find_demon(f["attacker"])
+    found_d = game.find_demon(f["defender"]) if f["defender"] is not None else None
+    # 攻擊方或原本的攻擊對象在回應中離場:這場戰鬥沒有傷害也沒有得點(Inferred)
+    if f["smoke"] or found_a is None or (found_d is None and not (f["direct"] and f["defender"] is None)):
+        if not f["smoke"]:
+            game.emit(batch, "battle_cancelled")
+        finish()
+        return
+    attacker = found_a[1]
+    defender = found_d[1] if found_d else None
+    if f["stage"] == 1:
+        f["stage"] = 2
+        _use_finisher(game, batch, f, p, attacker, defender, "attack")
+        if defender is None:
+            _gain_score(game, batch, p, game.score_of(attacker), attacker.uid)
+            finish()
+        elif (_strike(game, batch, p, attacker, 1 - p, defender) or f["no_counter"]
+                or defender.status != READY):
+            finish()
+        else:
+            game.emit(batch, "counterattack", player=1 - p, attacker=defender.uid, target=attacker.uid)
+        return
+    _use_finisher(game, batch, f, 1 - p, defender, attacker, "counter")
+    _strike(game, batch, 1 - p, defender, p, attacker)
+    finish()
 
 
 def _strike(game: Game, batch: list[dict], striker_player: int, striker: Demon,
@@ -528,14 +887,28 @@ ACTIONS = {
     "end_turn": _end_turn_cmd,
 }
 
+FRAMES = {
+    "window": _f_window,
+    "seal": _f_seal,
+    "faint_check": _f_faint_check,
+    "spell": _f_spell,
+    "magic": _f_magic,
+    "end_turn": _f_end_turn,
+    "battle": _f_battle,
+    "attack_end": _f_attack_end,
+}
+
 
 # ---------------------------------------------------------------- 可行的指令(自我對戰 / NPC / UI 提示用)
 
 def legal_commands(game: Game) -> list[dict]:
-    """回合玩家目前可送出的指令(付費一律自動挑選)。"""
+    """目前被等待的玩家可送出的指令(付費一律自動挑選)。
+    等待選擇(pending)時列出 choose 指令;「選卡」的組合太多時只列前 CHOICE_ENUM_LIMIT 種。"""
     st = game.state
     if st.phase == GAME_OVER:
         return []
+    if st.pending is not None:
+        return _pending_commands(game)
     p = st.turn_player
     ps, opp = st.players[p], st.players[1 - p]
     out: list[dict] = []
@@ -543,20 +916,24 @@ def legal_commands(game: Game) -> list[dict]:
         out += [{"type": "place_source", "card": u} for u in ps.hand if game.card(u).type == "source"]
     if st.must_place_source:
         return [dict(c, player=p) for c in out]
+    zones = ([] if ps.battle else ["battle"]) + (["bench"] if len(ps.bench) < BENCH_LIMIT else [])
+    if len(ps.demons()) >= FIELD_LIMIT:
+        zones = []
     for u in ps.hand:
         card = game.card(u)
         if card.type == "demon":
-            if len(ps.demons()) < FIELD_LIMIT and auto_payment(game, p, card.cost) is not None:
-                if ps.battle is None:
-                    out.append({"type": "summon", "card": u, "zone": "battle"})
-                if len(ps.bench) < BENCH_LIMIT:
-                    out.append({"type": "summon", "card": u, "zone": "bench"})
+            if auto_payment(game, p, card.cost) is not None:
+                out += [{"type": "summon", "card": u, "zone": z} for z in zones]
             cost = Mana(card.cost.red, card.cost.blue, card.cost.white + 1)
             if auto_payment(game, p, cost) is not None:
                 out += [{"type": "harmonize", "card": u, "target": d.uid} for d in ps.demons()
                         if game.card(d.uid).name_ja == card.name_ja and len(d.stack) < STACK_LIMIT]
         elif card.type == "equip" and auto_payment(game, p, card.cost) is not None:
-            out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()]
+            if EQUIP_FLAGS.get(card.id) == "necroma":
+                out += [{"type": "equip", "card": u, "target": t, "zone": z}
+                        for t in _necroma_targets(game, p) for z in zones]
+            else:
+                out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()]
         elif card.type == "spell" and card.id in SPELLS and auto_payment(game, p, card.cost) is not None:
             effect = SPELLS[card.id]
             out += [dict({"type": "cast_spell", "card": u}, **sel) for sel in _selections(game, effect, p)
@@ -574,12 +951,10 @@ def legal_commands(game: Game) -> list[dict]:
         out.append({"type": "swap", "target": d.uid})
     if ps.battle and len(ps.bench) < BENCH_LIMIT:
         out.append({"type": "swap", "target": ps.battle.uid})
-    if ps.battle and ps.battle.status == READY:
+    if ps.battle and ps.battle.status == READY and equip_flag(game, ps.battle, "no_attack") is None:
         if opp.battle or not opp.bench:
             out.append({"type": "attack"})
         else:
             out += [{"type": "attack", "target": d.uid} for d in opp.bench]
     out.append({"type": "end_turn"})
     return [dict(c, player=p) for c in out]
-
-

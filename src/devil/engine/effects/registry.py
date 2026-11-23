@@ -42,6 +42,8 @@ OWN_READY_BENCH = TargetSpec("OWN_READY_BENCH", DEMON,
                              lambda g, p, s: [d.uid for d in g.state.players[p].bench if d.status == "ready"])
 SWAPPABLE_BENCH = TargetSpec("SWAPPABLE_BENCH", DEMON,
                              lambda g, p, s: [d.uid for ps in g.state.players if ps.battle for d in ps.bench])
+OPP_DEMON = TargetSpec("OPP_DEMON", DEMON, lambda g, p, s: [d.uid for d in _demons(g, (1 - p,))])
+OTHER_DEMON = TargetSpec("OTHER_DEMON", DEMON, lambda g, p, s: [d.uid for d in _demons(g, (0, 1)) if d.uid != s.uid])
 ANY_PLAYER = TargetSpec("ANY_PLAYER", PLAYER, lambda g, p, s: [0, 1])
 ANY_SOURCE = TargetSpec("ANY_SOURCE", SOURCE, lambda g, p, s: _sources(g), empty_no_effect=True)
 ANY_MAGNETITE = TargetSpec("ANY_MAGNETITE", SOURCE, lambda g, p, s: _sources(g, "マグネタイト"),
@@ -55,10 +57,18 @@ ANY_EQUIP = TargetSpec("ANY_EQUIP", EQUIP, lambda g, p, s: [u for d in _demons(g
 class Effect:
     target: TargetSpec
     steps: tuple
+    triggers: tuple = ()        # 封魔:可以翻開的時機(見 TRIGGERS)
 
+
+# 封魔可以翻開的時機:對手在回合進行中的各種行動(宣告後、結算前),以及戰鬥(攻擊宣告後)
+TRIGGERS = ("source", "summon", "equip", "spell", "magic", "swap", "set_seal", "end_turn", "attack")
 
 SPELLS: dict[str, Effect] = {}      # 降魔卡號 -> 效果
 MAGIC: dict[str, Effect] = {}       # 仲魔卡號 -> 該仲魔的【魔法】
+SEALS: dict[str, Effect] = {}       # 封魔卡號 -> 效果
+FINISHERS: dict[str, object] = {}   # 仲魔卡號 -> 【必殺】
+TURN_START: dict[str, object] = {}  # 仲魔卡號 -> 控制者回合開始時的效果 f(game, batch, player, demon)
+EQUIP_FLAGS: dict[str, str] = {}    # 魔裝卡號 -> 持續效果的旗標(necroma / no_untap / no_attack)
 
 
 def _register(table: dict[str, Effect], card_id: str, effect: Effect) -> None:
@@ -75,13 +85,31 @@ def register_magic(card_id: str, effect: Effect) -> None:
     _register(MAGIC, card_id, effect)
 
 
+def register_seal(card_id: str, effect: Effect) -> None:
+    _register(SEALS, card_id, effect)
+
+
+def register_finisher(card_id: str, finisher) -> None:
+    _register(FINISHERS, card_id, finisher)
+
+
+def equip_flag(game, demon, flag: str) -> int | None:
+    """仲魔身上帶有該旗標的魔裝 uid(沒有時為 None)。"""
+    return next((u for u in demon.equips if EQUIP_FLAGS.get(game.cards[u].card_id) == flag), None)
+
+
 def is_implemented(card: CardDef) -> bool:
-    if card.type in ("source", "equip"):
-        return True             # 目前收錄的魔裝效果都只有數值加減
+    if card.type == "source":
+        return True
+    if card.type == "equip":
+        # 只有數值加減的魔裝不需要登記;有效果文的要有旗標
+        return card.attack_mod is not None or card.hp_mod is not None or card.id in EQUIP_FLAGS
     if card.type == "demon":
-        if card.ability is None or card.ability.kind == "barrier":
+        if card.ability is None:
+            return not card.effect_ja or card.id in TURN_START
+        if card.ability.kind == "barrier":
             return True
-        return card.ability.kind == "magic" and card.id in MAGIC      # 必殺尚未實作
+        return card.id in (MAGIC if card.ability.kind == "magic" else FINISHERS)
     if card.type == "spell":
         return card.id in SPELLS
-    return False                # 封魔:只能放置,發動尚未實作
+    return card.id in SEALS

@@ -57,6 +57,7 @@ class CardDef:
     ability: Ability | None
     source_gain: Mana | None
     effect_ja: str
+    effect_zh: str          # 中譯,只供閱讀(tools/translate_effects.py 產生);實作以 effect_ja 為準
     verified: bool
 
 
@@ -133,7 +134,8 @@ def _card(raw: dict) -> CardDef:
         id=cid, name_ja=raw["name_ja"], name_zh=raw["name_zh"], type=t, attribute=attr,
         race=raw.get("race"), cost=cost, attack=raw.get("attack"), hp=raw.get("hp"),
         score=raw.get("score"), attack_mod=raw.get("attack_mod"), hp_mod=raw.get("hp_mod"),
-        ability=ability, source_gain=gain, effect_ja=raw["effect_ja"], verified=bool(raw["verified"]),
+        ability=ability, source_gain=gain, effect_ja=raw["effect_ja"], effect_zh=raw.get("effect_zh", ""),
+        verified=bool(raw["verified"]),
     )
 
 
@@ -161,12 +163,19 @@ def validate_deck(deck: Deck, cards: dict[str, CardDef]) -> list[str]:
     counts: Counter[str] = Counter()
     for cid, n in deck.cards:
         counts[cid] += n
+    by_name: Counter[str] = Counter()
     for cid, n in counts.items():
         if cid not in cards:
             problems.append(f"{cid}: 不存在的卡")
-        elif cards[cid].type != "source" and n > MAX_COPIES:
-            problems.append(f"{cid}: {n} 張,同名卡最多 {MAX_COPIES} 張")
-    total = sum(counts.values())
+        elif n < 1:
+            problems.append(f"{cid}: 張數必須是正整數")
+        elif cards[cid].type != "source":
+            by_name[cards[cid].name_ja] += n            # 同名卡(之後不同卡號的再版也算同一種)
+    zh = {c.name_ja: c.name_zh for c in cards.values()}
+    for name, n in by_name.items():
+        if n > MAX_COPIES:
+            problems.append(f"{zh[name]}({name}): {n} 張,同名卡最多 {MAX_COPIES} 張")
+    total = sum(n for n in counts.values() if n > 0)
     if total < MIN_DECK_SIZE:
         problems.append(f"共 {total} 張,至少要 {MIN_DECK_SIZE} 張")
     return problems
