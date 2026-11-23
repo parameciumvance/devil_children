@@ -308,7 +308,40 @@ const Anim = (() => {
       await Promise.all([glow(node), floatText(node, "氣絕", "dmg")]);
     },
     turn_started: (e) => banner(`第 ${e.turn} 回合 ・ 玩家 ${e.player + 1}`),
+    dice_rolled: (e) => dice(e.value),
+    seal_flipped: async (e) => {
+      await finishSpell();
+      const slot = anchor(`seal-${e.player}`);
+      const ghost = await showcase(e.card, UIDS[e.card], slot && slot.querySelector(".card"), "keep");
+      ctx.spell = { ghost, player: trashOf(e.card) ?? e.player };
+      if (e.target !== undefined) await glow(byUid(e.target));
+    },
+    demon_trashed: (e) => STEPS.demon_fainted(e),
+    stat_modified: (e) => {
+      const f = (v) => (v > 0 ? `+${v}` : `${v}`);
+      const text = [e.attack ? `攻${f(e.attack)}` : "", e.hp ? `HP${f(e.hp)}` : ""].filter(Boolean).join(" ");
+      return Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), text, e.attack < 0 ? "dmg" : "heal")]);
+    },
+    attack_set: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), `攻=${e.attack}`, "magic")]),
+    finisher_used: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), "必殺", "magic")]),
+    demon_taken: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), "交涉成功", "magic")]),
+    land_set: (e) => banner(`${ATTR[e.attribute]}ランド`),
+    spell_nullified: () => banner("降魔無效"),
+    battle_nullified: () => banner("戰鬥無效"),
+    counters_moved: (e) => Promise.all([hit(e.source, `+${e.amount}`, "heal", e.source_total), hit(e.demon, `−${e.amount}`, "dmg", e.total)]),
   };
+
+  // 骰子:中央跳出點數
+  async function dice(value) {
+    const size = 110;
+    const node = ghostAt(document.createElement("div"),
+      new DOMRect((window.innerWidth - size) / 2, (window.innerHeight - size) / 2, size, size));
+    node.className = "fx-ghost fx-dice";
+    node.textContent = String(value);
+    await run(node, [{ opacity: 0, transform: "rotate(-200deg) scale(0.3)" }, { opacity: 1, transform: "none", offset: 0.35 },
+      { opacity: 1, transform: "none", offset: 0.85 }, { opacity: 0 }], ms("banner") * 1.3);
+    node.remove();
+  }
 
   const GROUPS = {
     card_trashed: (es) => Promise.all(es.map((e) => STEPS.card_trashed(e))),

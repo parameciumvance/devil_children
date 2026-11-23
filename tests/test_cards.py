@@ -74,10 +74,40 @@ def test_preset_decks_are_legal(deck_id):
 def test_validate_deck_rules():
     cards = load_cards()
     too_many = Deck("x", "x", (("FD-053", 5), ("FD-162", 35)))
-    assert validate_deck(too_many, cards) == ["FD-053: 5 張,同名卡最多 4 張"]
+    assert validate_deck(too_many, cards) == ["水蛟龍(ミズチ): 5 張,同名卡最多 4 張"]
     sources_unlimited = Deck("x", "x", (("FD-162", 40),))
     assert validate_deck(sources_unlimited, cards) == []
     small = Deck("x", "x", (("FD-162", 39),))
     assert validate_deck(small, cards) == ["共 39 張,至少要 40 張"]
     unknown = Deck("x", "x", (("XX-001", 1), ("FD-162", 40)))
     assert validate_deck(unknown, cards) == ["XX-001: 不存在的卡"]
+
+
+def test_every_effect_has_chinese_translation():
+    """有效果文的卡都有中譯;中譯裡除了保留的名稱(代理版名稱不明的魔法名、種族)以外沒有日文假名。"""
+    import re
+    keep = ["テンシ"]
+    for card in load_cards().values():
+        assert bool(card.effect_zh) == bool(card.effect_ja), card.id
+        rest = card.effect_zh
+        for name in keep + ([card.ability.name] if card.ability and card.ability.name else []):
+            rest = rest.replace(name, "")
+        assert not re.search(r"[ぁ-ゖァ-ヺ]", rest), (card.id, card.effect_zh)
+    assert load_cards()["FD-135"].effect_zh == "對任意 1 隻仲魔造成 10 點熱屬性傷害。"
+
+
+def test_names_use_taiwan_release_names():
+    """name_zh 是台灣代理版卡表上的卡名;效果文中譯提到的卡名、與降魔同名的魔法名也用代理版卡名。"""
+    import json
+    import re
+    from pathlib import Path
+    names = json.loads((Path(__file__).resolve().parents[1] / "data" / "names_zh.json").read_text(encoding="utf-8"))
+    cards = load_cards()
+    for card in cards.values():
+        assert card.name_zh == names[card.id], card.id
+        assert not re.search(r"[ぁ-ゖァ-ヺ]", card.name_zh), card.id
+    assert (cards["FD-053"].name_zh, cards["FD-162"].name_zh, cards["FD-163"].name_zh) == ("水蛟龍", "紅寶石", "藍寶石")
+    assert cards["FD-001"].effect_zh.startswith("【魔法】灼熱之炎\n")              # アギラオ = FD-116 的卡名
+    assert cards["FD-002"].effect_zh.startswith("【魔法】ジゴクノゴウカ\n")        # 沒有同名的卡:維持日文
+    assert cards["FD-089"].effect_zh == "把任意 1 張紅寶石送進墓地。"
+    assert cards["FD-038"].effect_zh.endswith("只能對這隻水精靈使用。")

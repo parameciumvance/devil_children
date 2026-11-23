@@ -1,0 +1,155 @@
+"""NPC 對手:從合法指令中挑一個(見 npc-opponent design)。
+
+做法是一步前瞻加投影:對每個合法指令在複本上試跑,把自己這回合「收尾」(攻擊或結束回合)、
+對手最好的一次收尾、自己下一回合最好的一次攻擊都算進去,再以盤面評估比較。NPC 只使用自己看得到的資訊:
+複本的牌堆重新洗過、骰子用另一個亂數,對手的手牌只看張數,對手蓋著的封魔當作不會翻開。
+"""
+from __future__ import annotations
+
+import random
+
+from ..engine import Game, awaited_player, legal_commands
+from .evaluate import WIN, evaluate
+from .simulate import apply, clone
+
+EPS = 0.01              # 非收尾的行動至少要比直接收尾好這麼多才做
+DICE_SAMPLES = 3        # 會擲骰的指令取幾次平均
+OPTION_CAP = 40         # 一次決策最多評估幾個非收尾的指令
+NESTED_CAP = 8          # 複本中自己的選擇最多比較幾個選項
+TERMINAL = ("attack", "end_turn")
+
+
+def choose_command(game: Game, me: int, rng: random.Random | None = None) -> dict:
+    """回傳 NPC(玩家 me)現在要送出的指令;呼叫時必須輪到 me。"""
+    assert awaited_player(game) == me
+    rng = rng or random.Random()
+    legal = legal_commands(game)
+    if len(legal) == 1:
+        return legal[0]
+    if game.state.pending is not None:
+        return max(legal, key=lambda c: _value(game, me, c, rng))
+    ends = [c for c in legal if c["type"] in TERMINAL]
+    others = [c for c in legal if c["type"] not in TERMINAL][:OPTION_CAP]
+    if not ends:                                    # 先攻首回合:只能放置魔源
+        return max(others, key=lambda c: _value(game, me, c, rng))
+    best_end = max(ends, key=lambda c: _value(game, me, c, rng))
+    if not others:
+        return best_end
+    base = _value(game, me, best_end, rng)
+    scored = [(_value(game, me, c, rng), i, c) for i, c in enumerate(others)]
+    value, _, best = max(scored, key=lambda t: (t[0], -t[1]))
+    return best if value > base + EPS else best_end
+
+
+def _value(game: Game, me: int, cmd: dict, rng: random.Random) -> float:
+    """在複本上執行 cmd 之後的投影值;會擲骰時取幾次平均。"""
+    total, runs = 0.0, 1
+    i = 0
+    while i < runs:
+        sim = clone(game, rng)
+        events = apply(sim, cmd)
+        events += _resolve(sim, me, depth=2)
+        if i == 0 and any(e["type"] == "dice_rolled" for e in events):
+            runs = DICE_SAMPLES
+        total += _project(sim, me)
+        i += 1
+    return total / runs
+
+
+def _project(sim: Game, me: int) -> float:
+    """sim 沒有等待中的選擇。還在自己的回合時,補上最好的收尾;輪到對手時,算進對手最好的一次攻擊。"""
+    st = sim.state
+    if st.phase == "game_over":
+        return evaluate(sim, me)
+    if st.turn_player != me:
+        return _after_reply(sim, me)
+    ends = [c for c in legal_commands(sim) if c["type"] in TERMINAL]
+    if not ends:
+        return evaluate(sim, me)
+    best = -WIN * 2
+    for c in ends:
+        s = clone(sim, sim.rng)
+        apply(s, c)
+        _resolve(s, me, depth=1)
+        best = max(best, evaluate(s, me) if s.state.phase == "game_over" or s.state.turn_player == me
+                   else _after_reply(s, me))
+    return best
+
+
+def _attack_lines(sim: Game, player: int, me: int):
+    """player 這回合可能的收尾:不攻擊(結束回合),或以任一隻能攻擊的仲魔攻擊(備戰區的先換上來)。
+    逐一產生收尾之後的複本。"""
+    s = clone(sim, sim.rng)
+    apply(s, {"type": "end_turn", "player": player})
+    _resolve(s, me, depth=0)
+    yield s
+    for d in sim.state.players[player].demons():
+        s = clone(sim, sim.rng)
+        battle = s.state.players[player].battle
+        if battle is None or battle.uid != d.uid:
+            swap = {"type": "swap", "target": d.uid, "player": player}
+            if swap not in legal_commands(s):
+                continue
+            apply(s, swap)
+            _resolve(s, me, depth=0)
+        for c in [c for c in legal_commands(s) if c["type"] == "attack"]:
+            s2 = clone(s, s.rng)
+            apply(s2, c)
+            _resolve(s2, me, depth=0)
+            yield s2
+
+
+def _after_reply(sim: Game, me: int) -> float:
+    """輪到對手且沒有等待中的選擇:對手挑對我最不利的收尾,之後我方再挑最好的一次攻擊(或不攻擊)。"""
+    opp = 1 - me
+    st = sim.state
+    if st.turn_player != opp or st.must_place_source or st.pending is not None:
+        return evaluate(sim, me)
+    worst = WIN * 2
+    for s in _attack_lines(sim, opp, me):
+        if s.state.phase == "game_over" or s.state.turn_player != me or s.state.must_place_source \
+                or s.state.pending is not None:
+            value = evaluate(s, me)
+        else:
+            value = max(evaluate(s2, me) for s2 in _attack_lines(s, me, me))
+        worst = min(worst, value)
+    return worst
+
+
+def _resolve(sim: Game, me: int, depth: int) -> list[dict]:
+    """把複本中等待的選擇一路答完。自己的選擇(depth > 0 時)比較各選項的盤面評估;其餘用預設答法。"""
+    events: list[dict] = []
+    for _ in range(50):
+        p = sim.state.pending
+        if p is None or sim.state.phase == "game_over":
+            break
+        options = legal_commands(sim)
+        if p["player"] == me and depth > 0 and len(options) > 1:
+            best, best_value = None, None
+            for c in options[:NESTED_CAP]:
+                s = clone(sim, sim.rng)
+                apply(s, c)
+                _resolve(s, me, depth - 1)
+                v = evaluate(s, me)
+                if best_value is None or v > best_value:
+                    best, best_value = c, v
+            events += apply(sim, best)
+        else:
+            events += apply(sim, _default_answer(sim, p, options))
+    return events
+
+
+def _default_answer(sim: Game, p: dict, options: list[dict]) -> dict:
+    """不比較時的答法:封魔不翻、數量取最大、選卡取價值最低的最少張數。"""
+    kind = p["kind"]
+    base = {"type": "choose", "player": p["player"]}
+    if kind == "seal":
+        return dict(base, use=False)
+    if kind == "count":
+        return dict(base, count=p["max"])
+    if kind == "cards" and p["reason"] in ("discard", "forced_discard"):
+        def worth(uid: int) -> int:
+            card = sim.card(uid)
+            return 3 if card.type == "source" else 1 + card.cost.total
+        return dict(base, cards=sorted(p["candidates"], key=worth)[:p["min"]])
+    return options[0]

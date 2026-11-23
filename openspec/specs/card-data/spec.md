@@ -8,7 +8,7 @@
 ### Requirement: 卡片資料檔
 `data/cards.json` SHALL 是以卡號排序的卡片清單,每張卡 MUST 包含下列欄位:
 
-- `id`(卡號,如 `FD-053`)、`name_ja`(卡面日文名)、`name_zh`(中文卡名,台灣代理版名稱未知時為譯稿)。
+- `id`(卡號,如 `FD-053`)、`name_ja`(卡面日文名)、`name_zh`(台灣代理版的中文卡名,MUST 與 `data/names_zh.json` 的對照相同;介面顯示卡名時用它,同名卡的判定仍用 `name_ja`)。
 - `type`:`demon`(仲魔)、`spell`(降魔)、`equip`(魔裝)、`seal`(封魔)、`source`(魔源)。
 - `attribute`:`holy` / `dark` / `heat` / `wind` / `water`,沒有屬性時為 null。
 - `race`:仲魔的種族(卡面片假名),其他類型為 null。
@@ -18,6 +18,7 @@
 - `ability`:仲魔的特殊能力 `{kind: magic|finisher|barrier, name, barrier_attribute, cost}`,沒有時為 null。
 - `source_gain`:魔源取得的魔力 `{red, blue, white}`,其他類型為 null。
 - `effect_ja`:卡面日文效果文;費用圖示在文中以〔赤〕〔青〕〔白〕表示。
+- `effect_zh`:效果文的中譯(用語依本專案的對照表;文中提到的卡名、與降魔卡同名的魔法名用代理版卡名,其餘魔法名與種族維持日文),只供閱讀,MUST NOT 作為實作依據;沒有效果文時為空字串。有 `effect_ja` 的卡 MUST 都有 `effect_zh`。
 - `verified`:是否已由人對照卡圖確認全部欄位;`review_notes`:轉錄時讀不準的地方。
 
 #### Scenario: 仲魔卡

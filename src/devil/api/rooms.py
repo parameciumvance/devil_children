@@ -10,7 +10,7 @@ from ..engine import Game
 
 ROOM_CODE_ALPHABET = string.ascii_uppercase + string.digits
 ROOM_CODE_LEN = 6
-MODES = ("local",)
+MODES = ("local", "npc")
 
 
 class RoomError(Exception):
@@ -26,10 +26,11 @@ class Room:
     mode: str
     game: Game
     player_tokens: dict[str, int] = field(default_factory=dict)     # token → 玩家
+    npc: int | None = None              # NPC 操作的玩家(npc 房)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def viewer_of(self, token: str | None) -> int | str:
-        """token 對應的觀看者;本機房一律為 "all"。"""
+        """token 對應的觀看者;本機房一律為 "all",其他模式是該玩家。"""
         if token is None or token not in self.player_tokens:
             raise RoomError(403, "room.bad_token", "不是這個房間的 token")
         return "all" if self.mode == "local" else self.player_tokens[token]
@@ -49,12 +50,14 @@ class RoomStore:
             if code not in self.rooms:
                 return code
 
-    def create(self, mode: str, game: Game) -> tuple[Room, list[str]]:
+    def create(self, mode: str, game: Game, npc: int | None = None) -> tuple[Room, list[str]]:
+        """本機房發兩個 token(同一個畫面操作雙方);NPC 房只發真人那一個。"""
         if mode not in MODES:
             raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{mode}")
-        room = Room(code=self._new_code(), mode=mode, game=game)
-        tokens = [secrets.token_hex(12), secrets.token_hex(12)]
-        for p, t in enumerate(tokens):
+        room = Room(code=self._new_code(), mode=mode, game=game, npc=npc)
+        seats = [p for p in (0, 1) if p != npc]
+        tokens = [secrets.token_hex(12) for _ in seats]
+        for p, t in zip(seats, tokens):
             room.player_tokens[t] = p
         self.rooms[room.code] = room
         return room, tokens

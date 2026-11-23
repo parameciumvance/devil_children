@@ -35,6 +35,8 @@ class Demon:
     damage: int = 0
     status: str = READY
     equips: list[int] = field(default_factory=list)
+    mods: list[dict] = field(default_factory=list)     # 暫時的數值變化:{attack, hp, attack_set, until: turn | battle}
+    temp: bool = False                                  # 以デビライザー應戰的仲魔:回合結束時送墓地
 
 
 @dataclass
@@ -49,6 +51,7 @@ class PlayerState:
     seal: int | None = None
     score: int = 0
     source_placed: bool = False
+    seal_skip_turn: int = 0             # 在這個回合數內不再詢問是否翻開封魔(戰鬥除外)
 
     def demons(self) -> list[Demon]:
         return ([self.battle] if self.battle else []) + list(self.bench)
@@ -64,7 +67,10 @@ class GameState:
     must_place_source: bool = False     # 先攻首回合:放置魔源之前不能做其他事
     winner: int | None = None
     win_reason: str | None = None
-    pending: object | None = None       # 效果系統的中途決策(本版尚未使用)
+    stack: list[dict] = field(default_factory=list)    # 結算中的框架(最後一個是目前正在結算的)
+    pending: dict | None = None         # 等待某位玩家回答的選擇(見 game-engine design)
+    lands: list[str] = field(default_factory=list)     # 本回合生效的「ランド」屬性(可重複)
+    dice_queue: list[int] = field(default_factory=list)    # 指定接下來的骰子點數(測試與金手指用)
 
 
 @dataclass
@@ -88,12 +94,15 @@ class Game:
 
     def attack_of(self, d: Demon) -> int:
         base = sum(self.card(u).attack for u in d.stack)
-        mods = sum(self.card(u).attack_mod or 0 for u in d.equips)
-        return max(0, base + mods)
+        sets = [m["attack_set"] for m in d.mods if "attack_set" in m]
+        if sets:
+            return max(0, sets[-1])
+        mods = sum(self.card(u).attack_mod or 0 for u in d.equips) + sum(m.get("attack", 0) for m in d.mods)
+        return max(0, base + mods + 20 * self.state.lands.count(self.attribute_of(d)))
 
     def hp_of(self, d: Demon) -> int:
         base = sum(self.card(u).hp for u in d.stack)
-        return base + sum(self.card(u).hp_mod or 0 for u in d.equips)
+        return base + sum(self.card(u).hp_mod or 0 for u in d.equips) + sum(m.get("hp", 0) for m in d.mods)
 
     def score_of(self, d: Demon) -> int:
         return sum(self.card(u).score for u in d.stack)
@@ -103,7 +112,16 @@ class Game:
 
     def barrier_of(self, d: Demon) -> str | None:
         ability = self.card(d.uid).ability
-        return ability.barrier_attribute if ability and ability.kind == "barrier" else None
+        if ability is None or ability.kind != "barrier" or ability.barrier_attribute in self.state.lands:
+            return None
+        return ability.barrier_attribute
+
+    def roll(self, batch: list[dict], player: int, by: int) -> int:
+        """擲一顆骰子(1–6)並發出 dice_rolled。"""
+        st = self.state
+        value = st.dice_queue.pop(0) if st.dice_queue else self.rng.randint(1, 6)
+        self.emit(batch, "dice_rolled", player=player, value=value, by=by)
+        return value
 
     def find_demon(self, uid: int) -> tuple[int, Demon] | None:
         """回傳 (控制者, 仲魔);uid 是場上仲魔的 uid。"""

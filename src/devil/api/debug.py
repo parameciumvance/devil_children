@@ -1,6 +1,7 @@
 """金手指:直接修改對局狀態(不經 submit),每次成功都在事件記錄留下 debug_edit。
 
 不負責氣絕與勝利判定,所以得點限 0–19、傷害限 0 到 HP − 1。
+set_dice 指定接下來幾次擲骰的點數(用完後恢復亂數)。
 """
 from __future__ import annotations
 
@@ -8,7 +9,7 @@ from ..engine import Game
 from ..engine.state import GAME_OVER, WIN_SCORE, CardInst
 from .rooms import RoomError
 
-OPS = ("add_to_hand", "add_mana", "set_score", "set_damage")
+OPS = ("add_to_hand", "add_mana", "set_score", "set_damage", "set_dice")
 
 
 def _player(op: dict) -> int:
@@ -55,6 +56,13 @@ def apply(game: Game, op: dict) -> list[dict]:
             raise RoomError(422, "debug.bad_value", f"得點須在 0–{WIN_SCORE - 1}")
         players[p].score = score
         event.update(player=p, score=score)
+    elif kind == "set_dice":
+        values = op.get("values")
+        if (not isinstance(values, list) or not values or len(values) > 20
+                or any(not isinstance(v, int) or isinstance(v, bool) or not 1 <= v <= 6 for v in values)):
+            raise RoomError(422, "debug.bad_value", "values 須為 1–6 的整數清單(最多 20 個)")
+        game.state.dice_queue = list(values)
+        event.update(values=list(values))
     else:
         found = game.find_demon(op.get("demon")) if isinstance(op.get("demon"), int) else None
         if found is None:

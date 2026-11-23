@@ -98,3 +98,14 @@ def test_forbidden_outside_local(room):
         assert r.status_code == 403 and r.json()["code"] == "debug.forbidden"
     finally:
         room.mode = "local"
+
+
+def test_set_dice_controls_next_rolls(room):
+    assert room.debug(op="set_dice", values=[3, 6]).status_code == 200
+    assert room.game.state.dice_queue == [3, 6]
+    batch = []
+    assert room.game.roll(batch, 0, 1) == 3 and room.game.roll(batch, 0, 1) == 6
+    assert room.game.log[-1] == {"type": "debug_edit", "op": "set_dice", "values": [3, 6]}
+    for bad in ([], [0], [7], "3", [True], [1] * 21):
+        res = room.debug(op="set_dice", values=bad)
+        assert res.status_code == 422 and res.json()["code"] == "debug.bad_value"

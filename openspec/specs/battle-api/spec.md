@@ -6,11 +6,11 @@
 ## Requirements
 
 ### Requirement: 建立本機房
-`POST /api/rooms` SHALL 接受 `{mode: "local", decks: [<預組 id>, <預組 id>], seed?, first_player?}`，以兩副預組開局，並回傳房號 `code`、雙方的玩家 token `player_tokens`（索引即玩家）、開局事件 `events` 與觀看者 `all` 的快照 `state`。預組不存在、`decks` 不是兩副，或 `mode` 不是 `local` 時 MUST 回 4xx 與錯誤碼，且不建立房間。同樣的 `seed` 與 `first_player` MUST 產生相同的開局。
+`POST /api/rooms` SHALL 接受 `{mode: "local", decks: [<牌組>, <牌組>], seed?, first_player?}`,以兩副牌組開局,並回傳房號 `code`、雙方的玩家 token `player_tokens`(索引即玩家)、開局事件 `events` 與觀看者 `all` 的快照 `state`。每副牌組是預組的 id(字串),或自訂牌組 `{name?, cards: [{id, count}]}`。自訂牌組 MUST 由伺服器以構築規則檢查(40 張以上;魔源以外同名卡最多 4 張;卡號存在;張數是正整數),不合法時回 422 `deck.invalid`,訊息列出每一條違規;格式不對回 422 `deck.bad_request`。預組不存在、`decks` 不是兩副,或 `mode` 不支援時 MUST 回 4xx 與錯誤碼,且不建立房間。同樣的 `seed` 與 `first_player` MUST 產生相同的開局。
 
 #### Scenario: 建立本機房
 - **WHEN** 以 `{mode: "local", decks: ["trial-heat", "trial-water-wind"], seed: 1}` 建房
-- **THEN** 回應含 6 碼房號、兩個不同的 token、`first_player_decided` 等開局事件，`state` 的觀看者為 `all`,且雙方手牌都含卡號
+- **THEN** 回應含 6 碼房號、兩個不同的 token、`first_player_decided` 等開局事件,`state` 的觀看者為 `all`,且雙方手牌都含卡號
 
 #### Scenario: 不存在的預組
 - **WHEN** `decks` 含不存在的預組 id
@@ -19,6 +19,14 @@
 #### Scenario: 尚未支援的模式
 - **WHEN** 以 `mode: "online"` 建房
 - **THEN** 回應 422,`code` 為 `room.mode_unsupported`
+
+#### Scenario: 自訂牌組
+- **WHEN** `decks` 的第一副是合法的 `{cards: [...]}`(共 40 張)
+- **THEN** 玩家 0 的手牌與牌堆合計 40 張,都是那副牌組裡的卡
+
+#### Scenario: 不合法的自訂牌組
+- **WHEN** 自訂牌組含 5 張同名的仲魔,或只有 39 張,或含不存在的卡號
+- **THEN** 回應 422,`code` 為 `deck.invalid`,房間數不變
 
 ### Requirement: 提交指令
 `POST /api/rooms/{code}/commands` SHALL 以標頭 `X-Player-Token` 識別玩家,接受 `{command: {...}}`。伺服器 MUST 以 token 對應的玩家覆寫指令中的 `player`。合法時回傳 `{actor, events, state}`;引擎拒絕時 MUST 回 400 與引擎的錯誤碼,且對局狀態不變。房號不存在 MUST 回 404 `room.not_found`;token 不屬於該房 MUST 回 403 `room.bad_token`。
@@ -40,7 +48,7 @@
 - **THEN** 回應 403 `room.bad_token`
 
 ### Requirement: 對局快照
-`GET /api/rooms/{code}/state` SHALL 以 `X-Player-Token` 決定觀看者(本機房一律為 `all`)並回傳快照。快照 MUST 包含:回合數、回合玩家、先攻玩家、階段、是否必須先放魔源、勝者與勝因、等待中的玩家 `awaited`,以及雙方的手牌、牌堆張數、墓地、上 / 下魔力場、交戰區與備戰區的仲魔、封魔、得點。每張卡以 `{uid, card}` 表示(`card` 為卡號)。仲魔 MUST 另附目前的攻擊力、HP、得點、傷害、狀態、疊放的卡、魔裝、屬性與結界屬性(數值含魔裝加減)。快照 MUST 附上 `legal`:等待中的玩家目前可以提交的指令清單(付費省略,由伺服器自動挑選);遊戲結束時為空。
+`GET /api/rooms/{code}/state` SHALL 以 `X-Player-Token` 決定觀看者(本機房一律為 `all`)並回傳快照。快照 MUST 包含:回合數、回合玩家、先攻玩家、階段、是否必須先放魔源、勝者與勝因、等待中的玩家 `awaited`,以及雙方的手牌、牌堆張數、墓地、上 / 下魔力場、交戰區與備戰區的仲魔、封魔、得點。每張卡以 `{uid, card}` 表示(`card` 為卡號)。仲魔 MUST 另附目前的攻擊力、HP、得點、傷害、狀態、疊放的卡、魔裝、屬性與結界屬性(數值含魔裝與回合內的加減),以及 `owner`(卡的所有者)、`temp`(回合結束時會送墓地)、`finisher`(有已實作的必殺)。快照 MUST 另附 `pending`(等待中的選擇,沒有時為 null)與 `lands`(本回合生效的ランド屬性)。快照 MUST 附上 `legal`:等待中的玩家目前可以提交的指令清單(付費省略,由伺服器自動挑選);遊戲結束時為空。等待選擇時 `legal` 只有 `choose` 指令,且要以被問的玩家的 token 提交。
 
 #### Scenario: 仲魔數值含魔裝
 - **WHEN** 交戰區的ミズチ(20 / 20)裝備ハイドアーマー(+10 / +30)後讀取快照
@@ -50,8 +58,12 @@
 - **WHEN** 先攻首回合、手牌有魔源時讀取快照
 - **THEN** `legal` 只有 `place_source` 指令,每個手牌魔源一個
 
+#### Scenario: 等待另一位玩家選擇
+- **WHEN** 玩家 0 對玩家 1 使用マリンカリン後讀取快照(觀看者 `all`)
+- **THEN** `pending.kind` 為 `cards`、`pending.player` 為 1,`awaited` 為 1,`legal` 全部是 `choose`
+
 ### Requirement: 依觀看者過濾
-快照與事件 SHALL 依觀看者過濾,過濾只在伺服器的單一位置進行。觀看者為某一玩家時,對手的手牌與牌堆 MUST 只給張數、對手蓋著的封魔 MUST 只表示「有封魔」而不含卡號、對手抽到的卡 MUST 不含卡號;觀看者為 `all` 時全部公開。
+快照與事件 SHALL 依觀看者過濾,過濾只在伺服器的單一位置進行。觀看者為某一玩家時,對手的手牌與牌堆 MUST 只給張數、對手蓋著的封魔 MUST 只表示「有封魔」而不含卡號、對手抽到的卡 MUST 不含卡號;等待中的選擇只有被問的玩家看得到內容,其他玩家 MUST 只看到 `{kind: "wait", player}`;`hand_revealed` 事件的 `cards` 只有使用者與被看的玩家看得到。觀看者為 `all` 時全部公開。
 
 #### Scenario: 玩家視角看不到對手手牌
 - **WHEN** 以觀看者 0 產生快照
@@ -65,6 +77,10 @@
 - **WHEN** 以觀看者 0 過濾玩家 1 的 `card_drawn` 事件
 - **THEN** 事件保留 `player`,但不含 `card`
 
+#### Scenario: 看不到對手的選項
+- **WHEN** 玩家 1 被問要不要翻開封魔時,以觀看者 0 產生快照
+- **THEN** `pending` 為 `{kind: "wait", player: 1}`,`legal` 為空
+
 ### Requirement: 事件記錄
 `GET /api/rooms/{code}/events` SHALL 回傳該房自開局以來依觀看者過濾的全部事件(依發生順序),供前端重新整理後重建行動記錄。
 
@@ -73,15 +89,15 @@
 - **THEN** 回應依序含開局事件與兩次指令產生的事件
 
 ### Requirement: 預組與卡片資料
-`GET /api/decks` SHALL 回傳預組清單 `[{id, name, count}]`;`GET /api/cards` SHALL 回傳全部卡片定義(`data/cards.json` 的欄位,另加 `implemented`:該卡的效果已由引擎實作,或該卡不需要效果實作時為 true),供前端顯示卡名、數值與效果文。
+`GET /api/decks` SHALL 回傳預組清單 `[{id, name, count, cards: [{id, count}]}]`;`GET /api/cards` SHALL 回傳全部卡片定義(`data/cards.json` 的欄位,另加 `implemented`:該卡的效果已由引擎實作,或該卡不需要效果實作時為 true),供前端顯示卡名、數值與效果文。
 
 #### Scenario: 列出預組
 - **WHEN** 請求 `GET /api/decks`
-- **THEN** 回應含 `trial-heat` 與 `trial-water-wind`,張數各 40
+- **THEN** 回應含 `trial-heat` 與 `trial-water-wind`,張數各 40,`cards` 的張數合計等於 `count`
 
 #### Scenario: 效果是否已實作
 - **WHEN** 請求 `GET /api/cards`
-- **THEN** アギ(FD-135)的 `implemented` 為 true,尚未實作的降魔為 false,香草仲魔與魔源為 true
+- **THEN** 降魔殿 FD-001–163 的 `implemented` 都是 true
 
 ### Requirement: 靜態前端
 服務 SHALL 在 `/` 提供 `frontend/` 的對戰畫面,卡圖在 `/assets/cards/<卡號>.webp`。
@@ -89,3 +105,18 @@
 #### Scenario: 首頁
 - **WHEN** 請求 `GET /`
 - **THEN** 回應 200 的 HTML
+
+### Requirement: NPC 房
+`POST /api/rooms` 的 `mode` 為 `npc` 時 SHALL 建立真人對 NPC 的房間:`decks` 的第一副是真人(玩家 0)的、第二副是 NPC(玩家 1)的;`player_tokens` 只有真人的一個 token;回應與之後的快照 MUST 以真人為觀看者(NPC 的手牌只有張數、蓋著的封魔不含卡號、NPC 抽到的卡不含卡號),並附 `mode: "npc"` 與 `npc: 1`。輪到 NPC 輸入時(它的回合,或它要回答選擇),伺服器 SHALL 在同一個請求內讓 NPC 連續下指令,直到輪到真人或對局結束,並把這段期間的事件接在回應的 `events` 後面。建房與提交指令的回應 SHALL 另附 `steps`:依序每個指令一段 `{events, state}`(第一段是建房的開局或真人的指令,之後 NPC 的每個指令各一段,`state` 是該指令結算後的快照),讓畫面能一個行動一個行動地更新;各段的事件相接等於 `events`,最後一段的 `state` 等於回應的 `state`。本機房的 `steps` 只有一段。NPC 先攻時,建房的回應 MUST 已經包含它的第一個回合。NPC 房 MUST NOT 提供金手指(403 `debug.forbidden`)。本機房的快照同樣附 `mode: "local"` 與 `npc: null`。
+
+#### Scenario: 建立 NPC 房
+- **WHEN** 以 `{mode: "npc", decks: [...], first_player: 0}` 建房
+- **THEN** `player_tokens` 只有一個,`state.viewer` 為 0,`state.players[1].hand` 是 `{count: 7}`,`state.awaited` 為 0
+
+#### Scenario: NPC 在同一個回應走完回合
+- **WHEN** 真人提交 `end_turn`
+- **THEN** 回應的事件依序含 NPC 的回合開始與下一個真人的回合開始,`state.awaited` 為 0;NPC 的 `card_drawn` 不含 `card`;`steps` 的第一段是真人的指令(`state.awaited` 為 1),之後 NPC 每個指令一段
+
+#### Scenario: NPC 先攻
+- **WHEN** 以 `first_player: 1` 建房
+- **THEN** 回應的事件已含 NPC 的第一個回合,`state.awaited` 為 0

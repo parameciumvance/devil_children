@@ -47,6 +47,32 @@ class Board:
             self.p(player).bench.append(d)
         return d
 
+    def d(self, uid: int) -> Demon:
+        """場上 uid 的仲魔(指令被拒絕後狀態會還原成複本,先前拿到的物件要重新取)。"""
+        return self.g.find_demon(uid)[1]
+
+    def trash(self, player: int, card_id: str) -> int:
+        uid = self.new(player, card_id)
+        self.p(player).trash.append(uid)
+        return uid
+
+    def seal(self, player: int, card_id: str) -> int:
+        uid = self.new(player, card_id)
+        self.p(player).seal = uid
+        return uid
+
+    def dice(self, *values: int) -> None:
+        """指定接下來的擲骰點數。"""
+        self.st.dice_queue.extend(values)
+
+    @property
+    def pending(self):
+        return self.st.pending
+
+    def choose(self, **fields) -> list[dict]:
+        """由被等待的玩家回答目前的選擇。"""
+        return submit(self.g, {"type": "choose", "player": self.st.pending["player"], **fields})
+
     def do(self, **cmd) -> list[dict]:
         cmd.setdefault("player", self.st.turn_player)
         return submit(self.g, cmd)

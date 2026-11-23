@@ -12,6 +12,7 @@
 - `{op: "add_mana", player, card}`:建立一張新的魔源卡放到該玩家的上魔力場;`card` MUST 是魔源。
 - `{op: "set_score", player, score}`:把該玩家得點設為 `score`,範圍 0–19。
 - `{op: "set_damage", demon, damage}`:把場上仲魔的累積傷害設為 `damage`,範圍 0 到該仲魔 HP − 1。
+- `{op: "set_dice", values}`:指定接下來幾次擲骰的點數(1–6 的整數清單,1–20 個);用完後恢復亂數。
 
 只有 `local` 房可用,其他模式 MUST 回 403 `debug.forbidden`。卡號不存在、類型不符、玩家或仲魔不存在、數值超出範圍時 MUST 回 4xx 與錯誤碼(`debug.bad_card`、`debug.bad_target`、`debug.bad_value`;未知的 `op` 為 `debug.bad_op`),且狀態不變。遊戲結束後 MUST 回 409 `game.over`。金手指不檢查回合與付費。
 
@@ -34,6 +35,10 @@
 #### Scenario: 不能用金手指打倒或獲勝
 - **WHEN** 送出等於 HP 的傷害,或得點 20
 - **THEN** 回應 422 `debug.bad_value`,狀態不變
+
+#### Scenario: 指定骰子
+- **WHEN** 送出 `{op: "set_dice", values: [3, 6]}` 後連續擲骰兩次
+- **THEN** 點數依序為 3、6;`values` 含 0 或 7 時回應 422 `debug.bad_value`
 
 ### Requirement: 金手指留痕
 每次成功的金手指操作 SHALL 產生 `debug_edit` 事件(含操作內容),記入該房的事件記錄,讓行動記錄看得出盤面被改過。

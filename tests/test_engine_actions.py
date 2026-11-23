@@ -130,10 +130,12 @@ def test_swap_battle_to_full_bench_rejected(board):
     board.reject("swap.invalid", type="swap", target=a.uid)
 
 
-def test_effect_cards_unsupported(board):
+def test_effect_cards_unsupported(board, monkeypatch):
+    from devil.engine.effects import SPELLS
+    monkeypatch.delitem(SPELLS, "FD-100")                   # 模擬尚未登記效果的降魔
     board.mana(0, BLUE, BLUE)
     target = board.demon(1, MIZUCHI)
-    spell = board.hand(0, "FD-100")                         # タルカジャ:尚未登記
+    spell = board.hand(0, "FD-100")
     board.reject("effect.unsupported", type="cast_spell", card=spell, target=target.uid)
-    board.reject("effect.unsupported", type="fusion")
+    board.reject("command.unknown", type="fusion")          # 合體改以降魔(アヤシイ館)使用
     board.reject("command.unknown", type="dance")
