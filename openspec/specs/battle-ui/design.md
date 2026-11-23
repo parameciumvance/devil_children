@@ -67,7 +67,7 @@
 - **交戰區 / 備戰區**:沿用固定大小的仲魔格(卡圖 + 傷害標示 + 數值 / 標籤列),魔裝欄在卡位外側(玩家 1 在右、玩家 2 在左,跟著旋轉)。
 - **封魔**:橫放卡位;卡圖轉 90° 放進去。蓋著時顯示卡背。
 - **魔力場**:大框,魔源小卡圖在框內排列換行;區名與合計(紅・藍・白)在框的角落。兩框之間保留墊上的「⟲」箭頭圖示(魔源回到上魔力場的方向)。
-- **卡背**:官方卡背圖。megatenwiki 有 Cloudflare 驗證,工具不能直接下載,由使用者以瀏覽器下載 `DCCG_Card_Back_Card.png`,放在 `frontend/assets/cards/` 或卡圖資料夾的 `cards/` 下;`tools/sync_card_images.py` 找到時轉存為 `frontend/assets/cards/back.webp`(保留透明圓角;和卡圖一樣不進 git)。`.card.back` 把它畫在 `::before` 偽元素上(載入失敗時退回斜紋花紋),對手那側和卡圖一樣把偽元素轉 180°;若直接當 `.card` 的背景就沒辦法只轉圖。牌堆、蓋著的封魔、隱藏的手牌都用同一個樣式。
+- **卡背**:官方卡背圖。megatenwiki 有 Cloudflare 驗證,工具不能直接下載,由使用者以瀏覽器下載 `DCCG_Card_Back_Card.png`,放在 `frontend/assets/cards/` 或卡圖資料夾的 `cards/` 下;`tools/sync_card_images.py` 找到時轉存為 `frontend/assets/cards/back.webp`(保留透明圓角;和卡圖一樣不進 git)。`.card.back` 把它畫在 `::before` 偽元素上(載入失敗時退回斜紋花紋),對手那側和卡圖一樣把偽元素轉 180°;若直接當 `.card` 的背景就沒辦法只轉圖。牌堆、蓋著的封魔、隱藏的手牌都用同一個樣式。同一支工具另從卡背裁出中央的五芒星圓徽(圓形去背),存成 `emblem.png`(首頁標題上方的圖)與 `icon.png`(網頁圖示);網站標題是「Devil Children Card Game Online」(Project Decision,使用者 2026-11-23)。圖檔不存在時首頁不顯示圖。
 - **牌堆**:卡位裡一疊卡背(2–3 層錯位陰影)與張數;維持 `data-anchor="deck-<p>"`。
 - **墓地**:卡位裡最上面一張的卡圖與張數,點擊開墓地清單;空的時候只有卡位框。維持 `data-anchor="trash-<p>"`。
 - **得點**:墊的角落(玩家 1 左下、玩家 2 右上),大字;維持 `data-anchor="score-<p>"`。玩家名與先攻標示放在得點旁。

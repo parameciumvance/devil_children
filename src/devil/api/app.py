@@ -23,7 +23,7 @@ from .views import filter_events, snapshot
 
 FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend"
 
-app = FastAPI(title="Devil Children TCG")
+app = FastAPI(title="Devil Children Card Game Online")
 store = RoomStore()
 
 

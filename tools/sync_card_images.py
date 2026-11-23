@@ -42,6 +42,24 @@ def sync_card_back(source: Path) -> None:
     print(f"已同步卡背:{found[0].name}")
 
 
+def make_emblem() -> None:
+    """從卡背裁出中央的五芒星圓徽(圓形去背):emblem.png(首頁圖)與 icon.png(網頁圖示)。"""
+    back = DEST / "back.webp"
+    if not back.exists():
+        return
+    from PIL import Image, ImageDraw
+    im = Image.open(back).convert("RGBA")
+    w, h = im.size
+    r = round(w * 0.47)                                 # 圓徽在卡背正中央,半徑約為卡寬的 0.456
+    box = im.crop((w // 2 - r, h // 2 - r, w // 2 + r, h // 2 + r)).resize((512, 512), Image.LANCZOS)
+    mask = Image.new("L", (1024, 1024), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, 1023, 1023), fill=255)
+    box.putalpha(mask.resize((512, 512), Image.LANCZOS))
+    box.resize((256, 256), Image.LANCZOS).save(DEST / "emblem.png")
+    box.resize((64, 64), Image.LANCZOS).save(DEST / "icon.png")
+    print("已產生首頁圖與網頁圖示(emblem.png、icon.png)")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=DEFAULT_SOURCE)
@@ -59,6 +77,7 @@ def main() -> int:
         shutil.copyfile(src, DEST / f"{cid}.webp")
     print(f"已同步 {len(load_cards()) - len(missing)} 張到 {DEST}")
     sync_card_back(args.root)
+    make_emblem()
     if missing:
         print("找不到卡圖:", ", ".join(missing))
         return 1
