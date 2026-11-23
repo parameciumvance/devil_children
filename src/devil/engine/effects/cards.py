@@ -197,7 +197,7 @@ register_seal("FD-158", Effect(ANY_DEMON, (Damage("water", 30),), TRIGGERS))
 # ガードカプセル:好きな仲魔１体のＨＰを＋４０する。ターンの終わりにＨＰが元に戻って気絶しても得点にはならない。
 register_seal("FD-159", Effect(ANY_DEMON, (ModStat(hp=40),), TRIGGERS))
 # スモークボム:この戦闘中に起こったダメージ、得点、必殺を全部無効にする。
-register_seal("FD-160", Effect(NONE, (NullifyBattle(),), ("attack",)))
+register_seal("FD-160", Effect(NONE, (NullifyBattle(),), ("attack", "counter", "end_turn")))
 
 # ---------------------------------------------------------------- 【必殺】
 

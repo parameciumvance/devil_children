@@ -5,7 +5,7 @@
 
 const SESSION_KEY = "dc-local-room";
 const ATTR = { holy: "聖", dark: "闇", heat: "熱", wind: "風", water: "水" };
-const ZONE = { battle: "交戰區", bench: "備戰區", mana_up: "上魔力場", mana_down: "下魔力場" };
+const ZONE = { battle: "交戰區", bench: "備戰區", mana_up: "上魔力場", mana_down: "下魔力場", trash: "送進墓地", play: "打出" };
 const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
 const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
 const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
@@ -13,13 +13,17 @@ const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完" };
 const TRASH_REASON = { fusion: "合體", seal: "封魔", necroma: "ネクロマ被取下", temp: "應戰的仲魔回合結束" };
 const TRIGGER = {
   source: "對手放置了魔源", summon: "對手叫出了仲魔", equip: "對手使用了魔裝", spell: "對手使用了降魔",
-  magic: "對手使用了魔法", swap: "對手交換了仲魔", set_seal: "對手放置了封魔", end_turn: "對手要結束回合", attack: "戰鬥中",
+  magic: "對手使用了魔法", set_seal: "對手放置了封魔", end_turn: "對手要結束回合", attack: "對手宣告攻擊",
+  counter: "反擊之前",
 };
+const PLAY_ACTION = { summon: "召喚", harmonize: "調和", equip: "使用魔裝", necroma: "使用魔裝", spell: "使用降魔" };
 const PROMPT = {
   discard: "選擇要捨掉的手牌", forced_discard: "選擇 1 張手牌捨掉", retrieve: "從墓地選擇要加入手牌的卡",
   fusion_materials: "選擇要合體的仲魔(送進墓地)", fusion_summon: "選擇要叫出的仲魔", intercept: "選擇要應戰的仲魔",
   remove_counters: "要取下幾個傷害標示?", move_counters: "要移動幾個傷害標示?", move_counters_to: "選擇接收傷害標示的仲魔",
   negotiate_zone: "搶來的仲魔要放在哪裡?", summon_zone: "要放在哪裡?",
+  effect_target: "擲骰成功:選擇對象", target_lost: "對象已經不在場上:改選對象", equip_lost: "要裝的仲魔已經不在場上:改裝到別的仲魔",
+  harmonize_lost: "要調和的仲魔已經不在場上:改成召喚,或送進墓地",
 };
 const SOURCE_CHIP = { "FD-162": ["紅", "red"], "FD-163": ["藍", "blue"], "FD-161": ["金", "coin"] };
 
@@ -78,6 +82,7 @@ function rememberUids(state) {
     if (Array.isArray(p.hand)) p.hand.forEach(add);
     [p.trash, p.mana_up, p.mana_down].forEach((l) => l.forEach(add));
     add(p.seal);
+    (state.playing || []).forEach(add);
     for (const d of [p.battle, ...p.bench]) {
       if (!d) continue;
       UIDS[d.uid] = d.cards[0];
@@ -142,7 +147,12 @@ function describe(e) {
     case "seal_flipped": return { text: `${pl}翻開封魔 ${nameOf(e.card)}`
       + (e.target !== undefined ? `(對 ${nameOf(e.target)})` : ""), cls: "seal" };
     case "spell_nullified": return `${nameOf(e.by)} 使降魔 ${nameOf(e.card)} 無效`;
-    case "battle_nullified": return `${nameOf(e.by)}:這場戰鬥的傷害、得點、必殺全部無效`;
+    case "battle_nullified": return `${nameOf(e.by)}:這場戰鬥的傷害、得點、必殺全部無效`
+      + (e.undone ? "(盤面回到戰鬥之前,被打倒的仲魔回到場上)" : "");
+    case "card_played": return e.action === "summon" ? null
+      : `${pl}${PLAY_ACTION[e.action] || "使用"} ${nameOf(e.card)}`;
+    case "mulligan": return `${pl}起手沒有魔源,把手牌洗回牌堆重抽 7 張`;
+    case "effect_retargeted": return `${pl}把 ${nameOf(e.source)} 的對象改成 ${e.target !== undefined ? nameOf(e.target) : P(e.target_player)}`;
     case "battle_cancelled": return "攻擊方或攻擊對象已經不在場上,這場戰鬥沒有結算";
     case "finisher_used": return { text: `${pl}的 ${nameOf(e.demon)} 使用必殺`, cls: "seal" };
     case "demon_harmonized": return `${pl}將 ${nameOf(e.card)} 調和到 ${nameOf(e.demon)}(共 ${e.count} 張)`;
@@ -156,7 +166,8 @@ function describe(e) {
         : e.target_player !== undefined ? `對${P(e.target_player)}` : "";
       return `${pl}${to}使用降魔 ${nameOf(e.card)}`;
     }
-    case "card_trashed": return `${P(e.player)}${e.zone === "equip" || e.zone === "stack" ? `的 ${nameOf(e.demon)} 身上` : ZONE[e.zone]}的 ${nameOf(e.card)} 被送進墓地`;
+    case "card_trashed": if (e.zone === "play") return `${P(e.player)}打出的 ${nameOf(e.card)} 沒有出場,送進墓地`;
+      return `${P(e.player)}${e.zone === "equip" || e.zone === "stack" ? `的 ${nameOf(e.demon)} 身上` : ZONE[e.zone]}的 ${nameOf(e.card)} 被送進墓地`;
     case "hand_discarded": return `${pl}捨掉 ${e.cards.length} 張手牌(${e.cards.map(nameOf).join("、")})`;
     case "demon_returned": return `${pl}的 ${nameOf(e.demon)} 回到手牌`
       + (e.trashed.length ? `,魔裝 ${e.trashed.map(nameOf).join("、")} 送進墓地` : "");
@@ -226,7 +237,7 @@ function cmdLabel(c) {
     case "summon": return `召喚到${ZONE[c.zone]}`;
     case "harmonize": return `調和到 ${nameOf(c.target)}(${ZONE[target.zone]})`;
     case "equip": return target ? `裝備到${P(target.player)}的 ${nameOf(c.target)}` : `讓墓地的 ${nameOf(c.target)} 回到${ZONE[c.zone]}`;
-    case "set_seal": return "放置封魔…";
+    case "set_seal": return c.bluff ? "蓋在封魔區(不是封魔,不能翻開)…" : "放置封魔…";
     case "cast_spell": return target ? `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用` : "使用";
     case "use_magic": {
       const def = cardOf(c.demon);
@@ -251,7 +262,7 @@ function cmdLabel(c) {
 function actionsFor(uid) {
   const own = S.players[S.turn_player];
   if (S.pending) return [];
-  return S.legal.filter((c) => {
+  const acts = S.legal.filter((c) => {
     if (c.type === "end_turn") return false;
     if (c.type === "use_magic") return c.demon === uid;
     if (c.card === uid) return true;
@@ -259,13 +270,20 @@ function actionsFor(uid) {
     if (c.type === "attack") return own.battle && own.battle.uid === uid;
     return false;
   });
+  // 不是封魔的手牌也可以蓋在封魔區(虛張聲勢;伺服器的 legal 只列封魔)
+  const inHand = Array.isArray(own.hand) && own.hand.some((c) => c.uid === uid);
+  if (inHand && S.legal.length && !S.must_place_source && own.mana_up.length + own.mana_down.length
+      && !acts.some((c) => c.type === "set_seal")) {
+    acts.push({ type: "set_seal", card: uid, player: S.turn_player, bluff: true });
+  }
+  return acts;
 }
 
 function sealSacrificeMenu(cmd, x, y) {
   const own = S.players[S.turn_player];
   const items = [...own.mana_up, ...own.mana_down].map((s) => ({
     label: `${nameOfCard(s.card)}(${own.mana_up.includes(s) ? "上" : "下"}魔力場)`,
-    fn: () => send({ ...cmd, sacrifice: s.uid }),
+    fn: () => { const { bluff, ...rest } = cmd; send({ ...rest, sacrifice: s.uid }); },
   }));
   openMenu(x, y, "選擇送進墓地的魔源", items);
 }
@@ -406,10 +424,24 @@ function renderPrompt() {
   const pick = () => startPicking({ label: pickLabel(S.legal[0]), cmds: targeted, step: 0 });
   if (p.kind === "seal") {
     const needTarget = p.selections.some((s) => s.target !== undefined);
-    parts.push(el("span", {}, `${TRIGGER[p.trigger] || p.trigger}:要翻開封魔 `, el("b", {}, nameOf(p.seal)), " 嗎?"),
+    const info = p.info || {};
+    const when = info.after_battle ? "戰鬥結束,回合結束之前"
+      : info.card !== undefined && PLAY_ACTION[info.action] ? `對手${PLAY_ACTION[info.action]} ${nameOf(info.card)}`
+      : TRIGGER[p.trigger] || p.trigger;
+    parts.push(el("span", {}, `${when}:要翻開封魔 `, el("b", {}, nameOf(p.seal)), " 嗎?"),
       btn(needTarget ? "翻開(選對象)" : "翻開", () => (needTarget ? pick() : choose({ use: true })), "primary"),
       btn("不翻開", () => choose({ use: false })));
-    if (p.trigger !== "attack") parts.push(btn("本回合不再詢問", () => choose({ use: false, skip_turn: true })));
+    const inBattle = p.trigger === "attack" || p.trigger === "counter" || info.after_battle;
+    if (!inBattle) parts.push(btn("本回合不再詢問", () => choose({ use: false, skip_turn: true })));
+  } else if (p.kind === "retarget") {
+    parts.push(el("span", {}, el("b", {}, nameOf(p.source)), `:${PROMPT[p.reason] || "改選對象"}`),
+      btn("在盤面上點選新的對象", pick, "primary"), btn("放棄(不使用效果)", () => choose({ use: false })));
+  } else if (p.kind === "option") {
+    parts.push(el("span", {}, "起手 7 張沒有魔源:要把手牌洗回牌堆、重抽 7 張嗎?(只能重抽一次)"),
+      btn("重抽", () => choose({ option: "redraw" }), "primary"), btn("保留", () => choose({ option: "keep" })));
+  } else if (p.kind === "player") {
+    parts.push(el("span", {}, PROMPT[p.reason] || "選擇魔力戰士"),
+      p.candidates.map((t) => btn(P(t), () => choose({ target_player: t }))));
   } else if (p.kind === "count") {
     parts.push(el("span", {}, `${PROMPT[p.reason] || "選擇數量"}${p.demon ? `(${nameOf(p.demon)})` : ""}`));
     for (let n = p.min; n <= p.max; n++) parts.push(btn(String(n), () => choose({ count: n })));
@@ -422,7 +454,8 @@ function renderPrompt() {
     const key = (list) => [...list].sort((a, b) => a - b).join(",");
     const ok = chosen.size >= p.min && chosen.size <= p.max
       && (!p.combos || p.combos.some((c) => key(c) === key(chosen)));     // 合體:只有叫得出仲魔的組合可以選
-    parts.push(el("span", {}, `${PROMPT[p.reason] || "選擇卡片"}(${range},已選 ${chosen.size})`),
+    const hint = p.reason === "fusion_materials" && p.min === 0 ? ";不選就是不合體" : "";
+    parts.push(el("span", {}, `${PROMPT[p.reason] || "選擇卡片"}(${range},已選 ${chosen.size}${hint})`),
       el("div", { class: "prompt-cards" }, p.candidates.map((uid) => {
         const n = cardImg(UIDS[uid], chosen.has(uid) ? "selected" : "");
         n.dataset.choice = uid;

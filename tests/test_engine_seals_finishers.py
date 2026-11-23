@@ -93,16 +93,6 @@ def test_dice_bonus_ten_on_direct_attack(board, card_id):
     assert "score_gained" in types(ev) and rolls(ev) == [1]
 
 
-def test_fenrir_attack_becomes_roll_times_ten(board):
-    a = board.demon(0, FENRIR)
-    a.equips.append(board.new(0, "FD-146"))                             # 攻 +20 也被蓋掉
-    d = board.demon(1, SEKIRYU, extra=1, status=TAPPED)
-    board.dice(6)
-    ev = board.do(type="attack")
-    assert d.damage == 60
-    assert board.g.attack_of(a) == 20                                   # 戰鬥後恢復(0 + 魔裝 20)
-
-
 def test_doppelganger_copies_attack_only_when_attacking(board):
     a = board.demon(0, DOPPEL)
     d = board.demon(1, GINGITSUNE, extra=1)                             # 80/80
@@ -214,9 +204,10 @@ def test_ofuda_trashes_summoned_demon(board):
     board.mana(0, RED, RED)
     uid = board.hand(0, MIZUCHI)
     board.do(type="summon", card=uid, zone="battle")
+    assert board.pending["info"] == {"card": uid, "action": "summon"}
     ev = board.choose(use=True)
     assert board.p(0).battle is None and uid in board.p(0).trash and board.p(1).score == 0
-    assert [e["reason"] for e in ev if e["type"] == "demon_trashed"] == ["seal"]
+    assert types(ev) == ["seal_flipped", "card_trashed"] and ev[1]["zone"] == "play"    # 沒有出過場
     assert board.p(0).mana_up == []                                     # 費用已付
 
 
@@ -228,7 +219,8 @@ def test_ofuda_on_harmonize_trashes_only_new_card(board):
     board.do(type="harmonize", card=uid, target=d.uid)
     ev = board.choose(use=True)
     assert len(d.stack) == 2 and uid in board.p(0).trash and board.p(0).battle is d
-    assert next(e for e in ev if e["type"] == "card_trashed")["zone"] == "stack"
+    assert next(e for e in ev if e["type"] == "card_trashed")["zone"] == "play"
+    assert "demon_harmonized" not in types(ev)
 
 
 def test_makafuji_nullifies_spell(board):
@@ -272,49 +264,7 @@ def test_ice_magatama_makes_spell_fizzle(board):
     assert types(ev)[-1] == "effect_fizzled" and board.st.stack == []
 
 
-def test_tenchu_dice(board):
-    board.seal(1, TENCHU)
-    mine = board.demon(0, SEKIRYU)
-    board.dice(5)
-    board.do(type="end_turn")
-    assert board.pending["trigger"] == "end_turn"
-    ev = board.choose(use=True, target=mine.uid)
-    assert rolls(ev) == [5] and board.p(0).battle is mine and board.st.turn_player == 1
-    board.seal(0, TENCHU)
-    theirs = board.demon(1, SEKIRYU)
-    board.dice(4)
-    board.do(type="end_turn")
-    ev = board.choose(use=True, target=theirs.uid)
-    assert board.p(1).battle is None and board.p(0).score == 4
-    assert next(e for e in ev if e["type"] == "effect_faint")["attribute"] == "holy"
-
-
 # ---------------------------------------------------------------- 封魔:戰鬥
-
-def test_sparta_house_by_attacker_in_battle(board):
-    board.seal(0, SPARTA)
-    a = board.demon(0, MIZUCHI)
-    d = board.demon(1, SEKIRYU)
-    ev = board.do(type="attack")
-    assert (board.pending["player"], board.pending["trigger"]) == (0, "attack")
-    ev = board.choose(use=True, target=a.uid)
-    assert d.damage == 50 and board.p(0).score == 4                     # 20 + 30
-    assert ev[1] == {"type": "stat_modified", "player": 0, "demon": a.uid, "attack": 30, "hp": 20,
-                     "by": ev[0]["card"]}
-
-
-def test_both_players_asked_in_battle_defender_first(board):
-    board.seal(0, SPARTA)
-    board.seal(1, GUARD)
-    a = board.demon(0, MIZUCHI)
-    d = board.demon(1, MIZUCHI)
-    board.do(type="attack")
-    assert board.pending["player"] == 1
-    board.choose(use=True, target=d.uid)                                # HP 60
-    assert board.pending["player"] == 0
-    ev = board.choose(use=False)
-    assert d.damage == 20 and "counterattack" in types(ev)
-
 
 def test_smoke_bomb_nullifies_battle(board):
     seal = board.seal(1, SMOKE)

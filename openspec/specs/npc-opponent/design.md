@@ -57,6 +57,7 @@ legal = legal_commands(game)
 
 | 決定 | 狀態 | 理由 |
 |---|---|---|
+| 起手沒有魔源時一律重抽;對象消失時預設改選第一個可以選的對象 | Inferred(agent 2026-11-24) | 沒有魔源的起手幾乎一定比重抽差;改選比放棄好 |
 | 一步前瞻 + 收尾 + 對手回應 + 我方下回合的攻擊;沒有難度分級 | Pending Confirmation(agent 2026-11-21) | 先求不犯明顯的錯、能打完整局。見 `docs/pending-decisions.md` L 節 |
 | NPC 不偷看:牌堆重洗、另一個亂數、對手手牌只看張數、封魔當作不翻 | Pending Confirmation(agent 2026-11-21) | 與真人對手的資訊相同 |
 | 評估的權重是手調的,測試不綁定數值 | Inferred | 之後調整不必改測試 |

@@ -59,9 +59,15 @@ class Effect:
     steps: tuple
     triggers: tuple = ()        # 封魔:可以翻開的時機(見 TRIGGERS)
 
+    @property
+    def late_target(self) -> bool:
+        """先擲骰的效果:對象在擲骰之後才選(官方 Q&A,2001),使用時不指定目標。"""
+        return self.target.kind != NO_TARGET and bool(self.steps) and getattr(self.steps[0], "rolls_first", False)
 
-# 封魔可以翻開的時機:對手在回合進行中的各種行動(宣告後、結算前),以及戰鬥(攻擊宣告後)
-TRIGGERS = ("source", "summon", "equip", "spell", "magic", "swap", "set_seal", "end_turn", "attack")
+
+# 封魔可以翻開的時機(都在對手的回合):對手從手牌使用卡片、使用魔法(宣告後、結算前)、攻擊宣告後、
+# 反擊之前、進入回合結束之前(官方 Q&A)。換位不是可以回應的行動。
+TRIGGERS = ("source", "summon", "equip", "spell", "magic", "set_seal", "end_turn", "attack", "counter")
 
 SPELLS: dict[str, Effect] = {}      # 降魔卡號 -> 效果
 MAGIC: dict[str, Effect] = {}       # 仲魔卡號 -> 該仲魔的【魔法】

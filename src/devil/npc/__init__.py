@@ -27,6 +27,8 @@ def choose_command(game: Game, me: int, rng: random.Random | None = None) -> dic
     if len(legal) == 1:
         return legal[0]
     if game.state.pending is not None:
+        if game.state.pending.get("reason") == "mulligan":          # 起手沒有魔源:一律重抽
+            return next(c for c in legal if c["option"] == "redraw")
         return max(legal, key=lambda c: _value(game, me, c, rng))
     ends = [c for c in legal if c["type"] in TERMINAL]
     others = [c for c in legal if c["type"] not in TERMINAL][:OPTION_CAP]
@@ -140,11 +142,13 @@ def _resolve(sim: Game, me: int, depth: int) -> list[dict]:
 
 
 def _default_answer(sim: Game, p: dict, options: list[dict]) -> dict:
-    """不比較時的答法:封魔不翻、數量取最大、選卡取價值最低的最少張數。"""
+    """不比較時的答法:封魔不翻、對象消失時改選、數量取最大、選卡取價值最低的最少張數。"""
     kind = p["kind"]
     base = {"type": "choose", "player": p["player"]}
     if kind == "seal":
         return dict(base, use=False)
+    if kind == "retarget":                                          # 對象消失:改選第一個可以選的
+        return next((c for c in options if c.get("use")), options[0])
     if kind == "count":
         return dict(base, count=p["max"])
     if kind == "cards" and p["reason"] in ("discard", "forced_discard"):

@@ -21,7 +21,7 @@
 
 - 放置封魔要再選一張送進墓地的魔源(上或下魔力場皆可),選單第二層列出;攻擊備戰區、魔裝、調和時,每個可選目標是一個選單項目。
 - 有對象的降魔與魔法採兩步操作(使用者要求):選單只列一項「使用」/「使用魔法 〈名稱〉」,選了之後進入選擇對象狀態(`picking = {label, cmds, step}`)。對象欄位依序比對 `target`(仲魔、魔源、魔裝,以 `data-uid` 找元素)或 `target_player`(墊上的 `.mat-info` 得點區),再來 `attack_target`。每一步把候選指令在該欄位的值加 `.targetable` 發光、提示列說明;點一個就縮小候選,只剩一個指令時送出(カオスブレイク 在對手交戰區空著時會有第二步)。點其他地方或 Esc 取消,任何快照更新也會清除。沒有對象的降魔與魔法(含只能對自己的魔法)選了就直接送出。魔法的選單從點自己的仲魔打開(`use_magic` 的 `demon == uid`)。
-- 等待中的選擇(快照的 `pending`):`renderPrompt` 在畫面下方的 `#prompt` 面板顯示問題,標明被問的玩家,並以 `pending.player` 的 token 送 `choose`;這時 `actionsFor` 回傳空清單(不能做其他行動)。`count`、`zone` 是按鈕;`cards` 列出候選卡圖,以 `chosen` 記勾選,張數在 `min`–`max` 內才能按確定;`seal` 有「翻開 / 不翻開 /(回合進行中)本回合不再詢問」,需要對象時按「翻開」後沿用選擇對象狀態(`picking`,候選是 `legal` 裡帶 `target` 的 `choose`);`demon` 同樣在盤面上點選。`kind: wait` 只顯示在等誰。
+- 等待中的選擇(快照的 `pending`):`renderPrompt` 在畫面下方的 `#prompt` 面板顯示問題,標明被問的玩家,並以 `pending.player` 的 token 送 `choose`;這時 `actionsFor` 回傳空清單(不能做其他行動)。`count`、`zone`、`option`(起手重抽)、`player` 是按鈕;`retarget` 是「在盤面上點選新的對象 / 放棄」(點選沿用 `picking`)。封魔的面板依 `pending.info` 顯示時機(對手打出的卡名取自快照的 `playing`、「反擊之前」、「戰鬥結束,回合結束之前」)。不是封魔的手牌在選單多一項「蓋在封魔區」,由畫面自己補(伺服器的 `legal` 只列封魔;Inferred,agent 2026-11-24:官方允許虛張聲勢,但把每張手牌都列進 `legal` 會讓 NPC 與隨機對局的分支暴增);`cards` 列出候選卡圖,以 `chosen` 記勾選,張數在 `min`–`max` 內才能按確定;`seal` 有「翻開 / 不翻開 /(回合進行中)本回合不再詢問」,需要對象時按「翻開」後沿用選擇對象狀態(`picking`,候選是 `legal` 裡帶 `target` 的 `choose`);`demon` 同樣在盤面上點選。`kind: wait` 只顯示在等誰。
 - ネクロマ:`legal` 的 `equip` 帶 `zone` 時,選單只列一項「裝備到墓地的仲魔…」,開對話框選墓地的仲魔,再選區域。
 - 仲魔的標籤另有「必殺」(`finisher`)、「應戰」(`temp`)、「玩家 N 的卡」(`owner` 不是控制者);備戰區超過 2 隻時全部顯示。頂列在有ランド時顯示「本回合:X ランド」。
 - 首頁:模式(對 NPC / 本機雙方)、兩個牌組選單(預組與已儲存的合法牌組,見 deck-builder design)、先攻、開始、返回進行中的對局、牌組構築。NPC 房(快照的 `npc` 不是 null)以「NPC」稱呼那位玩家(`P()`)、不顯示金手指;NPC 的手牌本來就只有張數(卡背)。`SESSION.tokens` 以玩家為索引,NPC 房只有 `[真人的 token]`。回應的 `steps` 逐段交給 `applyUpdate`(每段播完動畫就以該段的快照重繪),所以 NPC 的每個行動都會先更新盤面再演下一個;演出設定為「關」時各段立即套用,只看得到最後的盤面。
@@ -141,7 +141,7 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 | `dice_rolled` | 畫面中央跳出骰子點數 | — |
 | `seal_flipped` | 封魔從封魔格放大到中央(目標發光),批次結束時飛進墓地 | — |
 | `demon_trashed` | 與 `demon_fainted` 相同 | — |
-| `stat_modified` / `attack_set` / `finisher_used` | 仲魔發光並浮出「攻+N」「HP+N」「攻=N」「必殺」 | — |
+| `stat_modified` / `finisher_used` | 仲魔發光並浮出「攻+N」「HP+N」「必殺」 | — |
 | `demon_taken` | 仲魔發光並浮出「交涉成功」 | 對手場上 → 自己場上 |
 | `counters_moved` | 來源浮出「+N」、接收者浮出「−N」 | — |
 | `land_set` / `spell_nullified` / `battle_nullified` | 橫幅 | — |
