@@ -77,6 +77,18 @@ class Board:
         cmd.setdefault("player", self.st.turn_player)
         return submit(self.g, cmd)
 
+    def late(self, **cmd) -> list[dict]:
+        """先擲骰的效果:使用時不指定對象,擲骰之後(需要選的時候)才以 target / target_player 回答。"""
+        from devil.engine.effects import MAGIC, SPELLS
+        table, uid = (SPELLS, cmd["card"]) if cmd["type"] == "cast_spell" else (MAGIC, cmd["demon"])
+        if not table[self.g.cards[uid].card_id].late_target:
+            return self.do(**cmd)
+        picks = {k: cmd.pop(k) for k in ("target", "target_player") if k in cmd}
+        events = self.do(**cmd)
+        if self.pending is not None and self.pending.get("reason") == "effect_target":
+            events = events + self.choose(**picks)
+        return events
+
     def reject(self, code: str, **cmd) -> None:
         before = copy.deepcopy(self.g.state)
         with pytest.raises(IllegalCommand) as exc:

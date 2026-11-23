@@ -347,7 +347,7 @@ def test_attack_spell_win_stops(board):
     attacker = board.demon(0, SEKIRYU, "bench")
     _, ev = cast(board, CHAOS, target=attacker.uid)
     assert board.st.winner == 0
-    assert "turn_ended" not in types(ev) and "battle_ended" not in types(ev)
+    assert types(ev)[-2:] == ["battle_ended", "game_over"] and "turn_ended" not in types(ev)
 
 
 def test_attack_spell_in_trash_before_battle(board, monkeypatch):

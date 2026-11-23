@@ -76,7 +76,7 @@
   "name_zh": "魔蛾",
   "type": "demon",
   "attribute": "dark",
-  "race": null,
+  "race": "ボス",
   "cost": {
    "red": 4,
    "blue": 0,
@@ -102,9 +102,8 @@
   "effect_zh": "【魔法】メガサイクロン\n包含自己在內,把全部的魔源送進墓地。",
   "verified": false,
   "review_notes": [
-   "attack/hp: foil 反光,讀作 70/80(HP 第一位數字難辨)",
-   "race: 卡面「仲魔」下方沒有看到種族字樣",
-   "ability.cost: 魔法框左側小圓點讀作白 8"
+   "attack/hp 70/80、魔法費用白 8 與官方卡表(megatencard.com 存檔)一致",
+   "race: 卡圖上看不到種族字樣,依官方卡表(megatencard.com 存檔)為ボス"
   ]
  },
  {
@@ -578,7 +577,7 @@
   "hp_mod": null,
   "ability": {
    "kind": "magic",
-   "name": "コールドプレス",
+   "name": "コールドブレス",
    "barrier_attribute": null,
    "cost": {
     "red": 0,
@@ -587,8 +586,8 @@
    }
   },
   "source_gain": null,
-  "effect_ja": "【魔法】コールドプレス\n好きな仲魔1体に水のダメージ20点を与える。",
-  "effect_zh": "【魔法】コールドプレス\n對任意 1 隻仲魔造成 20 點水屬性傷害。",
+  "effect_ja": "【魔法】コールドブレス\n好きな仲魔1体に水のダメージ20点を与える。",
+  "effect_zh": "【魔法】コールドブレス\n對任意 1 隻仲魔造成 20 點水屬性傷害。",
   "verified": false,
   "review_notes": []
  },
@@ -695,7 +694,7 @@
    "white": 3
   },
   "attack": 20,
-  "hp": 20,
+  "hp": 30,
   "score": 3,
   "attack_mod": null,
   "hp_mod": null,
@@ -714,7 +713,7 @@
   "effect_zh": "【魔法】デザートリドー\n從自己的牌堆上方抽 1 張。",
   "verified": false,
   "review_notes": [
-   "attack/hp: foil 反光,數值框數字難辨,讀作 20/20"
+   "hp: 卡圖 foil 反光難辨,依官方卡表(megatencard.com 存檔)為 30(原讀作 20)"
   ]
  },
  {
@@ -1238,7 +1237,7 @@
   "cost": {
    "red": 3,
    "blue": 0,
-   "white": 1
+   "white": 2
   },
   "attack": 50,
   "hp": 30,
@@ -2055,7 +2054,7 @@
   "attribute": "heat",
   "race": "レイ",
   "cost": {
-   "red": 3,
+   "red": 2,
    "blue": 0,
    "white": 2
   },
@@ -2737,8 +2736,8 @@
   "race": null,
   "cost": {
    "red": 0,
-   "blue": 2,
-   "white": 1
+   "blue": 1,
+   "white": 2
   },
   "attack": null,
   "hp": null,
@@ -2751,7 +2750,7 @@
   "effect_zh": "把任意 1 張藍寶石送進墓地。",
   "verified": false,
   "review_notes": [
-   "cost: 左上圖示讀作白 1 + 藍 2,與ガイアの勾玉相同,請確認"
+   "cost: 卡圖與官方卡表(megatencard.com 存檔)都是白 2 + 藍 1(原讀作白 1 + 藍 2)"
   ]
  },
  {
@@ -2763,8 +2762,8 @@
   "race": null,
   "cost": {
    "red": 0,
-   "blue": 4,
-   "white": 1
+   "blue": 3,
+   "white": 2
   },
   "attack": null,
   "hp": null,
@@ -2777,7 +2776,7 @@
   "effect_zh": "以闇屬性傷害使任意 1 隻仲魔氣絕。",
   "verified": false,
   "review_notes": [
-   "cost: 左上圖示讀作白 1 + 藍 4,請確認"
+   "cost: 卡圖與官方卡表(megatencard.com 存檔)都是白 2 + 藍 3(原讀作白 1 + 藍 4)"
   ]
  },
  {

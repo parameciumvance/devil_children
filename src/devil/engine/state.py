@@ -35,7 +35,7 @@ class Demon:
     damage: int = 0
     status: str = READY
     equips: list[int] = field(default_factory=list)
-    mods: list[dict] = field(default_factory=list)     # 暫時的數值變化:{attack, hp, attack_set, until: turn | battle}
+    mods: list[dict] = field(default_factory=list)     # 暫時的數值變化:{attack, hp, until: turn | battle}
     temp: bool = False                                  # 以デビライザー應戰的仲魔:回合結束時送墓地
 
 
@@ -71,6 +71,8 @@ class GameState:
     pending: dict | None = None         # 等待某位玩家回答的選擇(見 game-engine design)
     lands: list[str] = field(default_factory=list)     # 本回合生效的「ランド」屬性(可重複)
     dice_queue: list[int] = field(default_factory=list)    # 指定接下來的骰子點數(測試與金手指用)
+    battle_snapshot: list | None = None     # 本回合的戰鬥開始結算前雙方的盤面(スモークボム回溯用)
+    defer_win: bool = False             # 戰鬥到回合結束前的回應時機為止,得點達標先不判勝負
 
 
 @dataclass
@@ -93,12 +95,11 @@ class Game:
     # ------------------------------------------------------------ 仲魔的數值
 
     def attack_of(self, d: Demon) -> int:
-        base = sum(self.card(u).attack for u in d.stack)
-        sets = [m["attack_set"] for m in d.mods if "attack_set" in m]
-        if sets:
-            return max(0, sets[-1])
-        mods = sum(self.card(u).attack_mod or 0 for u in d.equips) + sum(m.get("attack", 0) for m in d.mods)
-        return max(0, base + mods + 20 * self.state.lands.count(self.attribute_of(d)))
+        """攻擊力不會是負的:依魔裝、加減值的先後逐一加減,每一步最低 0(官方 Q&A)。"""
+        value = sum(self.card(u).attack for u in d.stack)
+        for delta in [self.card(u).attack_mod or 0 for u in d.equips] + [m.get("attack", 0) for m in d.mods]:
+            value = max(0, value + delta)
+        return value + 20 * self.state.lands.count(self.attribute_of(d))
 
     def hp_of(self, d: Demon) -> int:
         base = sum(self.card(u).hp for u in d.stack)

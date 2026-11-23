@@ -385,14 +385,75 @@ class Attack:
 
 # ---------------------------------------------------------------- 擲骰
 
+def _late_candidates(game: Game, ctx: dict, steps, strict: bool = False) -> tuple[str, list]:
+    """先擲骰的效果在擲骰之後可以選的對象:(ctx 欄位, 候選)。魔法會被結界擋下的仲魔也可以選(選了無效)。
+    strict:沒有任何候選時拋出錯誤(有候選被排除時沿用那個錯誤碼)。"""
+    from ..engine import TABLES, _magic_blocked
+    from .registry import PLAYER
+    table, card_id = ctx["effect"]
+    spec = TABLES[table][card_id].target
+    source = game.find_demon(ctx["source"]) if ctx["source_kind"] == "magic" else None
+    field = "target_player" if spec.kind == PLAYER else "target"
+    out, error = [], IllegalCommand("spell.no_effect", "沒有可以作用的對象")
+    for cand in spec.candidates(game, ctx["player"], source[1] if source else None):
+        trial = dict(ctx, **{field: cand})
+        try:
+            if not _magic_blocked(game, trial):
+                for step in steps:
+                    step.check(game, trial)
+        except IllegalCommand as exc:
+            error = exc
+            continue
+        out.append(cand)
+    if strict and not out:
+        raise error
+    return field, out
+
+
+def _late_target(game: Game, batch: list[dict], ctx: dict, steps):
+    """擲骰之後選對象。回傳 True = 對象已定、可以結算;False = 不結算;dict = 要問使用者。"""
+    from ..engine import _magic_blocked
+    if ctx.get("late_done") or ctx.get("effect") is None:
+        return True
+    field, cands = _late_candidates(game, ctx, steps)
+    if ctx[field] is None:
+        if not cands:
+            game.emit(batch, "effect_fizzled", source=ctx["source"])
+            return False
+        if len(cands) > 1:
+            return _ask(ctx, field, "player" if field == "target_player" else "demon", ctx["player"],
+                        "effect_target", candidates=cands)
+        ctx[field] = cands[0]
+    ctx["late_done"] = True
+    barrier = _magic_blocked(game, ctx)
+    if barrier:
+        game.emit(batch, "magic_nullified", demon=ctx["target"], by=ctx["source"], barrier=barrier)
+        return False
+    return True
+
+
+def _late(ctx: dict) -> bool:
+    """這個效果是不是「擲骰之後才選對象」(ctx["effect"] 指向登記的效果)。"""
+    if ctx.get("effect") is None:
+        return False
+    from ..engine import TABLES
+    table, card_id = ctx["effect"]
+    return TABLES[table][card_id].late_target
+
+
 @dataclass(frozen=True)
 class Dice:
-    """使用者擲骰:點數在 faces 內時結算 steps,否則結算 otherwise。目標在擲骰前就要合法(check 只看 steps)。"""
+    """使用者擲骰:點數在 faces 內時結算 steps,否則結算 otherwise。
+    效果有對象時,對象在擲骰之後才選(官方 Q&A);使用時只要求場上有可以選的對象。"""
     faces: tuple
     steps: tuple
     otherwise: tuple = ()
+    rolls_first = True
 
     def check(self, game: Game, ctx: dict) -> None:
+        if _late(ctx):
+            _late_candidates(game, ctx, self.steps, strict=True)
+            return
         for step in self.steps:
             step.check(game, ctx)
 
@@ -401,6 +462,10 @@ class Dice:
             ctx["roll"] = game.roll(batch, ctx["player"], ctx["source"])
             ctx["dice_i"] = 0
         steps = self.steps if ctx["roll"] in self.faces else self.otherwise
+        if steps and steps is self.steps and _late(ctx):
+            picked = _late_target(game, batch, ctx, steps)
+            if picked is not True:
+                return picked or None
         while ctx["dice_i"] < len(steps):
             result = steps[ctx["dice_i"]].run(game, batch, ctx)
             if isinstance(result, dict):
@@ -411,15 +476,23 @@ class Dice:
 
 @dataclass(frozen=True)
 class RollDamage:
-    """擲骰,對目標造成 點數 × mult 的無屬性傷害。"""
+    """擲骰,對使用者之後選的仲魔造成 點數 × mult 的無屬性傷害(對象在擲骰之後才選)。"""
     mult: int = 10
+    rolls_first = True
 
     def check(self, game: Game, ctx: dict) -> None:
+        if _late(ctx):
+            _late_candidates(game, ctx, (), strict=True)
+            return
         _target(game, ctx)
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
-        value = game.roll(batch, ctx["player"], ctx["source"])
-        return Damage(None, value * self.mult).run(game, batch, ctx)
+        if "roll" not in ctx:
+            ctx["roll"] = game.roll(batch, ctx["player"], ctx["source"])
+        picked = _late_target(game, batch, ctx, ())
+        if picked is not True:
+            return picked or None
+        return Damage(None, ctx["roll"] * self.mult).run(game, batch, ctx)
 
 
 @dataclass(frozen=True)
@@ -433,6 +506,10 @@ class SleepAll:
     def run(self, game: Game, batch: list[dict], ctx: dict):
         p = ctx["target_player"]
         for d in game.state.players[p].demons():
+            barrier = game.barrier_of(d)
+            if ctx["source_kind"] == "magic" and barrier is not None and barrier == ctx["attribute"]:
+                game.emit(batch, "magic_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
+                continue        # 有同屬性結界的仲魔不受這個魔法影響(官方 Q&A)
             if d.status != "asleep":
                 d.status = "asleep"
                 game.emit(batch, "demon_status", player=p, demon=d.uid, status="asleep", by=ctx["source"])
@@ -616,19 +693,42 @@ def _counters(d) -> int:
 
 
 @dataclass(frozen=True)
+class _Checked:
+    """只有 check 的包裝(給「擲骰之後選對象」篩候選用)。"""
+    fn: object
+
+    def check(self, game: Game, ctx: dict) -> None:
+        self.fn(game, ctx)
+
+
+@dataclass(frozen=True)
 class RemoveUpTo:
     """取下目標 1–limit 個傷害標示,個數由使用者選;limit="roll" 時先擲骰,上限是點數。"""
     limit: int | str
 
-    def check(self, game: Game, ctx: dict) -> None:
+    @property
+    def rolls_first(self) -> bool:
+        return self.limit == "roll"
+
+    def _check_target(self, game: Game, ctx: dict) -> None:
         _, d = _target(game, ctx)
         if d.damage <= 0:
             raise IllegalCommand("spell.no_effect", "目標沒有傷害標示")
 
+    def check(self, game: Game, ctx: dict) -> None:
+        if self.rolls_first and _late(ctx):
+            _late_candidates(game, ctx, (_Checked(self._check_target),), strict=True)
+            return
+        self._check_target(game, ctx)
+
     def run(self, game: Game, batch: list[dict], ctx: dict):
-        controller, d = _target(game, ctx)
         if self.limit == "roll" and "roll" not in ctx:
             ctx["roll"] = game.roll(batch, ctx["player"], ctx["source"])
+        if self.rolls_first:
+            picked = _late_target(game, batch, ctx, (_Checked(self._check_target),))
+            if picked is not True:
+                return picked or None
+        controller, d = _target(game, ctx)
         most = min(ctx["roll"] if self.limit == "roll" else self.limit, _counters(d))
         if most <= 0:
             return None
@@ -772,8 +872,13 @@ class Fusion:
             from itertools import combinations
             combos = [[d.uid for d in c] for k in (2, 3) for c in combinations(mine, k)
                       if self._eligible(game, ctx, c)]
+            if not combos:
+                raise IllegalCommand("spell.no_effect", "沒有可以合體的組合")
+            # 空的組合 = 不合體(合體被封魔回應之後也可以放棄,官方 Q&A)
             return _ask(ctx, "materials", "cards", ctx["player"], "fusion_materials", zone="field",
-                        candidates=[d.uid for d in mine], min=2, max=min(3, len(mine)), combos=combos)
+                        candidates=[d.uid for d in mine], min=0, max=min(3, len(mine)), combos=[[]] + combos)
+        if not ctx["materials"]:
+            return None
         chosen = [d for d in mine if d.uid in ctx["materials"]]
         eligible = self._eligible(game, ctx, chosen)
         if not eligible:
@@ -832,25 +937,24 @@ class TrashPlacedSource:
 
 @dataclass(frozen=True)
 class TrashSummoned:
-    """今出された仲魔1体をトラッシュに送る(不給得點)。召喚:整隻送墓地;調和:只有剛疊上的那張送墓地。"""
+    """今出された仲魔1体をトラッシュに送る(不給得點)。封魔在仲魔出場之前結算:
+    正要召喚或調和的那張卡直接進墓地,沒有出過場;調和時場上原本的仲魔不受影響。"""
+
+    def _play(self, game: Game, ctx: dict):
+        f = _frame(game, "play", uid=ctx["trigger"].get("card"))
+        return f if f is not None and f["action"] in ("summon", "harmonize") and not f["trashed"] else None
 
     def check(self, game: Game, ctx: dict) -> None:
-        if game.find_demon(ctx["trigger"].get("demon")) is None:
-            raise IllegalCommand("spell.no_effect", "沒有剛出場的仲魔")
+        if self._play(game, ctx) is None:
+            raise IllegalCommand("spell.no_effect", "沒有正要出場的仲魔")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
-        from ..engine import _faint, _remove_demon
-        t = ctx["trigger"]
-        controller, d = game.find_demon(t["demon"])
-        if not t.get("harmonize"):
-            _remove_demon(game, batch, controller, d, "seal")
-            return
-        d.stack.remove(t["card"])
-        owner = game.owner(t["card"])
-        game.state.players[owner].trash.append(t["card"])
-        game.emit(batch, "card_trashed", card=t["card"], owner=owner, player=controller, zone="stack", demon=d.uid)
-        if d.damage >= game.hp_of(d):
-            _faint(game, batch, controller, d, None)
+        f = self._play(game, ctx)
+        f["trashed"] = True
+        owner = game.owner(f["uid"])
+        game.state.players[owner].trash.append(f["uid"])
+        game.emit(batch, "card_trashed", card=f["uid"], owner=owner, player=f["player"], zone="play",
+                  by=ctx["source"])
 
 
 @dataclass(frozen=True)
@@ -886,15 +990,26 @@ class Intercept:
 
 @dataclass(frozen=True)
 class NullifyBattle:
-    """スモークボム:這場戰鬥的傷害、得點、必殺全部無效。"""
+    """スモークボム:這場戰鬥的傷害、得點、必殺全部無效。傷害之前翻開:戰鬥不結算;
+    反擊之前或戰鬥之後(回合結束之前)翻開:盤面回到戰鬥結算之前,被打倒的仲魔回到場上(官方 Q&A)。"""
 
     def check(self, game: Game, ctx: dict) -> None:
-        if _frame(game, "battle") is None:
-            raise IllegalCommand("spell.no_effect", "只能在戰鬥中使用")
+        kind = ctx["trigger"]["kind"]
+        if kind == "attack" and _frame(game, "battle") is not None:
+            return
+        if kind in ("counter", "end_turn") and game.state.battle_snapshot is not None:
+            return
+        raise IllegalCommand("spell.no_effect", "只能在戰鬥中或戰鬥之後使用")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
-        _frame(game, "battle")["smoke"] = True
-        game.emit(batch, "battle_nullified", by=ctx["source"])
+        from ..engine import _undo_battle
+        f = _frame(game, "battle")
+        if f is not None:
+            f["smoke"] = True
+        undone = ctx["trigger"]["kind"] != "attack"
+        if undone:
+            _undo_battle(game, ctx["player"], ctx["source"])
+        game.emit(batch, "battle_nullified", by=ctx["source"], undone=undone)
 
 
 # ---------------------------------------------------------------- 【必殺】
@@ -934,7 +1049,7 @@ class DiceBonus:
 
 @dataclass(frozen=True)
 class DiceAttack:
-    """擲骰,點數 × mult 成為攻擊力(這場戰鬥中)。"""
+    """擲骰,點數 × mult 成為攻擊力(這場戰鬥中):卡面攻擊力是 0,所以是加上 點數 × mult;魔裝與加減值照算(官方 Q&A)。"""
     mult: int = 10
 
     def usable(self, game: Game, me, other, role: str) -> bool:
@@ -942,30 +1057,31 @@ class DiceAttack:
 
     def apply(self, game: Game, batch: list[dict], player: int, me, other, frame: dict) -> None:
         value = game.roll(batch, player, me.uid) * self.mult
-        me.mods.append({"attack_set": value, "until": "battle"})
-        game.emit(batch, "attack_set", player=player, demon=me.uid, attack=value, by=me.uid)
+        me.mods.append({"attack": value, "until": "battle"})
+        game.emit(batch, "stat_modified", player=player, demon=me.uid, attack=value, hp=0, by=me.uid)
 
 
 @dataclass(frozen=True)
 class CopyAttack:
-    """以對手(被攻擊的仲魔)的攻擊力攻擊;反擊時不能用。"""
+    """以對手(被攻擊的仲魔)的攻擊力攻擊(含對手的魔裝),自己的魔裝與加減值再加上去(官方 Q&A);反擊時不能用。"""
 
     def usable(self, game: Game, me, other, role: str) -> bool:
         return role == "attack" and other is not None
 
     def apply(self, game: Game, batch: list[dict], player: int, me, other, frame: dict) -> None:
         value = game.attack_of(other)
-        me.mods.append({"attack_set": value, "until": "battle"})
-        game.emit(batch, "attack_set", player=player, demon=me.uid, attack=value, by=me.uid)
+        me.mods.append({"attack": value, "until": "battle"})
+        game.emit(batch, "stat_modified", player=player, demon=me.uid, attack=value, hp=0, by=me.uid)
 
 
 @dataclass(frozen=True)
 class DiceSleep:
-    """擲骰,點數在 faces 內時被攻擊的仲魔沉睡;只能在攻擊時用。"""
+    """擲骰,點數在 faces 內時被攻擊的仲魔沉睡;只能在攻擊時用。
+    被攻擊的仲魔有同屬性結界(攻擊無效)時必殺也無效(官方 Q&A)。"""
     faces: tuple
 
     def usable(self, game: Game, me, other, role: str) -> bool:
-        return role == "attack" and other is not None
+        return role == "attack" and other is not None and game.barrier_of(other) != game.attribute_of(me)
 
     def apply(self, game: Game, batch: list[dict], player: int, me, other, frame: dict) -> None:
         if game.roll(batch, player, me.uid) in self.faces and other.status != "asleep":

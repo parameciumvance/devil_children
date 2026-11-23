@@ -84,6 +84,9 @@ def snapshot(game: Game, viewer: Viewer) -> dict:
         "awaited": awaited,
         "pending": _pending(game, viewer),
         "lands": list(st.lands),
+        # 已經從手牌打出、還在等封魔回應的卡(正面朝上,雙方都看得到)
+        "playing": [dict(_card(game, f["uid"]), player=f["player"], action=f.get("action", "spell"))
+                    for f in st.stack if f["kind"] in ("play", "spell") and not f.get("trashed")],
         "players": [_player(game, p, viewer) for p in (0, 1)],
         "legal": legal,
     }

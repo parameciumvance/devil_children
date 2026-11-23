@@ -31,7 +31,7 @@ NECROMA, PARALAMA, JIBABOO, SHURA, PATRA = "FD-140", "FD-142", "FD-145", "FD-146
 def cast(board, card_id, **fields):
     board.mana(0, *([BLUE] * 6))
     uid = board.hand(0, card_id)
-    return uid, board.do(type="cast_spell", card=uid, **fields)
+    return uid, board.late(type="cast_spell", card=uid, **fields)
 
 
 def reject_cast(board, card_id, code, **fields):
@@ -43,7 +43,7 @@ def reject_cast(board, card_id, code, **fields):
 def magic(board, card_id, zone="battle", **fields):
     board.mana(0, *([RED] * 6))
     d = board.demon(0, card_id, zone)
-    return d, board.do(type="use_magic", demon=d.uid, **fields)
+    return d, board.late(type="use_magic", demon=d.uid, **fields)
 
 
 def reject_choose(board, code, player=None, **fields):
@@ -89,7 +89,8 @@ def test_lantern_agi_odd_faces(board):
     assert d.damage == 10 and me.status == TAPPED
     me.status = READY
     board.dice(2)
-    board.do(type="use_magic", demon=me.uid, target=d.uid)
+    ev = board.do(type="use_magic", demon=me.uid)
+    assert board.pending is None and "effect_fizzled" not in types(ev)  # 失敗:不用選對象
     assert d.damage == 10 and me.status == TAPPED                        # 失敗仍然橫置
 
 
@@ -120,7 +121,16 @@ def test_sandman_sleep(board):
     me, ev = magic(board, SANDMAN, "bench", target=d.uid)
     assert d.status == ASLEEP
     me.status = READY
-    board.reject("spell.no_effect", type="use_magic", demon=me.uid, target=d.uid)     # 已經沉睡的不能指定
+    other = board.demon(1, MIZUCHI, "bench")
+    board.reject("target.invalid", type="use_magic", demon=me.uid, target=d.uid)        # 使用時不指定對象
+    board.dice(1)
+    board.do(type="use_magic", demon=me.uid)
+    p = board.pending                                                    # 擲骰之後才選;已經沉睡的不能選
+    assert (p["kind"], p["player"], p["reason"]) == ("demon", 0, "effect_target")
+    assert sorted(p["candidates"]) == sorted([me.uid, other.uid])
+    reject_choose(board, "choice.invalid", target=d.uid)
+    board.choose(target=other.uid)
+    assert board.d(other.uid).status == ASLEEP
 
 
 def test_sheep_sleeps_all_of_one_player(board):
@@ -132,11 +142,10 @@ def test_sheep_sleeps_all_of_one_player(board):
     assert [e["demon"] for e in ev if e["type"] == "demon_status" and e["status"] == ASLEEP] == [a.uid]
     me.status = READY
     board.mana(0, *([RED] * 6))
-    board.reject("spell.no_effect", type="use_magic", demon=me.uid, target_player=1)   # 全都睡了
-    mine = board.d(mine.uid)
-    board.dice(6)
-    board.do(type="use_magic", demon=me.uid, target_player=0)                           # 可以選自己;失敗沒事
-    assert mine.status == READY
+    board.dice(2)
+    ev = board.do(type="use_magic", demon=me.uid)        # 玩家 1 的全都睡了:能選的只剩自己,不用問
+    assert board.pending is None and board.d(mine.uid).status == ASLEEP
+    assert board.d(me.uid).status == ASLEEP                             # 自己也是自己的仲魔,一起沉睡
 
 
 def test_inishie_odd_faints_chosen_player_without_score(board):
@@ -158,9 +167,10 @@ def test_inishie_even_faints_own(board):
 
 
 def test_inishie_needs_demons_on_chosen_side(board):
+    reject_cast(board, INISHIE, "spell.no_effect")                      # 雙方場上都沒有仲魔
+    reject_cast(board, MUDOON, "spell.no_effect")
     board.demon(0, MIZUCHI)
-    reject_cast(board, INISHIE, "spell.no_effect", target_player=1)
-    reject_cast(board, MUDOON, "spell.no_effect", target_player=1)
+    reject_cast(board, INISHIE, "target.invalid", target_player=1)      # 使用時不指定對象
 
 
 def test_mudoon_faints_all_without_score(board):
@@ -204,7 +214,7 @@ def test_kaname_mirai_limited_by_counters(board):
     board.dice(6)
     cast(board, KANAME, target=d.uid)
     assert board.pending is None and d.damage == 0                      # 只有 1 個可取:不用問
-    reject_cast(board, KANAME, "spell.no_effect", target=d.uid)
+    reject_cast(board, KANAME, "spell.no_effect")                       # 沒有帶傷害標示的仲魔
 
 
 def test_choose_without_pending_rejected(board):
@@ -269,9 +279,9 @@ def test_negotiate_faces(board, card_id, faces):
 def test_negotiate_limits(board):
     mine = board.demon(0, MIZUCHI)
     d = board.demon(1, SEKIRYU)
-    reject_cast(board, NEGO5, "target.invalid", target=mine.uid)        # 只能選對手的仲魔
+    reject_cast(board, NEGO5, "target.invalid", target=d.uid)           # 使用時不指定對象(擲骰之後才選)
     board.demon(0, MIZUCHI, "bench"), board.demon(0, MIZUCHI, "bench")
-    reject_cast(board, NEGO5, "negotiate.field_full", target=d.uid)
+    reject_cast(board, NEGO5, "negotiate.field_full")
     assert not [c for c in legal_commands(board.g) if c["type"] == "cast_spell"]
 
 
@@ -285,7 +295,7 @@ def test_fusion_flow(board):
     nine = board.hand(0, "FD-004")                                      # 費用 9
     uid, ev = cast(board, YAKATA)
     p = board.pending
-    assert (p["kind"], p["min"], p["max"], sorted(p["candidates"])) == ("cards", 2, 3, sorted([a.uid, b.uid, c.uid]))
+    assert (p["kind"], p["min"], p["max"], sorted(p["candidates"])) == ("cards", 0, 3, sorted([a.uid, b.uid, c.uid]))
     reject_choose(board, "choice.invalid", cards=[a.uid])
     reject_choose(board, "choice.invalid", cards=[a.uid, c.uid])        # 2 + 1 + 2 隻 = 5:叫不出任何手牌
     board.choose(cards=[a.uid, b.uid])                                  # 2 + 4 + 2 隻 = 8
