@@ -71,7 +71,7 @@ src/devil/engine/effects/
 - `RemoveUpTo(limit | "roll")`:由使用者選取下幾個傷害標示。`MoveCounters("source" | "own")`:移動傷害標示(`counters_moved`),`source` 不可以讓接收者氣絕。
 - `Negotiate()`:把目標移到使用者的場上(`demon_taken`),需要時先問區域。`Fusion()`:依序問素材、要叫出的仲魔、區域,然後一次結算。
 - 封魔專用:`NullifySpell`(把堆疊中那張降魔的框架標成 `nullified`)、`TrashPlacedSource`、`TrashSummoned`、`Intercept(hp)`(改 `battle` 框架的 `defender`)、`NullifyBattle`(設 `battle` 框架的 `smoke`)。
-- 必殺:`BonusIf(attribute, amount)`、`DiceBonus(faces, amount)`、`DiceAttack(mult)`、`CopyAttack()`、`DiceSleep(faces)`、`NoCounter()`;加減值記成 `until: battle`,戰鬥結束時清除。
+- 必殺:`BonusIf(attribute, amount)`、`DiceBonus(faces, amount)`、`DiceAttack(mult)`(加算)、`CopyAttack()`(加算)、`DiceSleep(faces)`、`NoCounter()`;加減值記成 `until: battle`,戰鬥結束時清除。
 - 魔裝的持續效果以旗標表示:`necroma`(離開仲魔時仲魔回墓地,在 `_equip_removed` 處理;裝備流程在引擎的 `_equip`)、`no_untap`(回合開始不轉正位)、`no_attack`(不能宣告攻擊)。
 - 送墓但不是氣絕的仲魔(合體素材、魔除けのお札、ネクロマ被取下、デビライザー的回合結束)走引擎的 `_remove_demon`,發 `demon_trashed {player, demon, cards, reason}`,沒有人得點。
 
@@ -83,6 +83,9 @@ FD-001–163 全部已登記。FC 與後續系列的卡還沒有收錄。
 
 | 決定 | 狀態 | 理由 |
 |---|---|---|
+| フェンリル、ドッペルゲンガー的必殺是加算(魔裝照算);ミイラ / ナイトメア 的必殺在攻擊被同屬性結界擋下時無效;全體魔法不影響有同屬性結界的仲魔;合體可以放棄;キャッシュバンク可以拿回付費用的マッカ;魔除けのお札 讓打出的卡不出場;スモークボム可以在反擊前或戰鬥後翻開並回溯 | Project Decision(使用者 2026-11-24「全部照 2001 年官方」) | 官方 Q&A,見 `docs/pending-decisions.md` M 節;取代先前 H3、H4、H5、I8、I11、F6、D5 的做法 |
+| 必殺維持自動生效(官方是可以不用) | Project Decision(使用者 2026-11-24) | 使用者決定;必殺改成加算之後,第 1 彈的必殺自動生效都不會吃虧 |
+| メッチー / アバドン 對有同屬性結界的仲魔仍然不被反擊 | Project Decision(使用者 2026-11-24,照 2001 年) | 2001 年的裁定;2002 年的新規則才改成結界使必殺整個無效 |
 | 一個傷害標示 = 10 點傷害 | Project Decision(使用者 2026-11-17) | 說明書沒有定義;卡面攻擊力、HP 與降魔傷害都是 10 的倍數 |
 | 對沒有傷害的仲魔使用ディア是非法指令(`spell.no_effect`) | Project Decision(使用者 2026-11-17) | 使用者選擇禁止對沒有效果的目標使用 |
 | 「好きな仲魔」可以選雙方的交戰區或備戰區仲魔 | Inferred | 效果文沒有限定 |
