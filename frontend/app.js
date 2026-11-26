@@ -659,17 +659,16 @@ function onPlayerClick(p, ev) {
   else endPicking();
 }
 
-// 交戰圈:圓的上下緣穿過雙方交戰區的中心
+// 交戰圈:圍住雙方的交戰區,圓心在兩格之間
 function positionRing() {
   const table = document.querySelector("#board .table");
   const ring = table && table.querySelector(".ring");
   const a = $("#side-1 .area.battle .slot"), b = $("#side-0 .area.battle .slot");
   if (!ring || !a || !b) return;
   const t = table.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-  const top = ra.top + ra.height / 2 - t.top, bottom = rb.top + rb.height / 2 - t.top;
-  const d = bottom - top;
-  const cx = rb.left + rb.width / 2 - t.left;
-  Object.assign(ring.style, { top: `${top}px`, left: `${cx - d / 2}px`, width: `${d}px`, height: `${d}px` });
+  const cx = rb.left + rb.width / 2 - t.left, cy = (ra.top + rb.bottom) / 2 - t.top;
+  const d = Math.hypot(rb.bottom - ra.top, rb.width) + 12;
+  Object.assign(ring.style, { top: `${cy - d / 2}px`, left: `${cx - d / 2}px`, width: `${d}px`, height: `${d}px` });
 }
 
 function manaSummary(list) {
