@@ -14,12 +14,14 @@
   --demon-h: calc(var(--card-h) + 36px);
   --slot-w: calc(var(--demon-w) + 8px);
   --slot-h: calc(var(--demon-h) + 8px);
-  --seal-h: calc(var(--card-w) + 16px);
-  --side-w: 270px;                                         /* 墊左右對稱:魔力場欄 = 牌堆墓地欄 */
-  --center-w: calc(var(--slot-w) * 2 + 10px);
+  --seal-w: calc(var(--card-h) + 10px);                    /* 封魔橫放的卡位寬 */
+  --side-w: 270px;                                         /* 墊左右對稱:魔力場欄 = 牌堆墓地欄 + 得點欄 */
+  --pile-w: calc(var(--card-w) + 34px);
+  --info-w: calc(var(--side-w) - var(--pile-w) - var(--mat-gap));
   --mat-pad: 8px;
   --mat-gap: 8px;
-  --mat-w: calc(var(--side-w) * 2 + var(--center-w) + var(--mat-gap) * 2 + var(--mat-pad) * 2 + 4px);
+  --mat-w: calc(var(--side-w) * 2 + var(--seal-w) * 2 + var(--slot-w) + var(--mat-gap) * 4 + var(--mat-pad) * 2 + 4px);
+  --hand-peek: 46px;                                       /* 上方手牌列平常露出的高度 */
 }
 
 * { box-sizing: border-box; }
@@ -62,10 +64,10 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #hint { color: var(--accent); }
 #layout { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
 #board { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-#panel { width: 320px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 56px; }
+#panel { width: 320px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 56px; max-height: calc(100vh - 64px); overflow-y: auto; }
 @media (max-width: 1000px) {
   #layout { flex-direction: column; }
-  #panel { width: 100%; position: static; }
+  #panel { width: 100%; position: static; max-height: none; }
 }
 .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
 .box h3 { margin: 0 0 8px; font-size: 14px; }
@@ -79,17 +81,22 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .hand-row { display: flex; align-items: center; gap: 8px; width: var(--mat-w); min-height: calc(var(--card-h) + 8px); }
 #game #layout { padding: 8px 12px; }
 .hand-label { writing-mode: vertical-rl; font-size: 12px; color: var(--muted); }
+/* 上方的手牌列平常只露出下半截(倒置的卡圖露出的是卡名與圖),滑鼠移上去或選了其中一張時整張滑出來蓋在墊上,不推動版面 */
+#hand-row-1 { min-height: 0; height: var(--hand-peek); align-items: flex-end; position: relative; z-index: 4; clip-path: inset(0); }
+#hand-row-1 .hand-label { writing-mode: horizontal-tb; width: 3.2em; flex: none; line-height: 1.25; font-size: 11px; align-self: center; text-align: center; }
+#hand-row-1 .hand-cards { flex: none; max-width: calc(100% - 24px); margin-top: calc(var(--hand-peek) - var(--card-h) - 8px); transition: transform .12s; }
+#hand-row-1:hover, #hand-row-1:has(.card.selected) { clip-path: none; }
+#hand-row-1:hover .hand-cards, #hand-row-1:has(.card.selected) .hand-cards { transform: translateY(calc(var(--card-h) + 8px - var(--hand-peek))); }
 .hand-cards { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; }
 .table { position: relative; isolation: isolate; display: flex; flex-direction: column; }
 .mat {
   width: var(--mat-w); padding: var(--mat-pad);
   display: grid; gap: var(--mat-gap);
-  grid-template-columns: var(--side-w) var(--center-w) var(--side-w);
-  grid-template-rows: var(--seal-h) var(--slot-h) var(--slot-h);
+  grid-template-columns: var(--side-w) var(--seal-w) var(--slot-w) var(--seal-w) var(--pile-w) var(--info-w);
+  grid-template-rows: var(--slot-h) var(--slot-h);
   grid-template-areas:
-    ".         seal   info"
-    "mana-up   battle deck"
-    "mana-down bench  trash";
+    "mana-up   seal  battle .     deck  info"
+    "mana-down bench bench  bench trash info";
   background:
     radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.35), transparent 60%),
     linear-gradient(160deg, #e6f3f6, #cde5ee);
@@ -99,12 +106,10 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .mat.bottom { border-radius: 0 0 14px 14px; }
 .mat.top {
   border-radius: 14px 14px 0 0;
-  grid-template-columns: var(--side-w) var(--center-w) var(--side-w);
-  grid-template-rows: var(--slot-h) var(--slot-h) var(--seal-h);
+  grid-template-columns: var(--info-w) var(--pile-w) var(--seal-w) var(--slot-w) var(--seal-w) var(--side-w);
   grid-template-areas:
-    "trash bench  mana-down"
-    "deck  battle mana-up"
-    "info  seal   .";
+    "info trash bench bench  bench mana-down"
+    "info deck  .     battle seal  mana-up";
 }
 .mat.active { border-color: var(--turn); box-shadow: 0 0 0 2px var(--turn), 0 0 18px rgba(111,179,255,.55); }
 .mat > * { position: relative; z-index: 2; }
