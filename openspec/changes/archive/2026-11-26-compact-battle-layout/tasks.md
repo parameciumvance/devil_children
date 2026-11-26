@@ -13,4 +13,4 @@
 
 ## 3. 歸檔
 
-- [ ] 3.1 同步 battle-ui 的 spec 與 design.md「盤面配置」
+- [x] 3.1 同步 battle-ui 的 spec 與 design.md「盤面配置」
