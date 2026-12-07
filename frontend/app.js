@@ -9,7 +9,7 @@ const ZONE = { battle: "交戰區", bench: "備戰區", mana_up: "上魔力場",
 const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
 const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
 const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
-const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完" };
+const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完", forfeit: "棄權" };
 const TRASH_REASON = { fusion: "合體", seal: "封魔", necroma: "ネクロマ被取下", temp: "應戰的仲魔回合結束" };
 const TRIGGER = {
   source: "對手放置了魔源", summon: "對手叫出了仲魔", equip: "對手使用了魔裝", spell: "對手使用了降魔",
@@ -29,14 +29,20 @@ const SOURCE_CHIP = { "FD-162": ["紅", "red"], "FD-163": ["藍", "blue"], "FD-1
 
 let CARDS = {};          // 卡號 → 卡片定義
 let PRESETS = [];        // 預組 [{id, name, count, cards}]
-let SESSION = null;      // {code, tokens}:本機房兩個 token(索引 = 玩家);NPC 房只有真人(玩家 1)的
+let SESSION = null;      // {code, tokens, mode, seat}:本機房兩個 token(索引 = 玩家);NPC 房與線上房只有自己的一個,seat 是自己的座位
+let WS = null;           // 線上房的推送連線(見 openOnline)
+let SEQ = 0;             // 已經處理到的事件序號(線上房重連時從這裡接續)
+let QUEUE = Promise.resolve();   // 線上房的更新依序演出
 let S = null;            // 目前快照
 const UIDS = {};         // uid → 卡號(累積自每次快照,行動記錄用)
 let selected = null;     // 目前選取的 uid
 let picking = null;      // 選擇對象中:{label, cmds, step}(見 startPicking)
 
 const $ = (sel) => document.querySelector(sel);
-const P = (i) => (S && S.npc === i ? "NPC" : `玩家 ${i + 1}`);
+const online = () => !!SESSION && SESSION.mode === "online";
+const ME = () => (online() ? SESSION.seat : 0);        // 畫面下方的座位
+const P = (i) => (S && S.npc === i ? "NPC" : online() ? (i === ME() ? "你" : "對手") : `玩家 ${i + 1}`);
+const tokenFor = (player) => (SESSION.tokens.length > 1 ? SESSION.tokens[player] : SESSION.tokens[0]);
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -391,7 +397,11 @@ async function send(cmd) {
   closeMenu();
   const { player, ...command } = cmd;
   try {
-    const data = await api("POST", `/api/rooms/${SESSION.code}/commands`, { command }, SESSION.tokens[player]);
+    const data = await api("POST", `/api/rooms/${SESSION.code}/commands`, { command }, tokenFor(player));
+    if (online()) {                                   // 線上房的更新由推送連線送來;連線斷著時才直接用回應
+      if (!WS || WS.readyState !== WebSocket.OPEN) onPush({ type: "update", ...data });
+      return;
+    }
     // 一個回應可能含好幾段(自己的指令,加上 NPC 接著做的每個行動):逐段演出並更新盤面
     for (const step of data.steps || [data]) await applyUpdate(step.state, step.events, true);
   } catch (err) {
@@ -663,7 +673,7 @@ function onPlayerClick(p, ev) {
 function positionRing() {
   const table = document.querySelector("#board .table");
   const ring = table && table.querySelector(".ring");
-  const a = $("#side-1 .area.battle .slot"), b = $("#side-0 .area.battle .slot");
+  const a = $(".mat.top .area.battle .slot"), b = $(".mat.bottom .area.battle .slot");
   if (!ring || !a || !b) return;
   const t = table.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
   const cx = rb.left + rb.width / 2 - t.left, cy = (ra.top + rb.bottom) / 2 - t.top;
@@ -698,10 +708,13 @@ function render() {
   renderPrompt();
   $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
   $("#toggle-debug").hidden = S.mode !== "local";
+  $("#forfeit").hidden = S.mode === "local" || over;
+  const away = !over && S.connected && !S.connected[1 - ME()];
+  $("#presence").textContent = away ? "對手目前沒有連線" : "";
   if (S.mode !== "local") $("#debug").hidden = true;
   if (over) {
     openModal(el("div", { class: "gameover" }, `${P(S.winner)}勝利`),
-      el("p", {}, `勝因:${WIN_REASON[S.win_reason] || S.win_reason}`),
+      el("p", {}, S.win_reason === "forfeit" ? `${P(1 - S.winner)}棄權` : `勝因:${WIN_REASON[S.win_reason] || S.win_reason}`),
       el("button", { onclick: closeModal }, "查看盤面"), " ",
       el("button", { class: "primary", onclick: leave }, "回首頁"));
   }
@@ -847,6 +860,7 @@ async function debug(op) {
 
 function show(section) {
   $("#home").hidden = section !== "home";
+  $("#waiting").hidden = section !== "waiting";
   $("#game").hidden = section !== "game";
   $("#builder").hidden = section !== "builder";
 }
@@ -873,9 +887,11 @@ function deckSpec(value) {
 }
 
 function refreshModeLabels() {
-  const npc = $("#mode").value === "npc";
-  $("#deck-label-0").textContent = npc ? "你的牌組" : "玩家 1 的牌組";
-  $("#deck-label-1").textContent = npc ? "NPC 的牌組" : "玩家 2 的牌組";
+  const mode = $("#mode").value;
+  $("#deck-label-0").textContent = mode === "local" ? "玩家 1 的牌組" : "你的牌組";
+  $("#deck-label-1").textContent = mode === "npc" ? "NPC 的牌組" : "玩家 2 的牌組";
+  for (const node of document.querySelectorAll(".not-online")) node.hidden = mode === "online";
+  for (const node of document.querySelectorAll(".only-online")) node.hidden = mode !== "online";
 }
 
 function saveSession() {
@@ -888,13 +904,22 @@ function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch (_) { /* 忽略 */ }
 }
 
+// 依自己的座位擺放:自己的墊與手牌在下方(本機房與 NPC 房固定玩家 1 在下)
+function seatLayout() {
+  const me = ME();
+  $(".mat.bottom").id = `side-${me}`;
+  $(".mat.top").id = `side-${1 - me}`;
+  $(".hand-row.bottom").id = `hand-row-${me}`;
+  $(".hand-row.top").id = `hand-row-${1 - me}`;
+}
+
 async function startGame() {
   const first = $("#first").value;
   const body = { mode: $("#mode").value, decks: [deckSpec($("#deck-0").value), deckSpec($("#deck-1").value)] };
   if (first !== "") body.first_player = Number(first);
   try {
     const data = await api("POST", "/api/rooms", body);
-    SESSION = { code: data.code, tokens: data.player_tokens };
+    SESSION = { code: data.code, tokens: data.player_tokens, mode: data.mode, seat: 0 };
     saveSession();
     const [first, ...rest] = data.steps || [data];
     enterGame(first.state, first.events);
@@ -904,8 +929,116 @@ async function startGame() {
   }
 }
 
+// ------------------------------------------------------------------ 線上房
+
+async function hostOnline() {
+  try {
+    const data = await api("POST", "/api/rooms", { mode: "online", decks: [deckSpec($("#deck-0").value)] });
+    SESSION = { code: data.code, tokens: data.player_tokens, mode: "online", seat: data.seat };
+    saveSession();
+    openOnline();
+  } catch (err) {
+    $("#home-error").textContent = `${err.message}(${err.code})`;
+  }
+}
+
+async function joinOnline() {
+  const code = $("#room-code").value.trim().toUpperCase();
+  if (!code) { $("#home-error").textContent = "請輸入房號"; return; }
+  try {
+    const data = await api("POST", `/api/rooms/${code}/join`, { deck: deckSpec($("#deck-0").value) });
+    SESSION = { code: data.code, tokens: data.player_tokens, mode: "online", seat: data.seat };
+    saveSession();
+    history.replaceState(null, "", location.pathname);          // 用過的加入連結不留在網址列
+    openOnline();
+  } catch (err) {
+    $("#home-error").textContent = `${err.message}(${err.code})`;
+  }
+}
+
+function joinLink() { return `${location.origin}${location.pathname}?room=${SESSION.code}`; }
+
+function showWaiting(text) {
+  $("#waiting-code").textContent = SESSION.code;
+  $("#waiting-link").value = joinLink();
+  $("#waiting-status").textContent = text;
+  show("waiting");
+}
+
+/* 線上房:畫面的更新全部來自推送連線。連上時伺服器先送 welcome(快照 + 還沒看過的事件),之後每批事件送 update。
+ * 斷線時自動重連,從已處理的序號接續。 */
+function openOnline() {
+  closeOnline();
+  SEQ = 0;
+  QUEUE = Promise.resolve();
+  S = null;
+  showWaiting("連線中…");
+  connectOnline();
+}
+
+function connectOnline() {
+  const session = SESSION;
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const ws = new WebSocket(`${proto}://${location.host}/api/rooms/${session.code}/ws?token=${session.tokens[0]}&since=${SEQ}`);
+  WS = ws;
+  ws.onmessage = (ev) => { if (WS === ws) onPush(JSON.parse(ev.data)); };
+  ws.onclose = (ev) => {
+    if (WS !== ws) return;                              // 已經離開或換了連線
+    WS = null;
+    if (ev.code === 4401) {                             // 房間已不存在
+      clearSession(); SESSION = null;
+      show("home"); $("#resume").hidden = true; $("#home-error").textContent = "對局已不存在";
+      return;
+    }
+    if (!$("#game").hidden) $("#presence").textContent = "連線中斷,重新連線中…";
+    setTimeout(() => { if (SESSION === session && WS === null) connectOnline(); }, 1500);
+  };
+}
+
+function closeOnline() {
+  const ws = WS;
+  WS = null;
+  if (ws) ws.close();
+}
+
+function onPush(msg) {
+  QUEUE = QUEUE.then(() => handlePush(msg)).catch((err) => console.error(err));
+}
+
+async function handlePush(msg) {
+  if (!online()) return;
+  const { state, events, seq } = msg;
+  if (state.waiting) { showWaiting("等待對手加入…"); return; }
+  if ($("#game").hidden) {                              // 開局,或重新整理後接回
+    SEQ = seq;
+    enterGame(state, events);
+    return;
+  }
+  if (seq <= SEQ && events.length) return;              // 已經處理過(回應與推送重複)
+  const fresh = events.slice(Math.max(0, events.length - (seq - SEQ)));
+  SEQ = Math.max(SEQ, seq);
+  if (!fresh.length) {                                  // 只有連線狀態改變:不打斷正在進行的選擇
+    if (S) { S.connected = state.connected; render(); }
+    return;
+  }
+  await applyUpdate(state, fresh, msg.type === "update");
+}
+
+async function forfeit() {
+  if (!window.confirm("確定要投降嗎?對手會獲勝。")) return;
+  try {
+    const data = await api("POST", `/api/rooms/${SESSION.code}/forfeit`, undefined, SESSION.tokens[0]);
+    if (!online() || !WS || WS.readyState !== WebSocket.OPEN) {
+      if (online()) onPush({ type: "update", ...data }); else await applyUpdate(data.state, data.events, true);
+    }
+  } catch (err) {
+    toast(`${err.message}(${err.code})`);
+  }
+}
+
 async function resumeGame(saved) {
   SESSION = saved;
+  if (online()) { openOnline(); return true; }
   try {
     const [state, events] = await Promise.all([
       api("GET", `/api/rooms/${saved.code}/state`, undefined, saved.tokens[0]),
@@ -925,6 +1058,7 @@ function enterGame(state, events) {
   S = null;
   selected = null;
   closeModal();
+  seatLayout();
   show("game");
   applyUpdate(state, events);
 }
@@ -932,8 +1066,18 @@ function enterGame(state, events) {
 function leave() {
   closeModal();
   closeMenu();
+  closeOnline();
   show("home");
   $("#resume").hidden = !loadSession();
+}
+
+// 取消等待中的線上房:房間留給伺服器回收
+function cancelWaiting() {
+  closeOnline();
+  clearSession();
+  SESSION = null;
+  show("home");
+  $("#resume").hidden = true;
 }
 
 async function init() {
@@ -945,6 +1089,14 @@ async function init() {
   $("#mode").addEventListener("change", refreshModeLabels);
   $("#open-builder").addEventListener("click", () => Builder.open(null));
   $("#start").addEventListener("click", startGame);
+  $("#host").addEventListener("click", hostOnline);
+  $("#join").addEventListener("click", joinOnline);
+  $("#room-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinOnline(); });
+  $("#waiting-cancel").addEventListener("click", cancelWaiting);
+  $("#waiting-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(joinLink()); toast("已複製加入連結"); } catch (_) { $("#waiting-link").select(); }
+  });
+  $("#forfeit").addEventListener("click", forfeit);
   $("#resume").addEventListener("click", async () => {
     if (!(await resumeGame(loadSession()))) { $("#resume").hidden = true; $("#home-error").textContent = "對局已不存在"; }
   });
@@ -964,6 +1116,15 @@ async function init() {
   document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) { closeMenu(); endPicking(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); endPicking(); } });
 
+  const invited = new URLSearchParams(location.search).get("room");
+  if (invited) {                                        // 加入連結:帶到首頁的線上模式,房號先填好
+    $("#mode").value = "online";
+    $("#room-code").value = invited.toUpperCase();
+    refreshModeLabels();
+    $("#resume").hidden = !loadSession();
+    show("home");
+    return;
+  }
   const saved = loadSession();
   if (saved && (await resumeGame(saved))) return;
   show("home");

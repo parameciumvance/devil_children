@@ -61,6 +61,14 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
   position: sticky; top: 0; z-index: 5;
 }
 #topbar .spacer { flex: 1; }
+#topbar .icon-button { padding: 2px; border-radius: 50%; line-height: 0; background: none; border-color: transparent; font-size: 20px; }
+#topbar .icon-button img { display: block; border-radius: 50%; }
+#presence { color: var(--danger); }
+#waiting { max-width: 520px; margin: 14vh auto; padding: 0 16px; }
+#waiting-code { font-size: 28px; letter-spacing: 6px; color: var(--accent); margin-left: 8px; }
+.join-row { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }
+.join-row input { flex: 1; min-width: 0; background: #1b1823; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+#room-code { max-width: 8em; text-transform: uppercase; letter-spacing: 2px; }
 #hint { color: var(--accent); }
 #layout { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
 #board { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -82,11 +90,11 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #game #layout { padding: 8px 12px; }
 .hand-label { writing-mode: vertical-rl; font-size: 12px; color: var(--muted); }
 /* 上方的手牌列平常只露出下半截(倒置的卡圖露出的是卡名與圖),滑鼠移上去或選了其中一張時整張滑出來蓋在墊上,不推動版面 */
-#hand-row-1 { min-height: 0; height: var(--hand-peek); align-items: flex-end; position: relative; z-index: 4; clip-path: inset(0); }
-#hand-row-1 .hand-label { writing-mode: horizontal-tb; width: 3.2em; flex: none; line-height: 1.25; font-size: 11px; align-self: center; text-align: center; }
-#hand-row-1 .hand-cards { flex: none; max-width: calc(100% - 24px); margin-top: calc(var(--hand-peek) - var(--card-h) - 8px); transition: transform .12s; }
-#hand-row-1:hover, #hand-row-1:has(.card.selected) { clip-path: none; }
-#hand-row-1:hover .hand-cards, #hand-row-1:has(.card.selected) .hand-cards { transform: translateY(calc(var(--card-h) + 8px - var(--hand-peek))); }
+.hand-row.top { min-height: 0; height: var(--hand-peek); align-items: flex-end; position: relative; z-index: 4; clip-path: inset(0); }
+.hand-row.top .hand-label { writing-mode: horizontal-tb; width: 3.2em; flex: none; line-height: 1.25; font-size: 11px; align-self: center; text-align: center; }
+.hand-row.top .hand-cards { flex: none; max-width: calc(100% - 24px); margin-top: calc(var(--hand-peek) - var(--card-h) - 8px); transition: transform .12s; }
+.hand-row.top:hover, .hand-row.top:has(.card.selected) { clip-path: none; }
+.hand-row.top:hover .hand-cards, .hand-row.top:has(.card.selected) .hand-cards { transform: translateY(calc(var(--card-h) + 8px - var(--hand-peek))); }
 .hand-cards { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; }
 .table { position: relative; isolation: isolate; display: flex; flex-direction: column; }
 .mat {
@@ -154,8 +162,8 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .cycle { position: absolute; top: calc(var(--mat-gap) / -2 - 12px); left: 14px; font-size: 22px; color: #3f9fd8; z-index: 3; }
 .mat.top .cycle { top: auto; bottom: calc(var(--mat-gap) / -2 - 12px); left: auto; right: 14px; }
 /* 對手那一側卡圖倒置(只轉圖,不轉 .card,避免和橫置、動畫的 transform 衝突) */
-.mat.top .card img, #hand-row-1 .card img,
-.mat.top .card.back::before, #hand-row-1 .card.back::before { transform: rotate(180deg); }
+.mat.top .card img, .hand-row.top .card img,
+.mat.top .card.back::before, .hand-row.top .card.back::before { transform: rotate(180deg); }
 
 /* 卡片 */
 .card {

@@ -58,7 +58,7 @@ def test_unknown_deck_rejected(client):
 def test_deck_count_and_mode_rejected(client):
     r = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat"]})
     assert r.status_code == 422 and r.json()["code"] == "deck.bad_request"
-    r = client.post("/api/rooms", json={"mode": "online", "decks": DECKS})
+    r = client.post("/api/rooms", json={"mode": "spectate", "decks": DECKS})
     assert r.status_code == 422 and r.json()["code"] == "room.mode_unsupported"
 
 
