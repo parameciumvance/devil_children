@@ -1,7 +1,7 @@
 # online-room Specification
 
 ## Purpose
-TBD - created by archiving change online-room. Update Purpose after archive.
+房號約戰、無帳號的線上對戰:線上房的建立與加入、token 身分與視角、WebSocket 推送、斷線重連、連線狀態、棄權,以及閒置房間的回收。
 
 ## Requirements
 
