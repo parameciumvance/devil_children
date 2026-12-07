@@ -20,7 +20,7 @@ src/devil/api/
 
 ## 觀看者與資訊隱藏
 
-- 觀看者由 token 決定:本機房一律 `all`;線上房(尚未實作)會是 `0` / `1`。`views.py` 已實作並測試 `0` / `1` 的過濾,線上對戰不必改寫。
+- 觀看者由 token 決定:本機房一律 `all`;NPC 房與線上房是 `0` / `1`。線上房的建房、加入、推送連線(`_broadcast`)、棄權與 `seq` 見 online-room design;`_state` 在快照上加房間資訊(`mode`、`npc`、線上房的 `connected`),線上房開局前只有 `{waiting: true}`。
 - 對手的手牌與牌堆只給張數,對手的封魔只給 `{hidden: true}`,對手的 `card_drawn` 去掉 `card`;場上、魔力場、墓地、得點都是公開資訊。
 - 引擎的 `seal_set` 事件本來就不含封魔卡號(只有 `sacrifice` / `replaced`;`replaced` 已進墓地,屬公開資訊)。之後新增事件時,含私有資訊的欄位要在 `filter_events` 處理;降魔相關事件(`spell_cast`、`damage_nullified`、`damage_removed`)都是公開資訊。
 
@@ -63,4 +63,4 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | NPC 房固定真人是玩家 0、NPC 是玩家 1;先攻仍可指定或隨機 | Pending Confirmation(agent 2026-11-21) | 座位與先後手無關;見 `docs/pending-decisions.md` L 節 |
-| NPC 在請求內同步計算 | Pending Confirmation(agent 2026-11-21) | 目前夠快;線上房做 WebSocket 時再改成背景執行 |
+| NPC 在請求內同步計算 | Pending Confirmation(agent 2026-11-21) | 目前夠快;線上房已有 WebSocket,但 NPC 房仍用請求內同步計算,沒有改成背景執行 |

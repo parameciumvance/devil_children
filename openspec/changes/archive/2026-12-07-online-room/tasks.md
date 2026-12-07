@@ -20,4 +20,4 @@
 
 ## 4. 歸檔
 
-- [ ] 4.1 同步規格;新增 online-room 的 design.md;更新 battle-api、battle-ui、game-engine 的 design.md 與 capability map
+- [x] 4.1 同步規格;新增 online-room 的 design.md;更新 battle-api、battle-ui、game-engine 的 design.md 與 capability map
