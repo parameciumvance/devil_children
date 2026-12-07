@@ -18,11 +18,13 @@
       <select id="mode">
         <option value="npc">對 NPC</option>
         <option value="local">本機雙方(同一個畫面操作雙方)</option>
+        <option value="online">線上對戰(用房號約對手)</option>
       </select>
     </label>
     <label><span id="deck-label-0">你的牌組</span> <select id="deck-0"></select></label>
-    <label><span id="deck-label-1">NPC 的牌組</span> <select id="deck-1"></select></label>
-    <label>先攻
+    <label class="not-online"><span id="deck-label-1">NPC 的牌組</span> <select id="deck-1"></select></label>
+    <label class="only-online" hidden>加入房間 <span class="join-row"><input id="room-code" maxlength="6" placeholder="房號" autocomplete="off" spellcheck="false"><button id="join">加入</button></span></label>
+    <label class="not-online">先攻
       <select id="first">
         <option value="">隨機</option>
         <option value="0">玩家 1</option>
@@ -31,22 +33,34 @@
     </label>
   </div>
   <div class="home-buttons">
-    <button id="start" class="primary">開始</button>
+    <button id="start" class="primary not-online">開始</button>
+    <button id="host" class="primary only-online" hidden>建立房間</button>
     <button id="resume" hidden>返回進行中的對局</button>
     <button id="open-builder">牌組構築</button>
   </div>
   <p id="home-error" class="error"></p>
 </section>
 
+<section id="waiting" hidden>
+  <h2>線上對戰</h2>
+  <p>房號 <strong id="waiting-code"></strong></p>
+  <p class="muted">把房號或下面的連結給對手;對手加入後就會開始,先攻隨機決定。</p>
+  <p class="join-row"><input id="waiting-link" readonly><button id="waiting-copy">複製連結</button></p>
+  <p id="waiting-status" class="muted"></p>
+  <p><button id="waiting-cancel">取消</button></p>
+</section>
+
 <section id="game" hidden>
   <header id="topbar">
+    <button id="leave" class="icon-button" title="回首頁" aria-label="回首頁"><img src="/assets/cards/icon.png" alt="" width="28" height="28" onerror="this.replaceWith('⌂')"></button>
     <span id="turn-info"></span>
     <span id="hint"></span>
+    <span id="presence"></span>
     <span class="spacer"></span>
     <button id="end-turn" class="primary">結束回合</button>
     <button id="motion"></button>
     <button id="toggle-debug">金手指</button>
-    <button id="leave">回首頁</button>
+    <button id="forfeit" hidden>投降</button>
   </header>
   <div id="layout">
     <main id="board">

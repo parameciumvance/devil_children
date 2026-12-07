@@ -8,14 +8,14 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Header
+from fastapi import FastAPI, Header, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ..cards import Deck, load_cards, load_decks, validate_deck
 from ..engine.effects import is_implemented
-from ..engine import IllegalCommand, awaited_player, new_game, submit
+from ..engine import IllegalCommand, awaited_player, forfeit, new_game, submit
 from ..npc import choose_command
 from . import debug
 from .rooms import RoomError, RoomStore
@@ -84,9 +84,41 @@ class CommandBody(BaseModel):
     command: dict[str, Any]
 
 
+def _state(room, viewer) -> dict:
+    """viewer 視角的快照,加上房間資訊。線上房還沒開局時只有房間資訊(waiting)。"""
+    info = {"mode": room.mode, "npc": room.npc}
+    if room.mode == "online":
+        info["connected"] = room.connected()
+    if room.game is None:
+        return dict(info, waiting=True, viewer=viewer)
+    return dict(snapshot(room.game, viewer), **info)
+
+
+def _seq(room) -> int:
+    return len(room.game.log) if room.game else 0
+
+
 def _payload(room, viewer, events) -> dict:
-    state = dict(snapshot(room.game, viewer), mode=room.mode, npc=room.npc)
-    return {"events": filter_events(events, viewer), "state": state}
+    return {"events": filter_events(events, viewer), "state": _state(room, viewer), "seq": _seq(room)}
+
+
+def _game(room):
+    if room.game is None:
+        raise RoomError(409, "room.not_started", "對手還沒加入,對局尚未開始")
+    return room.game
+
+
+async def _broadcast(room, events: list[dict], actor: int | None = None, skip=None) -> None:
+    """把一批事件與各自視角的快照推給房間的每條 WebSocket;actor 是送出指令的玩家(開局、連線變化為 None)。"""
+    for entry in list(room.sockets):
+        ws, viewer = entry
+        if entry is skip:
+            continue
+        try:
+            await ws.send_json({"type": "update", "actor": actor, **_payload(room, viewer, events)})
+        except Exception:
+            if entry in room.sockets:
+                room.sockets.remove(entry)
 
 
 @app.get("/api/decks")
@@ -102,8 +134,14 @@ def get_cards():
 
 @app.post("/api/rooms")
 def create_room(body: CreateRoom):
-    if body.mode not in ("local", "npc"):
+    if body.mode not in ("local", "npc", "online"):
         raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{body.mode}")
+    if body.mode == "online":
+        if len(body.decks) != 1:
+            raise RoomError(422, "deck.bad_request", "線上房建房時須指定自己的一副牌組")
+        room, token = store.create_online(_deck_ids(body.decks[0]))
+        return {"code": room.code, "mode": room.mode, "player_tokens": [token], "seat": 0, "npc": None,
+                "join_url": f"/?room={room.code}", **_payload(room, 0, [])}
     if len(body.decks) != 2:
         raise RoomError(422, "deck.bad_request", "須指定兩副牌組(玩家 1、玩家 2 / NPC)")
     if body.first_player not in (None, 0, 1):
@@ -118,29 +156,97 @@ def create_room(body: CreateRoom):
             **_payload(room, viewer, game.log)}
 
 
+class JoinBody(BaseModel):
+    deck: Any = None
+
+
+@app.post("/api/rooms/{code}/join")
+async def join_room(code: str, body: JoinBody):
+    """以房號加入線上房;雙方到齊就開局(先攻隨機),並推送給已連線的建房者。"""
+    room = store.get(code)
+    if room.mode == "online" and len(room.player_tokens) < 2:
+        deck = _deck_ids(body.deck)                       # 牌組不合法時不佔座位
+    else:
+        deck = []
+    async with room.lock:
+        room, token = store.join(code, deck)
+        room.game = new_game((room.decks[0], room.decks[1]))
+        await _broadcast(room, room.game.log)
+    return {"code": room.code, "mode": room.mode, "player_tokens": [token], "seat": 1, "npc": None,
+            **_payload(room, 1, room.game.log)}
+
+
 @app.post("/api/rooms/{code}/commands")
 async def post_command(code: str, body: CommandBody, x_player_token: str | None = Header(default=None)):
     room = store.get(code)
     player = room.player_of(x_player_token)
     viewer = room.viewer_of(x_player_token)
+    room.touch()
     async with room.lock:
         command = dict(body.command, player=player)       # token 即身分
-        events = submit(room.game, command)
+        events = submit(_game(room), command)
         steps = [_payload(room, viewer, events)]
+        await _broadcast(room, events, actor=player)
         events = events + _drive_npc(room, viewer, steps)
     return {"actor": player, "steps": steps, **_payload(room, viewer, events)}
+
+
+@app.post("/api/rooms/{code}/forfeit")
+async def post_forfeit(code: str, x_player_token: str | None = Header(default=None)):
+    """棄權:不論輪到誰都可以,對手獲勝。本機房不提供。"""
+    room = store.get(code)
+    player = room.player_of(x_player_token)
+    viewer = room.viewer_of(x_player_token)
+    if room.mode == "local":
+        raise RoomError(409, "room.forfeit_unsupported", "本機房不能棄權")
+    async with room.lock:
+        events = forfeit(_game(room), player)
+        await _broadcast(room, events, actor=player)
+    return {"actor": player, **_payload(room, viewer, events)}
 
 
 @app.get("/api/rooms/{code}/state")
 def get_state(code: str, x_player_token: str | None = Header(default=None)):
     room = store.get(code)
-    return dict(snapshot(room.game, room.viewer_of(x_player_token)), mode=room.mode, npc=room.npc)
+    return _state(room, room.viewer_of(x_player_token))
 
 
 @app.get("/api/rooms/{code}/events")
-def get_events(code: str, x_player_token: str | None = Header(default=None)):
+def get_events(code: str, since: int = 0, x_player_token: str | None = Header(default=None)):
     room = store.get(code)
-    return filter_events(room.game.log, room.viewer_of(x_player_token))
+    viewer = room.viewer_of(x_player_token)
+    return filter_events(room.game.log[max(since, 0):], viewer) if room.game else []
+
+
+@app.websocket("/api/rooms/{code}/ws")
+async def room_ws(ws: WebSocket, code: str, token: str = "", since: int = 0):
+    """純下行的推送連線。連上時先送 welcome(視角快照,加上序號 since 之後的事件),之後每批事件送 update。"""
+    try:
+        room = store.get(code)
+        viewer = room.viewer_of(token)
+    except RoomError:
+        await ws.close(code=4401)
+        return
+    await ws.accept()
+    entry = (ws, viewer)
+    before = room.connected()
+    room.sockets.append(entry)
+    room.touch()
+    try:
+        missed = room.game.log[max(since, 0):] if room.game else []
+        await ws.send_json({"type": "welcome", **_payload(room, viewer, missed)})
+        if room.connected() != before:
+            await _broadcast(room, [], skip=entry)        # 對手看得到這一方連上了(自己的 welcome 已經有)
+        while True:
+            await ws.receive_text()                       # 收到的訊息一律忽略(保活)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        was = room.connected()
+        if entry in room.sockets:
+            room.sockets.remove(entry)
+        if room.connected() != was:
+            await _broadcast(room, [])                    # 這一方的連線都斷了
 
 
 @app.post("/api/rooms/{code}/debug")
@@ -151,6 +257,7 @@ async def post_debug(code: str, body: dict[str, Any], x_player_token: str | None
         raise RoomError(403, "debug.forbidden", "金手指只能在本機房使用")
     async with room.lock:
         events = debug.apply(room.game, body)
+        await _broadcast(room, events)
     return _payload(room, viewer, events)
 
 
