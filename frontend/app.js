@@ -671,14 +671,37 @@ function onPlayerClick(p, ev) {
 }
 
 // 交戰圈:圍住雙方的交戰區,圓心在兩格之間
+/* 盤面依視窗縮放:放不下時整個 #board 等比縮小(CSS zoom),高度與寬度都算,下限 BOARD_ZOOM_MIN。
+ * 量到的位置(getBoundingClientRect)是縮放後畫面上的;寫回盤面內的樣式時要除以 BOARD_ZOOM(見 positionRing、anim.js)。 */
+const BOARD_ZOOM_MIN = 0.75;
+let BOARD_ZOOM = 1;
+
+function fitBoard() {
+  const board = $("#board"), table = $(".table");
+  if (!board || !table || $("#game").hidden) return;
+  const rect = board.getBoundingClientRect();
+  if (!rect.height) return;
+  const naturalH = rect.height / BOARD_ZOOM, naturalW = table.getBoundingClientRect().width / BOARD_ZOOM;
+  const layout = $("#layout"), cs = getComputedStyle(layout), px = (v) => parseFloat(v) || 0;
+  const availH = window.innerHeight - (rect.top + window.scrollY) - px(cs.paddingBottom);
+  // 可用寬度從外層算(不用 #board 自己的寬度:窄視窗直排時它只有內容那麼寬,會讓比例卡住回不來)
+  let availW = layout.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight);
+  if (cs.flexDirection === "row") availW -= $("#panel").offsetWidth + px(cs.columnGap);
+  const zoom = Math.max(BOARD_ZOOM_MIN, Math.min(1, availH / naturalH, availW / naturalW));
+  if (Math.abs(zoom - BOARD_ZOOM) < 0.004) return;
+  BOARD_ZOOM = zoom;
+  board.style.zoom = zoom === 1 ? "" : String(zoom);
+}
+
 function positionRing() {
   const table = document.querySelector("#board .table");
   const ring = table && table.querySelector(".ring");
   const a = $(".mat.top .area.battle .slot"), b = $(".mat.bottom .area.battle .slot");
   if (!ring || !a || !b) return;
   const t = table.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-  const cx = rb.left + rb.width / 2 - t.left, cy = (ra.top + rb.bottom) / 2 - t.top;
-  const d = Math.hypot(rb.bottom - ra.top, rb.width) + 12;
+  const z = BOARD_ZOOM;
+  const cx = (rb.left + rb.width / 2 - t.left) / z, cy = ((ra.top + rb.bottom) / 2 - t.top) / z;
+  const d = Math.hypot(rb.bottom - ra.top, rb.width) / z + 12;
   Object.assign(ring.style, { top: `${cy - d / 2}px`, left: `${cx - d / 2}px`, width: `${d}px`, height: `${d}px` });
 }
 
@@ -694,6 +717,7 @@ function manaSummary(list) {
 function renderBoard() {
   renderSide(0);
   renderSide(1);
+  fitBoard();
   positionRing();
   markTargets();
 }
@@ -1157,7 +1181,7 @@ async function init() {
     motionBtn.textContent = MOTION_LABEL[Anim.mode()];
   });
   $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
-  window.addEventListener("resize", positionRing);
+  window.addEventListener("resize", () => { fitBoard(); positionRing(); });
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || $("#modal").classList.contains("zoom")) closeModal(); });
   document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) { closeMenu(); endPicking(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); endPicking(); } });

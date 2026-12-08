@@ -41,6 +41,7 @@ const Anim = (() => {
   const shield = () => document.getElementById("anim-shield");
   const byUid = (uid) => document.querySelector(`#board [data-uid="${uid}"]`);
   const anchor = (name) => document.querySelector(`#board [data-anchor="${name}"]`);
+  const boardZoom = () => (typeof BOARD_ZOOM === "number" ? BOARD_ZOOM : 1);
   const rectOf = (node) => (node ? node.getBoundingClientRect() : null);
 
   function run(node, keyframes, duration, opts = {}) {
@@ -175,8 +176,9 @@ const Anim = (() => {
     const t = targetUid != null ? byUid(targetUid) : anchor(`score-${1 - player}`);
     if (!a || !t) return;
     const ra = rectOf(a), rt = rectOf(t);
-    const dx = (rt.left + rt.width / 2 - (ra.left + ra.width / 2)) * 0.6;
-    const dy = (rt.top + rt.height / 2 - (ra.top + ra.height / 2)) * 0.6;
+    const z = boardZoom();      // 盤面縮放時,量到的是畫面上的距離;盤面內的位移要換回縮放前的單位
+    const dx = (rt.left + rt.width / 2 - (ra.left + ra.width / 2)) * 0.6 / z;
+    const dy = (rt.top + rt.height / 2 - (ra.top + ra.height / 2)) * 0.6 / z;
     a.style.zIndex = 30;
     await run(a, [{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px)`, offset: 0.5 }, { transform: "none" }],
       ms("lunge") * 2, { fill: "none" });
@@ -384,7 +386,8 @@ const Anim = (() => {
       if (!from && drawn[uid] !== undefined) from = before.anchors[`deck-${drawn[uid]}`];
       if (!from) continue;
       const to = node.getBoundingClientRect();
-      const dx = from.left - to.left, dy = from.top - to.top;
+      const z = boardZoom();    // 同 lunge:盤面內的位移換回縮放前的單位(比例 s 不受影響)
+      const dx = (from.left - to.left) / z, dy = (from.top - to.top) / z;
       const s = from.width / to.width;
       if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(s - 1) < 0.02) continue;
       moving.add(node);
