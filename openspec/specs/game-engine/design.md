@@ -12,7 +12,7 @@
 ### 狀態模型
 
 - 每張實體卡有唯一的 `uid`(`Game.cards: uid → CardInst(uid, card_id, owner)`),各區域只放 uid。手牌、牌堆、墓地、上 / 下魔力場都是 uid 清單;牌堆的 `[0]` 是最上面。
-- 場上的仲魔是 `Demon(uid, stack, damage, status, equips, mods, temp)`(`mods`:回合內 / 戰鬥中的加減值;`temp`:デビライザー叫出、回合結束時送墓地):`uid` 用最底下那張卡的 uid,`stack` 是調和疊上的卡,`status` 為 `ready` / `tapped` / `asleep`。交戰區 `battle: Demon | None`,備戰區 `bench: list[Demon]`(最多 2)。
+- 場上的仲魔是 `Demon(uid, stack, damage, status, equips, mods, temp)`(`mods`:回合內 / 戰鬥中的加減值;`temp`:デビライザー叫出、回合結束時送墓地):`uid` 用最底下那張卡的 uid(不隨調和改變),`stack` 是調和疊上的卡(`stack[-1]` 是最上面);屬性、召喚費用、特殊能力以 `Game.face(d)`(最上面那張的卡片定義)為準,攻擊力、HP、得點是各張合計,`status` 為 `ready` / `tapped` / `asleep`。交戰區 `battle: Demon | None`,備戰區 `bench: list[Demon]`(最多 2)。
 - 卡的所有者記在 `CardInst.owner`,與目前在誰的場上無關(交涉之後會用到);離場一律回所有者的墓地。
 - 牌組、手牌與蓋著的封魔是私有資訊;視角化留給 battle-api,引擎狀態本身是全知的。
 
@@ -108,6 +108,9 @@ FD-001–163 的效果都已登記。沒有登記效果的降魔與魔法(之後
 | 每個時機都詢問封魔是對局設定(`seal_ask_always`),不是一律開啟 | Project Decision(使用者 2026-12-09:線上對戰每個時機都問;change `seal-auto-pass`)/ 設定的範圍 Inferred(agent) | 虛張聲勢要靠伺服器真的停下來等;NPC 的試跑與本機房不需要多出來的詢問(見 online-room design) |
 | 開啟時蓋著的不是封魔也詢問 | Inferred(agent 2026-12-09) | 不問的話對手知道那張不是封魔 |
 | 移除「本回合不再詢問」 | Project Decision(使用者 2026-12-09) | 自動 pass 已涵蓋;瞬間跳過會讓對手知道這回合不打算翻 |
+| 調和的仲魔:屬性、種族、召喚費用、特殊能力只看最上面那張;攻擊力、HP、得點相加 | Project Decision(使用者 2026-12-09;官方 FAQ 2003 `/d/game/faq/basic.html`,原文見 change `harmonize-top-card` 的 design.md) | 取代原本「以最下面那張為準」(H8)。FD 內同名卡內容相同,現有對局不變 |
+| 「特殊能力」包含沒有【】標記的卡面效果(アンクー的回合開始擲骰) | Inferred(agent 2026-12-09) | 原文只說「特殊能力」 |
+| 場上仲魔的種族目前沒有任何地方讀取;之後用到時以 `Game.face` 讀 | 已知限制 | — |
 | 調和的對象在回應中離場:手牌那張可以改成召喚或送墓 | Project Decision(使用者 2026-12-09 確認維持;原為 agent 2026-11-24 的推定) | 官方兩個版本不一致(較早:一起送墓;較晚:可以改成召喚或送墓),採較晚的,它包含較早的結果 |
 | 「好きなマスター1人」的擲骰效果也在擲骰之後才選 | Project Decision(使用者 2026-12-09 確認維持;原為 agent 2026-11-24 的推定) | 官方答覆只明講「好きな仲魔」,比照辦理 |
 | 效果抽牌抽不到不判負(維持) | Project Decision(使用者 2026-12-09) | 官方只有後面幾彈的卡的裁定可以推論「抽不到就輸」,不是明文(M17) |

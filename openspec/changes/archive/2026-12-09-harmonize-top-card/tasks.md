@@ -15,4 +15,4 @@
 
 - [x] 4.1 `pytest`:446 通過
 - [x] 4.2 `docs/pending-decisions.md` H8
-- [ ] 4.3 歸檔時同步規格,更新 game-engine、battle-ui 的 design.md
+- [x] 4.3 歸檔時同步規格,更新 game-engine、battle-ui 的 design.md
