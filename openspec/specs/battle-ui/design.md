@@ -10,7 +10,7 @@
 - 每次指令或金手指的回應都帶完整快照,前端以它整個重畫盤面;沒有增量更新。指令的回應先經事件動畫管線(見下)才換成新快照,行動記錄隨動畫逐格附加;金手指、開局與重新整理直接重畫。
 - 行動記錄需要已離場的卡名,所以前端累積一份 uid -> 卡號的對照(每次快照中看得到的卡都記下)。
 - 房號、token、模式與自己的座位存在 `localStorage`(`dc-local-room`,只記一局);重新整理時本機房與 NPC 房以 `GET /state` 與 `GET /events` 重建,失敗就清掉並回首頁。
-- **線上房**(online-room design):畫面的更新全部來自推送連線(`openOnline` → `connectOnline` → `handlePush`),`QUEUE` 依序演出,`SEQ` 記住已處理的事件序號供重連接續。`seatLayout()` 在進入對局時把 `.mat.bottom` / `.hand-row.bottom` 的 id 設成自己的座位(`ME()`;本機房與 NPC 房固定 0),繪製與動畫照舊用 `#side-<座位>` 與 `data-anchor` 找元素;樣式一律用 `.mat.top` / `.hand-row.top`,不用座位 id。線上房以「你」/「對手」稱呼(`P()`)。
+- **線上房**(online-room design):畫面的更新全部來自推送連線(`openOnline` → `connectOnline` → `handlePush`),`QUEUE` 依序演出,`SEQ` 記住已處理的事件序號供重連接續。`seatLayout()` 在進入對局時把 `.mat.bottom` / `.hand-row.bottom` 的 id 設成自己的座位(`ME()`;本機房與 NPC 房固定 0),繪製與動畫照舊用 `#side-<座位>` 與 `data-anchor` 找元素;樣式一律用 `.mat.top` / `.hand-row.top`,不用座位 id。線上房以「你」/「對手」稱呼(`P()`)。計時房的倒數(`renderTimer`):`onPush` 收到訊息時把快照的 `time_left` 換算成本機的到期時刻 `deadline_at`,每 250ms 重畫;沒有事件的推送只更新 `connected`、`unresponsive`、`deadline_at`。對手被判定沒有回應時頂列顯示 `#absence` 的兩個按鈕(`answerAbsence`);推送連線以 4404 關閉(房間被關閉)時清掉儲存的對局並回首頁。
 - **頂列**:左上角是回首頁圖示(`#leave`,卡背的圓徽 `icon.png`,載入失敗時換成「⌂」;使用者 2026-11-26 要求,原本右側的「回首頁」文字按鈕移除,Inferred);`#presence` 顯示對手離線或重新連線中;「投降」在 NPC 房與線上房、對局未結束時顯示。
 
 ## 操作模型

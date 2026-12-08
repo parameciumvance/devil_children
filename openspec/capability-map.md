@@ -28,5 +28,5 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 | `battle-ui` | 對戰畫面:盤面、操作與決策、行動記錄 | `openspec/specs/battle-ui/spec.md` | `openspec/specs/battle-ui/design.md` | 已完成本機雙方對戰畫面(場地墊版面)、事件動畫、選擇對象、等待中的選擇面板(必殺、封魔、選卡 / 數量 / 區域)、首頁的模式與牌組選擇、對 NPC 的對戰、線上對戰(依座位擺放、投降)、兩列的場地墊 |
 | `card-effects` | 逐卡效果(魔法、必殺、結界、降魔、魔裝、封魔) | `openspec/specs/card-effects/spec.md` | `openspec/specs/card-effects/design.md` | FD-001–163 全部已實作(61 張新卡的解讀待使用者確認,見 `docs/pending-decisions.md`) |
 | `deck-builder` | 牌組構築(40 張以上、同名 ≤4、魔源不限)、瀏覽器儲存、牌組碼 | `openspec/specs/deck-builder/spec.md` | `openspec/specs/deck-builder/design.md` | 已完成構築頁、localStorage 儲存、牌組碼;建房可用自訂牌組 |
-| `online-room` | 房號約戰、token 身分、WebSocket 推送、斷線重連、棄權 | `openspec/specs/online-room/spec.md` | `openspec/specs/online-room/design.md` | 已完成房號約戰、推送、重連、連線狀態、棄權、閒置回收;計時與逾時代打、對手沒有回應的判定、觀戰、暱稱未做;尚未部署 |
+| `online-room` | 房號約戰、token 身分、WebSocket 推送、斷線重連、棄權、計時與逾時代打、對手沒有回應的處理 | `openspec/specs/online-room/spec.md` | `openspec/specs/online-room/design.md` | 已完成房號約戰、推送、重連、連線狀態、棄權、閒置回收、計時與逾時代打、對手沒有回應的判定;觀戰、暱稱、回合總時限未做;尚未部署 |
 | `npc-opponent` | NPC 對手的決策 | `openspec/specs/npc-opponent/spec.md` | `openspec/specs/npc-opponent/design.md` | 已完成一步前瞻的 NPC 與 NPC 房(沒有難度分級) |

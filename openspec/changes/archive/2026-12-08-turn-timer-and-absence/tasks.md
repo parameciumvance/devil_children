@@ -21,4 +21,4 @@
 
 ## 4. 歸檔
 
-- [ ] 4.1 同步規格;更新 online-room、battle-ui、game-engine 的 design.md 與 capability map
+- [x] 4.1 同步規格;更新 online-room、battle-ui、game-engine 的 design.md 與 capability map
