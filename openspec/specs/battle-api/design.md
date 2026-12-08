@@ -20,7 +20,7 @@ src/devil/api/
 
 ## 觀看者與資訊隱藏
 
-- 觀看者由 token 決定:本機房一律 `all`;NPC 房與線上房是 `0` / `1`。線上房的建房、加入、推送連線(`_broadcast`)、棄權與 `seq` 見 online-room design;`_state` 在快照上加房間資訊(`mode`、`npc`、線上房的 `connected`),線上房開局前只有 `{waiting: true}`。
+- 觀看者由 token 決定:本機房一律 `all`;NPC 房與線上房是 `0` / `1`。線上房的建房、加入、推送連線(`_broadcast`)、棄權與 `seq` 見 online-room design;`_state` 在快照上加房間資訊(`mode`、`npc`、線上房的 `connected`、`timer_seconds`、`time_left`、`unresponsive`),線上房開局前只有 `{waiting: true}`。
 - 對手的手牌與牌堆只給張數,對手的封魔只給 `{hidden: true}`,對手的 `card_drawn` 去掉 `card`;場上、魔力場、墓地、得點都是公開資訊。
 - 引擎的 `seal_set` 事件本來就不含封魔卡號(只有 `sacrifice` / `replaced`;`replaced` 已進墓地,屬公開資訊)。之後新增事件時,含私有資訊的欄位要在 `filter_events` 處理;降魔相關事件(`spell_cast`、`damage_nullified`、`damage_removed`)都是公開資訊。
 

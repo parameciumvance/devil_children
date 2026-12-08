@@ -4,6 +4,9 @@
 """
 from __future__ import annotations
 
+import asyncio
+import logging
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -15,15 +18,27 @@ from pydantic import BaseModel
 
 from ..cards import Deck, load_cards, load_decks, validate_deck
 from ..engine.effects import is_implemented
-from ..engine import IllegalCommand, awaited_player, forfeit, new_game, submit
+from ..engine import IllegalCommand, awaited_player, forfeit, legal_commands, new_game, submit
 from ..npc import choose_command
-from . import debug
-from .rooms import RoomError, RoomStore
+from . import debug, rooms
+from .autoplay import default_command
+from .rooms import ABSENT_SECONDS, TIMEOUT_STREAK, RoomError, RoomStore
 from .views import filter_events, snapshot
 
 FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend"
 
-app = FastAPI(title="Devil Children Card Game Online")
+log = logging.getLogger(__name__)
+TICK_SECONDS = 1.0          # 計時與沒有回應的檢查間隔
+
+
+@asynccontextmanager
+async def _lifespan(_app):
+    task = asyncio.create_task(_tick_loop())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="Devil Children Card Game Online", lifespan=_lifespan)
 store = RoomStore()
 
 
@@ -42,6 +57,7 @@ class CreateRoom(BaseModel):
     decks: list[Any] = []       # 每副是預組的 id,或自訂牌組 {name?, cards: [{id, count}]}
     seed: int | None = None
     first_player: int | None = None
+    timer_seconds: int | None = None    # 線上房的計時(30 / 60 / 120;None 不計時),其他模式不採用
 
 
 NPC_PLAYER = 1
@@ -89,6 +105,9 @@ def _state(room, viewer) -> dict:
     info = {"mode": room.mode, "npc": room.npc}
     if room.mode == "online":
         info["connected"] = room.connected()
+        info["timer_seconds"] = room.timer_seconds
+        info["time_left"] = None if room.deadline is None else max(0.0, round(room.deadline - rooms.clock(), 1))
+        info["unresponsive"] = list(room.unresponsive)
     if room.game is None:
         return dict(info, waiting=True, viewer=viewer)
     return dict(snapshot(room.game, viewer), **info)
@@ -139,7 +158,7 @@ def create_room(body: CreateRoom):
     if body.mode == "online":
         if len(body.decks) != 1:
             raise RoomError(422, "deck.bad_request", "線上房建房時須指定自己的一副牌組")
-        room, token = store.create_online(_deck_ids(body.decks[0]))
+        room, token = store.create_online(_deck_ids(body.decks[0]), body.timer_seconds)
         return {"code": room.code, "mode": room.mode, "player_tokens": [token], "seat": 0, "npc": None,
                 "join_url": f"/?room={room.code}", **_payload(room, 0, [])}
     if len(body.decks) != 2:
@@ -171,6 +190,7 @@ async def join_room(code: str, body: JoinBody):
     async with room.lock:
         room, token = store.join(code, deck)
         room.game = new_game((room.decks[0], room.decks[1]))
+        room.reset_deadline()
         await _broadcast(room, room.game.log)
     return {"code": room.code, "mode": room.mode, "player_tokens": [token], "seat": 1, "npc": None,
             **_payload(room, 1, room.game.log)}
@@ -185,6 +205,8 @@ async def post_command(code: str, body: CommandBody, x_player_token: str | None 
     async with room.lock:
         command = dict(body.command, player=player)       # token 即身分
         events = submit(_game(room), command)
+        room.responded(player)
+        room.reset_deadline()
         steps = [_payload(room, viewer, events)]
         await _broadcast(room, events, actor=player)
         events = events + _drive_npc(room, viewer, steps)
@@ -201,8 +223,124 @@ async def post_forfeit(code: str, x_player_token: str | None = Header(default=No
         raise RoomError(409, "room.forfeit_unsupported", "本機房不能棄權")
     async with room.lock:
         events = forfeit(_game(room), player)
+        _game_ended(room)
         await _broadcast(room, events, actor=player)
     return {"actor": player, **_payload(room, viewer, events)}
+
+
+class AbsenceBody(BaseModel):
+    action: str = ""            # end:結束對局(自己獲勝);wait:繼續等
+
+
+@app.post("/api/rooms/{code}/absence")
+async def post_absence(code: str, body: AbsenceBody, x_player_token: str | None = Header(default=None)):
+    """對手被判定沒有回應時,由另一方決定:結束對局(自己獲勝,原因 absent)或繼續等(清除這次的判定)。"""
+    room = store.get(code)
+    player = room.player_of(x_player_token)
+    viewer = room.viewer_of(x_player_token)
+    if body.action not in ("end", "wait"):
+        raise RoomError(422, "room.bad_request", "action 須為 end 或 wait")
+    other = 1 - player
+    async with room.lock:
+        if room.mode != "online" or not room.unresponsive[other]:
+            raise RoomError(409, "room.not_absent", "對手沒有被判定為沒有回應")
+        if body.action == "end":
+            events = forfeit(_game(room), other, reason="absent")
+            _game_ended(room)
+        else:
+            events = []
+            room.unresponsive[other] = False
+            room.streak_base[other] = room.timeout_streak[other]
+            if room.absent_since[other] is not None:
+                room.absent_since[other] = rooms.clock()
+        await _broadcast(room, events, actor=player if events else None)
+    return {"actor": player, **_payload(room, viewer, events)}
+
+
+def _game_ended(room) -> None:
+    """對局結束後不再計時,也不再有沒有回應的判定。"""
+    room.reset_deadline()
+    room.unresponsive = [False, False]
+
+
+# ---------------------------------------------------------------- 計時、逾時代打、沒有回應
+
+def _autoplay(room, player: int) -> list[dict]:
+    """替逾時的 player 送預設指令(經正常的提交路徑),事件前面加一筆 timed_out。
+    預設指令被拒絕時依序改試其他合法指令;都不行就只留下 timed_out。"""
+    game = room.game
+    first = default_command(game)
+    batch: list[dict] = []
+    for command in [first] + [c for c in legal_commands(game) if c != first]:
+        try:
+            batch = submit(game, command)
+            break
+        except IllegalCommand:
+            continue
+    else:
+        log.warning("room %s: 逾時代打找不到可以送出的指令", room.code)
+    mark = {"type": "timed_out", "player": player}
+    game.log.insert(len(game.log) - len(batch), mark)
+    return [mark] + batch
+
+
+async def _close_room(room) -> None:
+    """刪除房間並以 4404 關閉仍連著的 WebSocket(雙方都沒有回應)。"""
+    store.rooms.pop(room.code, None)
+    sockets, room.sockets = list(room.sockets), []
+    for ws, _viewer in sockets:
+        try:
+            await ws.close(code=4404)
+        except Exception:
+            pass
+
+
+async def _tick_room(room, now: float) -> None:
+    game = room.game
+    if room.mode != "online" or game is None or awaited_player(game) is None:
+        return
+    events: list[dict] = []
+    actor = None
+    if room.deadline is not None and now >= room.deadline:
+        actor = awaited_player(game)
+        events = _autoplay(room, actor)
+        room.timeout_streak[actor] += 1
+        room.reset_deadline()
+    connected = room.connected()
+    for p in (0, 1):
+        room.absent_since[p] = None if connected[p] else (room.absent_since[p] or now)
+    awaited = awaited_player(game)
+    if awaited is None:                                 # 代打的指令讓對局結束了
+        flags, both = [False, False], False
+    elif room.timer_seconds:
+        flags = [room.timeout_streak[p] - room.streak_base[p] >= TIMEOUT_STREAK for p in (0, 1)]
+        both = all(n >= TIMEOUT_STREAK for n in room.timeout_streak)
+    else:
+        gone = [since is not None and now - since >= ABSENT_SECONDS for since in room.absent_since]
+        flags = [gone[p] and awaited == p for p in (0, 1)]
+        both = all(now - (since if since is not None else now) >= ABSENT_SECONDS for since in room.absent_since)
+    if both:
+        await _close_room(room)
+        return
+    if events or flags != room.unresponsive:
+        room.unresponsive = flags
+        await _broadcast(room, events, actor=actor)
+
+
+async def tick() -> None:
+    """檢查每個房間一次:逾時代打、判定沒有回應、關閉雙方都沒有回應的房間。"""
+    for room in list(store.rooms.values()):
+        try:
+            async with room.lock:
+                await _tick_room(room, rooms.clock())
+        except Exception:
+            log.exception("room %s: 計時檢查失敗", room.code)
+
+
+async def _tick_loop() -> None:
+    while True:
+        await asyncio.sleep(TICK_SECONDS)
+        await tick()
 
 
 @app.get("/api/rooms/{code}/state")

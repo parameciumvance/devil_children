@@ -9,12 +9,20 @@ import string
 import time
 from dataclasses import dataclass, field
 
-from ..engine import Game
+from ..engine import Game, awaited_player
 
 ROOM_CODE_ALPHABET = string.ascii_uppercase + string.digits
 ROOM_CODE_LEN = 6
 MODES = ("local", "npc", "online")
 IDLE_SECONDS = 2 * 60 * 60          # 閒置回收:2 小時沒有任何請求或連線的房間
+TIMER_CHOICES = (None, 30, 60, 120)  # 線上房的計時選項(秒);None 是不計時
+TIMEOUT_STREAK = 2                  # 計時房:連續被逾時代打這麼多次視為沒有回應
+ABSENT_SECONDS = 60                 # 不計時房:輪到的一方沒有連線這麼久視為沒有回應
+
+
+def clock() -> float:
+    """目前時刻(epoch 秒)。計時與沒有回應的判定都經過這裡,測試可以替換。"""
+    return time.time()
 
 
 class RoomError(Exception):
@@ -35,6 +43,24 @@ class Room:
     decks: list = field(default_factory=lambda: [None, None])       # 線上房:雙方的牌組(卡號清單),開局前暫存
     sockets: list = field(default_factory=list)                     # [(websocket, viewer)]
     last_activity: float = field(default_factory=time.time)
+    timer_seconds: int | None = None    # 線上房的計時(每個被接受的指令之後重新計)
+    deadline: float | None = None       # 逾時時刻;不計時、沒有人被等待時是 None
+    timeout_streak: list = field(default_factory=lambda: [0, 0])    # 連續被逾時代打的次數(自己送指令歸零)
+    streak_base: list = field(default_factory=lambda: [0, 0])       # 對手選「繼續等」時的次數,之後從這裡起算
+    absent_since: list = field(default_factory=lambda: [None, None])    # 各座位從何時起沒有連線
+    unresponsive: list = field(default_factory=lambda: [False, False])  # 各座位是否被判定沒有回應
+
+    def reset_deadline(self) -> None:
+        """重新計時:有計時、對局進行中且有人被等待時,期限是現在起 timer_seconds 秒。"""
+        if self.timer_seconds and self.game is not None and awaited_player(self.game) is not None:
+            self.deadline = clock() + self.timer_seconds
+        else:
+            self.deadline = None
+
+    def responded(self, player: int) -> None:
+        """player 自己送出了指令:清掉他的逾時次數與沒有回應的判定。"""
+        self.timeout_streak[player] = self.streak_base[player] = 0
+        self.unresponsive[player] = False
 
     def touch(self) -> None:
         self.last_activity = time.time()
@@ -78,10 +104,12 @@ class RoomStore:
         self.rooms[room.code] = room
         return room, tokens
 
-    def create_online(self, deck: list[str]) -> tuple[Room, str]:
+    def create_online(self, deck: list[str], timer_seconds: int | None = None) -> tuple[Room, str]:
         """線上房:建房者是玩家 0,只發他的 token;對局等第二位玩家加入才建立。"""
+        if timer_seconds not in TIMER_CHOICES:
+            raise RoomError(422, "room.bad_timer", "計時須為 30、60、120 秒或不計時")
         self.cleanup_idle()
-        room = Room(code=self._new_code(), mode="online", game=None)
+        room = Room(code=self._new_code(), mode="online", game=None, timer_seconds=timer_seconds)
         token = secrets.token_hex(12)
         room.player_tokens[token] = 0
         room.decks[0] = deck
