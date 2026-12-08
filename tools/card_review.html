@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡片核對</title>
+<style>
+:root { --bg:#f6f5f2; --panel:#fff; --line:#d8d4cc; --text:#222; --muted:#777; --flag:#fff1d6; --flag-line:#d9822b; --ok:#2e8b57; --bad:#c0392b; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+header { position: sticky; top: 0; z-index: 5; background: #2b2836; color: #fff; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0; }
+header .tabs { display: flex; gap: 6px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+button.primary { background: var(--ok); border-color: var(--ok); color: #fff; }
+button.danger { border-color: var(--bad); color: var(--bad); }
+header button { background: #3a3648; color: #fff; border-color: #55506a; }
+header button.on { background: #d9a441; color: #222; border-color: #d9a441; }
+#summary { margin-left: auto; font-size: 13px; color: #ddd; }
+main { padding: 16px; max-width: 1500px; margin: 0 auto; }
+.hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+/* 屬性圖示 */
+.group { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+.group h2 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 12px; align-items: center; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.tile { width: 132px; border: 2px solid var(--line); border-radius: 8px; padding: 4px; background: #fff; cursor: pointer; font-size: 12px; text-align: center; }
+.tile .crop { width: 120px; height: 120px; border-radius: 4px; background-repeat: no-repeat; background-size: 480px auto; background-position: 0 -548px; }   /* 卡片左下角:圖示約在高度的 80–93% */
+.tile.ok { border-color: var(--ok); }
+.tile.bad { border-color: var(--bad); background: #fdecea; }
+.tile .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile a { color: var(--muted); }
+/* 逐張核對 */
+.detail { display: flex; gap: 20px; align-items: flex-start; }
+.detail img { height: min(86vh, 1024px); border-radius: 12px; image-rendering: auto; flex: none; }
+.detail .info { flex: 1; min-width: 320px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.detail h2 { margin: 0 0 4px; }
+.detail .pos { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 5px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+td:first-child { color: var(--muted); white-space: nowrap; width: 9em; }
+tr.flag td { background: var(--flag); border-left: 0; }
+tr.flag td:first-child { border-left: 4px solid var(--flag-line); color: #7a4300; font-weight: 600; }
+.effect { white-space: pre-wrap; font-size: 17px; line-height: 1.6; }
+.notes { color: #a14d00; margin: 12px 0; padding-left: 20px; }
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.actions input { flex: 1; min-width: 200px; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.state { font-weight: 600; }
+.state.ok { color: var(--ok); } .state.bad { color: var(--bad); }
+kbd { background: #eee; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+button.primary kbd { background: rgba(255,255,255,.25); color: #fff; }
+.issues li { margin: 6px 0; }
+</style>
+<header>
+  <h1>卡片核對</h1>
+  <div class="tabs">
+    <button data-tab="icon">屬性圖示</button>
+    <button data-tab="detail">逐張核對</button>
+    <button data-tab="issues">待修清單</button>
+  </div>
+  <span id="summary"></span>
+</header>
+<main id="main"></main>
+<script>
+const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
+const ATTR = { holy: "聖", dark: "闇", heat: "熱", wind: "風", water: "水", null: "無屬性" };
+const KIND = { magic: "魔法", finisher: "必殺", barrier: "結界" };
+let DATA = null, TAB = location.hash.slice(1) || "icon", CUR = null;
+
+const $ = (s) => document.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "style") n.style.cssText = v; else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { alert(`失敗:${(await r.json()).detail || r.status}`); throw new Error(r.status); }
+  DATA = await r.json();
+  render();
+}
+const mana = (m) => !m ? "—" : ([["white", "白"], ["red", "紅"], ["blue", "藍"]].filter(([c]) => m[c]).map(([c, l]) => `${l} ${m[c]}`).join("、") || "0");
+const signed = (v) => (v == null ? "空白" : (v >= 0 ? "+" : "") + v);
+
+function renderSummary() {
+  const s = DATA.summary;
+  $("#summary").textContent = `圖示 ${s.icon.done}/${s.icon.total} ・ 逐張 ${s.detail.done}/${s.detail.total} ・ 待修 ${s.issues}`
+    + ` ・ 已核對 ${s.verified.image + s.verified.official}/${s.total}(看過卡圖 ${s.verified.image}、依官方卡表 ${s.verified.official})`;
+  for (const b of document.querySelectorAll("[data-tab]")) b.classList.toggle("on", b.dataset.tab === TAB);
+}
+
+// ---------------------------------------------------------------- 屬性圖示
+function renderIcons() {
+  const cards = DATA.cards.filter((c) => c.needs.includes("icon"));
+  const groups = new Map();
+  for (const c of cards) { const k = String(c.attribute); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+  const order = ["null", "heat", "water", "wind", "dark", "holy"].filter((k) => groups.has(k));
+  return [
+    el("p", { class: "hint" }, "降魔與封魔的屬性看卡片左下角的圖示(六芒星 = 無屬性);魔裝沒有屬性圖示,左下是攻擊力 / HP 的加減值。",
+      "交涉、合體的卡左下是另一種圖示(彩色箭頭、兩個方塊)。", "同一組裡圖示應該都一樣。和其他張不一樣的,點它標成「有問題」;其餘的按「這一組都正確」。"),
+    ...order.map((k) => {
+      const list = groups.get(k);
+      const open = list.filter((c) => !c.done.icon && !c.issue.icon);
+      return el("section", { class: "group" },
+        el("h2", {}, `記錄為「${ATTR[k]}」(${list.length} 張)`,
+          el("button", { class: "primary", disabled: open.length ? null : "", onclick: () => api("POST", "/api/review/batch", { ids: open.map((c) => c.id), stage: "icon" }) },
+            open.length ? `這一組其餘 ${open.length} 張都正確` : "這一組都看完了")),
+        el("div", { class: "tiles" }, list.map((c) => el("div", {
+          class: `tile ${c.done.icon ? "ok" : c.issue.icon ? "bad" : ""}`, title: c.issue.icon || "點一下標成有問題;再點一下取消",
+          onclick: (ev) => { if (ev.target.tagName !== "A") toggleIcon(c); } },
+          el("div", { class: "crop", style: `background-image:url(/img/${c.id}.webp)` }),
+          el("div", { class: "name" }, `${c.id} ${TYPE[c.type]}`),
+          el("div", { class: "name" }, c.name_ja),
+          el("a", { href: `/img/${c.id}.webp`, target: "_blank" }, "看整張")))));
+    }),
+  ];
+}
+function toggleIcon(c) {
+  if (c.issue.icon || c.done.icon) { api("POST", "/api/review", { id: c.id, stage: "icon", ok: false }); return; }   // 取消
+  const note = prompt(`${c.id} ${c.name_ja}:圖示和記錄的「${ATTR[String(c.attribute)]}」哪裡不一樣?`, "屬性圖示與記錄不符");
+  if (note) api("POST", "/api/review", { id: c.id, stage: "icon", ok: false, note });
+}
+
+// ---------------------------------------------------------------- 逐張核對
+function detailList() {
+  const list = DATA.cards.filter((c) => c.needs.includes("detail"));
+  const rank = (c) => (c.done.detail ? 2 : c.issue.detail ? 1 : 0);
+  return list.slice().sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+}
+function rows(c) {
+  const out = [["type", "類型", TYPE[c.type]], ["name_ja", "卡名", c.name_ja], ["attribute", "屬性", ATTR[String(c.attribute)]]];
+  if (c.type === "demon") out.push(["race", "種族", c.race], ["cost", "費用", mana(c.cost)], ["attack", "攻擊力", c.attack], ["hp", "HP", c.hp], ["score", "得點", c.score]);
+  if (c.type === "spell" || c.type === "equip") out.push(["cost", "費用", mana(c.cost)]);
+  if (c.type === "equip") out.push(["attack_mod", "攻擊力加減", signed(c.attack_mod)], ["hp_mod", "HP 加減", signed(c.hp_mod)]);
+  if (c.ability) {
+    out.push(["ability", "特殊能力", KIND[c.ability.kind] + (c.ability.name ? `「${c.ability.name}」` : "") + (c.ability.barrier_attribute ? ATTR[c.ability.barrier_attribute] : "")]);
+    if (c.ability.kind === "magic") out.push(["ability.cost", "魔法費用", mana(c.ability.cost)]);
+  }
+  if (c.source_gain) out.push(["source_gain", "產生魔力", mana(c.source_gain)]);
+  return out;
+}
+function renderDetail() {
+  const list = detailList();
+  if (!list.length) return [el("p", {}, "沒有需要逐張核對的卡。")];
+  let i = list.findIndex((c) => c.id === CUR);
+  if (i < 0) { i = 0; CUR = list[0].id; }
+  const c = list[i];
+  const flagged = new Set(c.flagged);
+  const known = new Set(rows(c).map((r) => r[0]).concat(["effect_ja"]));
+  const other = c.flagged.filter((f) => !known.has(f));
+  const left = list.filter((x) => !x.done.detail && !x.issue.detail).length;
+  const input = el("input", { id: "note", placeholder: "有問題:寫下卡圖上實際是什麼", value: c.issue.detail || "" });
+  input.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") answer(false); });
+  return [el("div", { class: "detail" },
+    el("a", { href: `/img/${c.id}.webp`, target: "_blank" }, el("img", { src: `/img/${c.id}.webp`, alt: c.id })),
+    el("div", { class: "info" },
+      el("h2", {}, `${c.id} ${c.name_ja}`, el("small", {}, ` ${c.name_zh}`)),
+      el("div", { class: "pos" }, `第 ${i + 1} / ${list.length} 張 ・ 還沒看的 ${left} 張 ・ `,
+        el("span", { class: `state ${c.done.detail ? "ok" : c.issue.detail ? "bad" : ""}` }, c.done.detail ? "已標為正確" : c.issue.detail ? "已標為有問題" : "還沒看")),
+      el("p", { class: "hint" }, "只需要對照有底色的欄位(轉錄時讀不準的地方);其餘欄位已和官方卡表一致。"),
+      el("table", {}, rows(c).map(([key, label, value]) => el("tr", { class: flagged.has(key) ? "flag" : "" }, el("td", {}, label), el("td", {}, String(value)))),
+        el("tr", { class: flagged.has("effect_ja") ? "flag" : "" }, el("td", {}, "效果文"), el("td", { class: "effect" }, c.effect_ja || "(無效果文)"))),
+      el("ul", { class: "notes" }, c.notes.map((n) => el("li", {}, n)), other.length ? el("li", {}, `(註記提到但上表沒有的欄位:${other.join("、")})`) : null),
+      el("div", { class: "actions" },
+        el("button", { class: "primary", onclick: () => answer(true) }, "正確 ", el("kbd", {}, "Enter")),
+        input,
+        el("button", { class: "danger", onclick: () => answer(false) }, "有問題")),
+      el("div", { class: "actions" },
+        el("button", { onclick: () => step(-1) }, "← 上一張"), el("button", { onclick: () => step(1) }, "下一張 →"),
+        (c.done.detail || c.issue.detail) ? el("button", { onclick: () => api("POST", "/api/review", { id: c.id, stage: "detail", ok: false }) }, "取消這張的結果") : null)))];
+}
+function step(d) { const list = detailList(); const i = list.findIndex((c) => c.id === CUR); CUR = list[(i + d + list.length) % list.length].id; render(); }
+async function answer(ok) {
+  const note = $("#note") ? $("#note").value.trim() : "";
+  if (!ok && !note) { $("#note").focus(); return; }
+  const list = detailList(); const i = list.findIndex((c) => c.id === CUR);
+  const next = list.slice(i + 1).concat(list.slice(0, i)).find((c) => !c.done.detail && !c.issue.detail);
+  const id = CUR;
+  CUR = next ? next.id : id;
+  await api("POST", "/api/review", { id, stage: "detail", ok, note: ok ? "" : note });
+}
+
+// ---------------------------------------------------------------- 待修清單
+function renderIssues() {
+  const items = DATA.cards.flatMap((c) => Object.entries(c.issue).map(([stage, note]) => ({ c, stage, note })));
+  if (!items.length) return [el("p", {}, "目前沒有標成有問題的卡。")];
+  return [el("p", { class: "hint" }, "這些卡維持「未核對」。修正由 agent 依這份清單改 data/cards.json,改之前會先列出差異。"),
+    el("ul", { class: "issues" }, items.map(({ c, stage, note }) => el("li", {},
+      el("strong", {}, `${c.id} ${c.name_ja}`), `(${stage === "icon" ? "屬性圖示" : "逐張核對"}):${note} `,
+      el("button", { onclick: () => api("POST", "/api/review", { id: c.id, stage, ok: false }) }, "取消"))))];
+}
+
+function render() {
+  renderSummary();
+  $("#main").replaceChildren(...(TAB === "icon" ? renderIcons() : TAB === "detail" ? renderDetail() : renderIssues()));
+}
+for (const b of document.querySelectorAll("[data-tab]")) b.addEventListener("click", () => { TAB = b.dataset.tab; location.hash = TAB; render(); });
+document.addEventListener("keydown", (e) => {
+  if (TAB !== "detail" || e.target.tagName === "INPUT") return;
+  if (e.key === "Enter") { e.preventDefault(); answer(true); }
+  else if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+});
+api("GET", "/api/review");
+</script>
+</html>

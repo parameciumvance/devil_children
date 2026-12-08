@@ -59,6 +59,7 @@ class CardDef:
     effect_ja: str
     effect_zh: str          # 中譯,只供閱讀(tools/translate_effects.py 產生);實作以 effect_ja 為準
     verified: bool
+    verified_basis: str | None = None   # image:讀不準的欄位由人對照卡圖確認;official:沒有讀不準的欄位,與官方卡表一致
 
 
 @dataclass(frozen=True)
@@ -130,12 +131,18 @@ def _card(raw: dict) -> CardDef:
     elif raw.get("source_gain") is not None:
         raise CardDataError(f"{cid}: 只有魔源有 source_gain")
 
+    basis = raw.get("verified_basis")
+    if basis not in (None, "image", "official"):
+        raise CardDataError(f"{cid}: verified_basis 須為 image、official 或 null")
+    if bool(raw["verified"]) != (basis is not None):
+        raise CardDataError(f"{cid}: verified 為 true 時必須有 verified_basis,為 false 時必須是 null")
+
     return CardDef(
         id=cid, name_ja=raw["name_ja"], name_zh=raw["name_zh"], type=t, attribute=attr,
         race=raw.get("race"), cost=cost, attack=raw.get("attack"), hp=raw.get("hp"),
         score=raw.get("score"), attack_mod=raw.get("attack_mod"), hp_mod=raw.get("hp_mod"),
         ability=ability, source_gain=gain, effect_ja=raw["effect_ja"], effect_zh=raw.get("effect_zh", ""),
-        verified=bool(raw["verified"]),
+        verified=bool(raw["verified"]), verified_basis=basis,
     )
 
 
