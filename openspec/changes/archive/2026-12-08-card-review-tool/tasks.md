@@ -19,7 +19,7 @@
 
 - [x] 4.1 AGENTS.md 的 `verified` 說明、`docs/pending-decisions.md`
 - [x] 4.3 `.vscode/launch.json` 加上啟動核對工具的設定(使用者要求)
-- [ ] 4.2 歸檔時同步規格;card-data 的 design.md 與 capability map
+- [x] 4.2 歸檔時同步規格;card-data 的 design.md 與 capability map
 
 ## 5. 使用者的工作
 
