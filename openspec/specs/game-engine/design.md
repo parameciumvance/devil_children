@@ -105,7 +105,7 @@ FD-001–163 的效果都已登記。沒有登記效果的降魔與魔法(之後
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | 封魔的時機、先回應後出場、對象消失時改選、擲骰之後選對象、スモークボム的回溯、戰鬥得點延後判勝負、起手重抽、攻擊力逐步加減、非封魔的卡可蓋在封魔區:照 2001 年官方 Q&A | Project Decision(使用者 2026-11-24「全部照 2001 年官方」) | 來源與逐項對照見 `docs/pending-decisions.md` M 節;取代先前 I1(b)、I5、I11、I13、C2、E4 的做法。2002–2003 年的新規則(禁卡、直接攻擊的條件、魔力的期限等)不採用 |
-| 每個時機都詢問封魔是對局設定(`seal_ask_always`),不是一律開啟 | Project Decision(使用者 2026-12-09:線上對戰每個時機都問;change `seal-auto-pass`)/ 設定的範圍 Inferred(agent) | 虛張聲勢要靠伺服器真的停下來等;NPC 的試跑與本機房不需要多出來的詢問(見 online-room design) |
+| 每個時機都詢問封魔是對局設定(`seal_ask_always`),不是一律開啟 | Project Decision(使用者 2026-12-09:線上對戰每個時機都問,只有線上房開啟;change `seal-auto-pass`) | 虛張聲勢要靠伺服器真的停下來等;NPC 的試跑與本機房不需要多出來的詢問(見 online-room design) |
 | 開啟時蓋著的不是封魔也詢問 | Inferred(agent 2026-12-09) | 不問的話對手知道那張不是封魔 |
 | 移除「本回合不再詢問」 | Project Decision(使用者 2026-12-09) | 自動 pass 已涵蓋;瞬間跳過會讓對手知道這回合不打算翻 |
 | 調和的仲魔:屬性、種族、召喚費用、特殊能力只看最上面那張;攻擊力、HP、得點相加 | Project Decision(使用者 2026-12-09;官方 FAQ 2003 `/d/game/faq/basic.html`,原文見 change `harmonize-top-card` 的 design.md) | 取代原本「以最下面那張為準」(H8)。FD 內同名卡內容相同,現有對局不變 |

@@ -61,7 +61,7 @@ POST /commands               -> submit -> _broadcast  -> update(actor, 事件, �
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | 不做觀戰、暱稱、牌桌 | Inferred(agent 2026-11-26;使用者只說「做線上對戰」,範圍已告知) | 先做能對打的最小集合 |
-| 線上房以 `new_game(seal_ask_always=True)` 開局:蓋著卡的玩家每個時機都被問;本機房與 NPC 房不開 | 每個時機都問:Project Decision(使用者 2026-12-09,change `seal-auto-pass`);只有線上房:Inferred(agent,待確認) | 本機房是同一個人操作雙方、NPC 把對手的封魔當作不會翻開,虛張聲勢沒有對象,多出來的詢問只會讓每個動作多等 3 秒。gash 是所有模式都開 |
+| 線上房以 `new_game(seal_ask_always=True)` 開局:蓋著卡的玩家每個時機都被問;本機房與 NPC 房不開 | Project Decision(使用者 2026-12-09,change `seal-auto-pass`;只有線上房這一點由 agent 提出、使用者同日確認) | 本機房是同一個人操作雙方、NPC 把對手的封魔當作不會翻開,虛張聲勢沒有對象,多出來的詢問只會讓每個動作多等 3 秒。gash 是所有模式都開 |
 | 自動 pass 是被接受的指令:重設期限、不算逾時 | 已知取捨 | 蓋著卡而掛著不動的人在對手回合不會累計逾時;輪到自己的回合仍會逾時,判定不受影響 |
 | 線上房建房時沒有對局,第二位玩家加入時才 `new_game` | Inferred | 與參考專案相同;開局要雙方的牌組 |
 | 先攻隨機,不能指定;沒有 seed | Inferred | 線上對戰不該由建房者指定先攻 |

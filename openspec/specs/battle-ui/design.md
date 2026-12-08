@@ -207,7 +207,7 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 |---|---|---|
 | 不能用時 3 秒自動 pass,開關預設開 | Project Decision(使用者 2026-12-09) | 參考 gash_card_battle;使用者知悉開著時剛好 3 秒仍透露「不能用」 |
 | 拿掉「本回合不再詢問」按鈕 | Project Decision(使用者 2026-12-09) | 見 game-engine design |
-| 開關只在線上房顯示 | Inferred(agent 2026-12-09) | 其他模式不會出現不能翻開的詢問 |
+| 開關只在線上房顯示 | Project Decision(使用者 2026-12-09 確認只有線上房每個時機都問) | 其他模式不會出現不能翻開的詢問 |
 | 查看卡片時暫停,關閉後重新倒數 3 秒 | Inferred(比照 gash) | gash 的使用者決定 |
 | 驗收只有手動的雙瀏覽器腳本,沒有進測試套件 | 已知限制 | 專案還沒有瀏覽器測試的基礎設施 |
 
