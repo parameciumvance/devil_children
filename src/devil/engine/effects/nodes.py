@@ -850,7 +850,7 @@ class Fusion:
     召喚費用(不分顏色的總數)≤「送墓仲魔的召喚費用合計(調和的只算一隻)+ 隻數」的仲魔。"""
 
     def _budget(self, game: Game, demons) -> int:
-        return sum(game.card(d.uid).cost.total for d in demons) + len(demons)
+        return sum(game.face(d).cost.total for d in demons) + len(demons)
 
     def _eligible(self, game: Game, ctx: dict, demons) -> list[int]:
         budget = self._budget(game, demons)

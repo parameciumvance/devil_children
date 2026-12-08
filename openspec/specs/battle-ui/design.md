@@ -188,6 +188,12 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 
 本機對戰雙方全知,封魔的出牌聚焦顯示卡面。線上對戰時,快照中對手的封魔是 `{hidden: true}`、`seal_set` 不帶卡號,聚焦改顯示卡背;本 change 只在程式中依「快照裡看不看得到這張卡」決定,不另外處理。
 
+## 調和的仲魔的卡面(change `harmonize-top-card`)
+
+- `faceOf(uid)`:場上的仲魔回傳最上面那張(`demon.cards` 的最後一個)的卡片定義,其他卡回傳自己。`demonNode` 的卡圖、`showDetail` 的資料、選單與點選提示的魔法名稱都用它。
+- `UIDS[d.uid]` 仍對應最底下那張(`uid` 是那張卡的);名稱相同,所以 `nameOf` 不受影響。
+- 顯示最上面那張的卡圖是 agent 的判斷(Inferred,2026-12-09):官方要求後出的卡疊在上面。FD 內同名卡的卡圖相同,沒有在瀏覽器實測,收 FC 時再驗。
+
 ## 封魔的自動 pass(change `seal-auto-pass`)
 
 - 線上房每個時機都問蓋著卡的玩家(online-room design);這個時機不能翻開時 `pending.selections` 是空的,面板只有「不翻開」與倒數。
