@@ -247,7 +247,7 @@ def _start_turn(game: Game, batch: list[dict], player: int) -> None:
             d.status = TAPPED
             game.emit(batch, "demon_status", player=player, demon=d.uid, status=TAPPED)
     for d in list(ps.demons()):
-        effect = TURN_START.get(game.cards[d.uid].card_id)
+        effect = TURN_START.get(game.face(d).id)
         if effect is not None:
             effect(game, batch, player, d)
 
@@ -721,7 +721,7 @@ def _spell_ctx(game: Game, player: int, uid: int, sel: dict) -> dict:
 
 
 def _magic_ctx(game: Game, player: int, d: Demon, sel: dict) -> dict:
-    return _base_ctx(player, d.uid, sel, "magic", game.attribute_of(d), ("magic", game.cards[d.uid].card_id))
+    return _base_ctx(player, d.uid, sel, "magic", game.attribute_of(d), ("magic", game.face(d).id))
 
 
 def _targets_of(ctx: dict) -> dict:
@@ -859,7 +859,7 @@ def _f_spell(game: Game, batch: list[dict], f: dict) -> None:
 
 def _use_magic(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     d = _own_demon(game, player, cmd.get("demon"))
-    card = game.card(d.uid)
+    card = game.face(d)
     ability = card.ability
     if ability is None or ability.kind != "magic":
         raise IllegalCommand("magic.none", "這隻仲魔沒有魔法")
@@ -1007,7 +1007,7 @@ def _undo_battle(game: Game, player: int, seal_uid: int) -> None:
 def _use_finisher(game: Game, batch: list[dict], f: dict, player: int, me: Demon, other: Demon | None,
                   role: str) -> None:
     """me 的【必殺】在條件成立時自動生效(不詢問控制者)。"""
-    fin = FINISHERS.get(game.cards[me.uid].card_id)
+    fin = FINISHERS.get(game.face(me).id)
     if fin is not None and fin.usable(game, me, other, role):
         game.emit(batch, "finisher_used", player=player, demon=me.uid)
         fin.apply(game, batch, player, me, other, f)
@@ -1147,7 +1147,7 @@ def legal_commands(game: Game) -> list[dict]:
             # 不是封魔的卡也可以蓋(set_seal 接受任何手牌),但只把封魔列進可行的指令
             out.append({"type": "set_seal", "card": u, "sacrifice": (ps.mana_down or ps.mana_up)[0]})
     for d in ps.demons():
-        card = game.card(d.uid)
+        card = game.face(d)
         effect = MAGIC.get(card.id)
         if effect is None or d.status != READY or auto_payment(game, p, card.ability.cost) is None:
             continue

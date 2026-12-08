@@ -107,6 +107,13 @@ function demonByUid(uid) {
   return null;
 }
 
+/* 場上的仲魔以最上面(最後疊上)那張的卡面為準:屬性、種族、費用、特殊能力只看那一張(game-engine「調和」)。
+ * 不是場上的仲魔時就是那張卡自己。 */
+function faceOf(uid) {
+  const found = S && demonByUid(uid);
+  return found ? CARDS[found.demon.cards[found.demon.cards.length - 1]] : cardOf(uid);
+}
+
 // ------------------------------------------------------------------ 行動記錄
 
 function describe(e) {
@@ -247,7 +254,7 @@ function cmdLabel(c) {
     case "set_seal": return c.bluff ? "蓋在封魔區(不是封魔,不能翻開)…" : "放置封魔…";
     case "cast_spell": return target ? `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用` : "使用";
     case "use_magic": {
-      const def = cardOf(c.demon);
+      const def = faceOf(c.demon);
       const name = `魔法 ${def && def.ability ? def.ability.name : ""}`;
       if (!target) return name;
       if (c.target === c.demon) return `${name}:對自己使用`;
@@ -304,7 +311,7 @@ const pickKeys = (c) => PICK_KEYS.filter((k) => c[k] !== undefined);
 function pickLabel(c) {
   if (c.type === "choose") return S.pending.kind === "seal" ? `翻開封魔 ${nameOf(S.pending.seal)}` : PROMPT[S.pending.reason] || "選擇";
   if (c.type === "use_magic") {
-    const def = cardOf(c.demon);
+    const def = faceOf(c.demon);
     return `使用魔法 ${def && def.ability ? def.ability.name : ""}`;
   }
   return "使用";
@@ -604,7 +611,7 @@ function cardNode(c) {
 }
 
 function demonNode(d) {
-  const node = cardImg(d.cards[0]);
+  const node = cardImg(d.cards[d.cards.length - 1]);      // 最上面那張
   if (actionsFor(d.uid).length) node.classList.add("playable");
   if (selected === d.uid) node.classList.add("selected");
   node.addEventListener("click", (ev) => onCardClick(d.uid, ev));
@@ -859,7 +866,7 @@ function costText(m) {
 }
 
 function showDetail(uid) {
-  const def = cardOf(uid);
+  const def = faceOf(uid);
   if (!def) return;
   const rows = [["類型", TYPE[def.type]]];
   if (def.attribute) rows.push(["屬性", ATTR[def.attribute]]);
@@ -876,10 +883,10 @@ function showDetail(uid) {
   const art = cardImg(def.id, "detail-art");
   art.title = "點選放大";
   art.addEventListener("click", () => zoomCard(def.id));
-  // 調和的仲魔:列出疊放的每一張(底下在前),點選放大
+  // 調和的仲魔:列出疊放的每一張(底下在前,最後一張是最上面,能力看它),點選放大
   const found = S && demonByUid(uid);
   const stack = found && found.demon.cards.length > 1
-    ? el("div", { class: "detail-stack" }, el("span", { class: "muted" }, "疊放"),
+    ? el("div", { class: "detail-stack" }, el("span", { class: "muted" }, "疊放(右邊是最上面)"),
       found.demon.cards.map((id) => {
         const n = cardImg(id, "mini-card");
         n.addEventListener("click", () => zoomCard(id));

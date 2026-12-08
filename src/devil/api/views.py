@@ -32,7 +32,7 @@ def _demon(game: Game, d: Demon) -> dict:
         "barrier": game.barrier_of(d),
         "owner": game.owner(d.uid),
         "temp": d.temp,
-        "finisher": game.cards[d.uid].card_id in FINISHERS,
+        "finisher": game.face(d).id in FINISHERS,
     }
 
 

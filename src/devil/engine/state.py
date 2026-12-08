@@ -29,7 +29,7 @@ class CardInst:
 
 @dataclass
 class Demon:
-    """場上的仲魔。`stack[0]` 是最先召喚的那張,uid 與它相同;調和疊上的卡依序接在後面。"""
+    """場上的仲魔。`stack[0]` 是最先召喚的那張,uid 與它相同;調和疊上的卡依序接在後面,`stack[-1]` 是最上面。"""
     uid: int
     stack: list[int]
     damage: int = 0
@@ -108,11 +108,15 @@ class Game:
     def score_of(self, d: Demon) -> int:
         return sum(self.card(u).score for u in d.stack)
 
+    def face(self, d: Demon) -> CardDef:
+        """調和的仲魔的屬性、種族、召喚費用、特殊能力只看最上面(最後疊上)的那張(官方 FAQ,2003)。"""
+        return self.card(d.stack[-1])
+
     def attribute_of(self, d: Demon) -> str:
-        return self.card(d.uid).attribute
+        return self.face(d).attribute
 
     def barrier_of(self, d: Demon) -> str | None:
-        ability = self.card(d.uid).ability
+        ability = self.face(d).ability
         if ability is None or ability.kind != "barrier" or ability.barrier_attribute in self.state.lands:
             return None
         return ability.barrier_attribute
