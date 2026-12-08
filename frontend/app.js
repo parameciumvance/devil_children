@@ -9,7 +9,7 @@ const ZONE = { battle: "交戰區", bench: "備戰區", mana_up: "上魔力場",
 const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
 const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
 const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
-const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完", forfeit: "棄權" };
+const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完", forfeit: "棄權", absent: "對手沒有回應" };
 const TRASH_REASON = { fusion: "合體", seal: "封魔", necroma: "ネクロマ被取下", temp: "應戰的仲魔回合結束" };
 const TRIGGER = {
   source: "對手放置了魔源", summon: "對手叫出了仲魔", equip: "對手使用了魔裝", spell: "對手使用了降魔",
@@ -187,6 +187,7 @@ function describe(e) {
     case "score_gained": return `${pl}得到 ${e.amount} 點(合計 ${e.total})`;
     case "battle_ended": return null;
     case "game_over": return { text: `${P(e.winner)}勝利(${WIN_REASON[e.reason] || e.reason})`, cls: "turn" };
+    case "timed_out": return { text: `${pl}逾時,由系統代為操作`, cls: "debug" };
     case "debug_edit": return { text: `[金手指] ${describeDebug(e)}`, cls: "debug" };
     default: return `${e.type} ${JSON.stringify(e)}`;
   }
@@ -710,16 +711,38 @@ function render() {
   $("#toggle-debug").hidden = S.mode !== "local";
   $("#forfeit").hidden = S.mode === "local" || over;
   const away = !over && S.connected && !S.connected[1 - ME()];
-  $("#presence").textContent = away ? "對手目前沒有連線" : "";
+  const absent = !over && !!S.unresponsive && S.unresponsive[1 - ME()];      // 對手被判定沒有回應:由自己決定
+  const flagged = !over && !!S.unresponsive && S.unresponsive[ME()];
+  $("#presence").textContent = absent ? "對手沒有回應" : flagged ? "你已連續逾時,對手可以結束對局"
+    : away ? "對手目前沒有連線" : "";
+  $("#absence").hidden = !absent;
+  renderTimer();
   if (S.mode !== "local") $("#debug").hidden = true;
   if (over) {
     openModal(el("div", { class: "gameover" }, `${P(S.winner)}勝利`),
-      el("p", {}, S.win_reason === "forfeit" ? `${P(1 - S.winner)}棄權` : `勝因:${WIN_REASON[S.win_reason] || S.win_reason}`),
+      el("p", {}, S.win_reason === "forfeit" ? `${P(1 - S.winner)}棄權`
+        : S.win_reason === "absent" ? `${P(1 - S.winner)}沒有回應,對局結束` : `勝因:${WIN_REASON[S.win_reason] || S.win_reason}`),
       el("button", { onclick: closeModal }, "查看盤面"), " ",
       el("button", { class: "primary", onclick: leave }, "回首頁"));
   }
   if (!$("#debug").hidden) renderDebug();
 }
+
+/* 計時房的倒數:伺服器給「還剩幾秒」(time_left),收到時換算成本機的到期時刻(見 onPush),每 250ms 重畫。
+ * 只是顯示;逾時由伺服器判定並代打。 */
+function renderTimer() {
+  const node = $("#timer");
+  const running = !!S && S.phase !== "game_over" && S.deadline_at !== undefined && S.deadline_at !== null;
+  node.hidden = !running;
+  if (!running) return;
+  const left = Math.max(0, Math.ceil((S.deadline_at - performance.now()) / 1000));
+  const awaited = S.pending ? S.pending.player : S.turn_player;
+  const mine = awaited === ME();
+  node.textContent = `${P(awaited)}剩 ${left} 秒`;
+  node.classList.toggle("mine", mine);
+  node.classList.toggle("urgent", mine && left <= 10);
+}
+setInterval(() => { if (S && online() && !$("#game").hidden) renderTimer(); }, 250);
 
 /* animate 為 true 時經動畫管線(見 anim.js):動畫播完才把 S 換成新快照並重繪。
  * 重新整理接回、開局與金手指不播動畫。 */
@@ -933,7 +956,9 @@ async function startGame() {
 
 async function hostOnline() {
   try {
-    const data = await api("POST", "/api/rooms", { mode: "online", decks: [deckSpec($("#deck-0").value)] });
+    const timer = $("#timer-choice").value;
+    const data = await api("POST", "/api/rooms", { mode: "online", decks: [deckSpec($("#deck-0").value)],
+      timer_seconds: timer === "" ? null : Number(timer) });
     SESSION = { code: data.code, tokens: data.player_tokens, mode: "online", seat: data.seat };
     saveSession();
     openOnline();
@@ -985,9 +1010,11 @@ function connectOnline() {
   ws.onclose = (ev) => {
     if (WS !== ws) return;                              // 已經離開或換了連線
     WS = null;
-    if (ev.code === 4401) {                             // 房間已不存在
+    if (ev.code === 4401 || ev.code === 4404) {         // 房間已不存在 / 雙方都沒有回應,房間被關閉
       clearSession(); SESSION = null;
-      show("home"); $("#resume").hidden = true; $("#home-error").textContent = "對局已不存在";
+      closeModal(); closeMenu();
+      show("home"); $("#resume").hidden = true;
+      $("#home-error").textContent = ev.code === 4404 ? "雙方都沒有回應,房間已關閉" : "對局已不存在";
       return;
     }
     if (!$("#game").hidden) $("#presence").textContent = "連線中斷,重新連線中…";
@@ -1002,6 +1029,8 @@ function closeOnline() {
 }
 
 function onPush(msg) {
+  const st = msg.state;
+  if (st && st.time_left !== undefined && st.time_left !== null) st.deadline_at = performance.now() + st.time_left * 1000;
   QUEUE = QUEUE.then(() => handlePush(msg)).catch((err) => console.error(err));
 }
 
@@ -1017,8 +1046,13 @@ async function handlePush(msg) {
   if (seq <= SEQ && events.length) return;              // 已經處理過(回應與推送重複)
   const fresh = events.slice(Math.max(0, events.length - (seq - SEQ)));
   SEQ = Math.max(SEQ, seq);
-  if (!fresh.length) {                                  // 只有連線狀態改變:不打斷正在進行的選擇
-    if (S) { S.connected = state.connected; render(); }
+  if (!fresh.length) {                                  // 只有連線狀態或沒有回應的判定改變:不打斷正在進行的選擇
+    if (S) {
+      S.connected = state.connected;
+      S.unresponsive = state.unresponsive;
+      S.deadline_at = state.deadline_at;
+      render();
+    }
     return;
   }
   await applyUpdate(state, fresh, msg.type === "update");
@@ -1031,6 +1065,16 @@ async function forfeit() {
     if (!online() || !WS || WS.readyState !== WebSocket.OPEN) {
       if (online()) onPush({ type: "update", ...data }); else await applyUpdate(data.state, data.events, true);
     }
+  } catch (err) {
+    toast(`${err.message}(${err.code})`);
+  }
+}
+
+// 對手被判定沒有回應時的選擇:end 結束對局(自己獲勝)、wait 繼續等
+async function answerAbsence(action) {
+  try {
+    const data = await api("POST", `/api/rooms/${SESSION.code}/absence`, { action }, SESSION.tokens[0]);
+    if (!WS || WS.readyState !== WebSocket.OPEN) onPush({ type: "update", ...data });
   } catch (err) {
     toast(`${err.message}(${err.code})`);
   }
@@ -1097,6 +1141,8 @@ async function init() {
     try { await navigator.clipboard.writeText(joinLink()); toast("已複製加入連結"); } catch (_) { $("#waiting-link").select(); }
   });
   $("#forfeit").addEventListener("click", forfeit);
+  $("#absence-end").addEventListener("click", () => answerAbsence("end"));
+  $("#absence-wait").addEventListener("click", () => answerAbsence("wait"));
   $("#resume").addEventListener("click", async () => {
     if (!(await resumeGame(loadSession()))) { $("#resume").hidden = true; $("#home-error").textContent = "對局已不存在"; }
   });

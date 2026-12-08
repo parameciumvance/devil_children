@@ -292,15 +292,16 @@ def _expire_turn_effects(game: Game, batch: list[dict]) -> None:
                 _faint(game, batch, p, d, None)
 
 
-def forfeit(game: Game, player: int) -> list[dict]:
-    """player 棄權:對手獲勝,原因 forfeit。不論輪到誰、有沒有等待中的選擇都可以;對局已結束時拋 IllegalCommand。"""
+def forfeit(game: Game, player: int, reason: str = "forfeit") -> list[dict]:
+    """player 棄權:對手獲勝,原因 forfeit。不論輪到誰、有沒有等待中的選擇都可以;對局已結束時拋 IllegalCommand。
+    房間層判定 player 沒有回應、由對手結束對局時也走這裡,原因 absent。"""
     st = game.state
     if st.phase == GAME_OVER:
         raise IllegalCommand("game.over", "對局已結束")
     batch: list[dict] = []
     st.pending = None
     st.stack.clear()
-    _game_over(game, batch, 1 - player, "forfeit")
+    _game_over(game, batch, 1 - player, reason)
     game.log.extend(batch)
     return batch
 
