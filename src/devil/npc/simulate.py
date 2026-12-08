@@ -18,7 +18,7 @@ def _player(ps: PlayerState) -> PlayerState:
     return PlayerState(deck=list(ps.deck), hand=list(ps.hand), trash=list(ps.trash), mana_up=list(ps.mana_up),
                        mana_down=list(ps.mana_down), battle=_demon(ps.battle) if ps.battle else None,
                        bench=[_demon(d) for d in ps.bench], seal=ps.seal, score=ps.score,
-                       source_placed=ps.source_placed, seal_skip_turn=ps.seal_skip_turn)
+                       source_placed=ps.source_placed)
 
 
 def clone(game: Game, rng: random.Random) -> Game:
@@ -31,7 +31,7 @@ def clone(game: Game, rng: random.Random) -> Game:
     state = GameState(players=players, first_player=st.first_player, turn=st.turn, turn_player=st.turn_player,
                       phase=st.phase, must_place_source=st.must_place_source, winner=st.winner,
                       win_reason=st.win_reason, stack=copy.deepcopy(st.stack), pending=copy.deepcopy(st.pending),
-                      lands=list(st.lands), dice_queue=[])
+                      lands=list(st.lands), dice_queue=[], seal_ask_always=st.seal_ask_always)
     return Game(state=state, cards=game.cards, db=game.db, rng=new_rng, log=[])
 
 

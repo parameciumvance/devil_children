@@ -173,7 +173,7 @@ def test_deep_hole_trashes_placed_source(board):
     board.reject("source.already_placed", type="place_source", card=board.hand(0, RED))
 
 
-def test_seal_pass_and_skip_turn(board):
+def test_seal_declined_is_asked_again_each_timing(board):
     board.seal(1, GUARD)
     board.demon(1, MIZUCHI)
     board.mana(0, RED, RED, RED, RED)
@@ -182,11 +182,77 @@ def test_seal_pass_and_skip_turn(board):
     board.choose(use=False)
     assert board.pending is None and board.p(1).seal is not None
     board.do(type="summon", card=board.hand(0, MIZUCHI), zone="battle")
-    board.choose(use=False, skip_turn=True)                             # 本回合不再詢問
+    board.choose(use=False, skip_turn=True)                             # 沒有「本回合不再詢問」:多的欄位沒有作用
     board.do(type="summon", card=board.hand(0, MIZUCHI), zone="bench")
-    assert board.pending is None
-    board.do(type="attack")                                             # 戰鬥仍然會問
+    assert board.pending["kind"] == "seal" and board.pending["trigger"] == "summon"
+    board.choose(use=False)
+    board.do(type="attack")
     assert board.pending["kind"] == "seal" and board.pending["trigger"] == "attack"
+
+
+def test_ask_always_asks_when_seal_has_no_use(board):
+    """線上房(seal_ask_always):蓋著的卡在這個時機沒有合法用法也詢問,只能回答不翻開。"""
+    board.st.seal_ask_always = True
+    seal = board.seal(1, DEEPHOLE)                                      # 只能回應放置魔源
+    board.mana(0, RED, RED)
+    card = board.hand(0, MIZUCHI)
+    ev = board.do(type="summon", card=card, zone="battle")
+    p = board.pending
+    assert (p["kind"], p["player"], p["seal"], p["trigger"], p["selections"]) == ("seal", 1, seal, "summon", [])
+    assert board.p(0).battle is None                                    # 還沒結算
+    assert snapshot(board.g, 0)["pending"] == {"kind": "wait", "player": 1}     # 對手看不出能不能用
+    assert legal_commands(board.g) == [{"type": "choose", "use": False, "player": 1}]
+    reject_choose(board, "choice.invalid", use=True)
+    reject_choose(board, "choice.invalid")
+    board.reject("turn.not_yours", type="end_turn", player=0)
+    ev = board.choose(use=False)
+    assert "demon_summoned" in types(ev) and "seal_flipped" not in types(ev)
+    assert board.p(0).battle.uid == card and board.p(1).seal == seal and board.pending is None
+
+
+def test_ask_always_asks_at_every_timing(board):
+    board.st.seal_ask_always = True
+    board.seal(1, DEEPHOLE)
+    board.demon(0, MIZUCHI)
+    board.demon(1, GINGITSUNE)                                          # 撐得住,會反擊
+    board.do(type="place_source", card=board.hand(0, RED))
+    assert board.pending["selections"] == [{}]                          # 能用的時機照舊
+    board.choose(use=False)
+    asked = []
+    board.do(type="attack")
+    while board.pending is not None:
+        assert board.pending["kind"] == "seal" and board.pending["selections"] == []
+        asked.append(board.pending["trigger"] if not board.pending["info"].get("after_battle") else "after_battle")
+        board.choose(use=False)
+    assert asked == ["attack", "counter", "after_battle"]
+
+
+def test_ask_always_asks_for_non_seal_card_in_seal_zone(board):
+    """蓋著的不是封魔時也詢問(否則對手從「沒有被問」就知道那張不是封魔)。"""
+    board.st.seal_ask_always = True
+    uid = board.seal(1, MIZUCHI)
+    board.do(type="place_source", card=board.hand(0, RED))
+    assert (board.pending["kind"], board.pending["seal"], board.pending["selections"]) == ("seal", uid, [])
+    reject_choose(board, "choice.invalid", use=True)
+    board.choose(use=False)
+    assert board.pending is None and board.p(1).seal == uid
+
+
+def test_ask_always_does_not_ask_without_set_card(board):
+    board.st.seal_ask_always = True
+    board.seal(0, GUARD)                                                # 回合玩家自己的封魔不問
+    board.do(type="place_source", card=board.hand(0, RED))
+    assert board.pending is None
+
+
+def test_new_game_ask_always_flag(decks):
+    from devil.engine import new_game
+    from devil.npc.simulate import clone
+    import random
+    assert new_game(decks, seed=1).state.seal_ask_always is False
+    g = new_game(decks, seed=1, seal_ask_always=True)
+    assert g.state.seal_ask_always is True
+    assert clone(g, random.Random(0)).state.seal_ask_always is True
 
 
 def test_seal_not_offered_when_not_applicable(board):

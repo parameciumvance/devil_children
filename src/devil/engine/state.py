@@ -51,7 +51,6 @@ class PlayerState:
     seal: int | None = None
     score: int = 0
     source_placed: bool = False
-    seal_skip_turn: int = 0             # 在這個回合數內不再詢問是否翻開封魔(戰鬥除外)
 
     def demons(self) -> list[Demon]:
         return ([self.battle] if self.battle else []) + list(self.bench)
@@ -73,6 +72,7 @@ class GameState:
     dice_queue: list[int] = field(default_factory=list)    # 指定接下來的骰子點數(測試與金手指用)
     battle_snapshot: list | None = None     # 本回合的戰鬥開始結算前雙方的盤面(スモークボム回溯用)
     defer_win: bool = False             # 戰鬥到回合結束前的回應時機為止,得點達標先不判勝負
+    seal_ask_always: bool = False       # 線上房:蓋著的卡在這個時機沒有合法用法也詢問(見 game-engine design)
 
 
 @dataclass

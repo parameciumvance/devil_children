@@ -68,6 +68,9 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #timer.mine { color: var(--text); }
 #timer.urgent { color: var(--danger); font-weight: 700; }
 #absence { display: inline-flex; gap: 6px; }
+#auto-pass { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted, #a9a3b8); cursor: pointer; white-space: nowrap; }
+#auto-pass[hidden] { display: none; }
+#prompt .auto-pass-count { color: var(--muted, #a9a3b8); font-variant-numeric: tabular-nums; }
 #waiting { max-width: 520px; margin: 14vh auto; padding: 0 16px; }
 #waiting-code { font-size: 28px; letter-spacing: 6px; color: var(--accent); margin-left: 8px; }
 .join-row { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }

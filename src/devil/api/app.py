@@ -189,7 +189,7 @@ async def join_room(code: str, body: JoinBody):
         deck = []
     async with room.lock:
         room, token = store.join(code, deck)
-        room.game = new_game((room.decks[0], room.decks[1]))
+        room.game = new_game((room.decks[0], room.decks[1]), seal_ask_always=True)
         room.reset_deadline()
         await _broadcast(room, room.game.log)
     return {"code": room.code, "mode": room.mode, "player_tokens": [token], "seat": 1, "npc": None,

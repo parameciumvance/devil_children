@@ -188,6 +188,23 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 
 本機對戰雙方全知,封魔的出牌聚焦顯示卡面。線上對戰時,快照中對手的封魔是 `{hidden: true}`、`seal_set` 不帶卡號,聚焦改顯示卡背;本 change 只在程式中依「快照裡看不看得到這張卡」決定,不另外處理。
 
+## 封魔的自動 pass(change `seal-auto-pass`)
+
+- 線上房每個時機都問蓋著卡的玩家(online-room design);這個時機不能翻開時 `pending.selections` 是空的,面板只有「不翻開」與倒數。
+- `scheduleAutoPass`(`render()` 呼叫):開關開著、被問的是自己、`selections` 是空的時,100ms 一個 tick 累計 3 秒(`AUTO_PASS_MS`)後送 `choose {use: false}`。`render()` 在演出播完後才被呼叫,倒數自然從演出結束開始。
+- 「同一次詢問」的鍵是 `S.pending` 這個物件:新的快照是新的物件;只更新連線狀態的推送不換 `S`,倒數照舊。送出後記在 `AUTO_PASSED`,更新回來之前不重複送出。
+- `#modal`(卡片內容、放大、墓地清單)或 `#menu` 開著時歸零,關閉後重新倒數;關掉開關、狀態改變、`leave()` 時取消。
+- 開關 `#auto-pass` 在頂列,只在線上房顯示;`localStorage` 的 `dc-seal-auto-pass`,不是 `"off"` 就算開(預設開)。
+- 沒有事件的推送:`handlePush` 比較 `pending`、`legal`、`awaited`,不同就換成新的快照(不播動畫)。不翻開封魔之後沒有東西要結算時,指令被接受但沒有事件;原本只當成連線狀態改變,畫面會停在詢問。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| 不能用時 3 秒自動 pass,開關預設開 | Project Decision(使用者 2026-12-09) | 參考 gash_card_battle;使用者知悉開著時剛好 3 秒仍透露「不能用」 |
+| 拿掉「本回合不再詢問」按鈕 | Project Decision(使用者 2026-12-09) | 見 game-engine design |
+| 開關只在線上房顯示 | Inferred(agent 2026-12-09) | 其他模式不會出現不能翻開的詢問 |
+| 查看卡片時暫停,關閉後重新倒數 3 秒 | Inferred(比照 gash) | gash 的使用者決定 |
+| 驗收只有手動的雙瀏覽器腳本,沒有進測試套件 | 已知限制 | 專案還沒有瀏覽器測試的基礎設施 |
+
 ## 驗收方式
 
 目前沒有進 pytest 的瀏覽器測試。畫面以 Playwright 腳本驅動 headless Chromium 驗收(實際點擊、動畫播完後 DOM 的 `data-uid` 與 `GET /state` 一致、依 `legal` 隨機下指令打完整局);腳本以 `Anim.idle()` 等待動畫播完;dev 依賴含 `playwright`,WSL 需先 `playwright install-deps chromium`。
