@@ -31,6 +31,19 @@
       "console": "integratedTerminal"
     },
     {
+      "name": "Card review tool (http://127.0.0.1:8770)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "program": "${workspaceFolder}/tools/card_review_server.py",
+      "console": "integratedTerminal",
+      "serverReadyAction": {
+        "pattern": "卡片核對:(http://127\\.0\\.0\\.1:\\d+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
       "name": "Pytest: debug current file",
       "type": "debugpy",
       "request": "launch",

@@ -3,7 +3,13 @@
 ## 資料來源與流程
 
 - 權威來源是卡圖上的日文卡面。卡圖(megatenwiki 掃描)與舊 OCR 結果(`card_text/cards_bilingual.json`)在 Google Drive 的 `DevilChildrenTCG/`,不進 git;OCR 只當提示,缺費用與屬性。
-- `data/cards.json` 由 agent 逐張看卡圖轉錄,使用者以 `build/card_review.html`(`tools/build_card_review.py` 產生,卡圖與欄位並排,`review_notes` 不為空的卡排在前面)抽查。使用者回報的修正直接改 `cards.json`;整張確認無誤的卡改 `verified: true`。
+- `data/cards.json` 由 agent 逐張看卡圖轉錄。核對用 `tools/card_review_server.py`(只在本機跑的網頁,http://127.0.0.1:8770;取代原本的靜態核對頁 `build/card_review.html`):
+    - 規則在 `src/devil/card_review.py`。`needs(card)`:有實質的 `review_notes`(扣掉只記轉錄格式的兩種註記)要「逐張核對」(detail);降魔 / 魔裝 / 封魔要看「屬性圖示」(icon,官方卡表沒有這一欄)。兩者都不需要的(目前是 54 隻仲魔)直接是 `verified_basis: official`。
+    - 核對的結果記在 `data/card_review.json`(`detail`、`icon` 兩份已確認的卡號清單與 `issues` 待修清單,進 git)。每次操作後 `apply()` 依它重算每張卡的 `verified` / `verified_basis` 並寫回 `cards.json`;`cards.json` 的這兩欄不手改,`tests/test_card_review.py` 檢查兩個檔一致。
+    - 「有問題」只記進待修清單,不改資料;該卡維持未核對。修正由 agent 依清單改 `cards.json`(改之前列出差異給使用者),改完從清單移除、請使用者重看。
+    - 屬性圖示頁把每張卡左下角裁下來依記錄的屬性分組,同組裡不一樣的一眼可見;逐張核對頁只把 `review_notes` 提到的欄位標色(`flagged_fields`:註記以「欄位: 說明」開頭)。
+    - 核對結果(2026-12-08):使用者看完 109 張(逐張 69、屬性圖示 77),全部正確、待修清單是空的;163 張都是 `verified: true`(`image` 109、`official` 54)。交涉、合體卡左下的彩色箭頭 / 方塊圖示與沒有圖示的魔裝,確認記為無屬性。之後新增或修改卡片資料時,該卡要重新核對(從 `card_review.json` 的清單移除)。
+    - 卡圖只有 352×512(megatenwiki 的掃描,Google Drive 的原檔也是這個大小),效果文的小字放大後仍然模糊;逐張核對時效果文主要靠官方卡表的佐證。
 - `src/devil/cards.py` 的 `load_cards()` / `load_decks()` 載入並驗證,結果快取;`validate_deck()` 回傳問題清單,供引擎開局與之後的牌組構築使用。
 - 卡片範圍:降魔殿是 FD-001–FD-163(163 張)加 FC-001–FC-042(42 張)。OCR 資料把 FC 標成「魔殿復活」,但卡圖放在降魔殿資料夾,以使用者確認為準。先完成 FD,再收 FC,最終支援全部系列。
 - `name_zh` 沿用台灣代理版的卡名(Project Decision,使用者 2026-11-23):`data/names_zh.json` 是從代理版卡表(「第一系列基本包&補充包、第二系列補充包」的 FD / FC / SD 清單,照片在 Google Drive 的 `DevilChildrenTCG/chinese/`)轉錄的卡號 → 卡名對照,`tools/translate_effects.py` 把它寫進 `cards.json`。介面(盤面提示、行動記錄、卡片詳細、構築頁)顯示 `name_zh`,日文名附在旁邊;引擎與同名卡判定仍用 `name_ja`。卡表上沒有魔法名,所以仲魔的魔法名只有在和某張降魔卡同名時(例如アギラオ = FD-116 灼熱之炎)才換成代理版卡名,其餘維持日文。
@@ -32,5 +38,7 @@
 | 第二批補 26 張(共 82 張):13 隻只有簡單魔法(傷害、取下傷害標示、抽牌、改變狀態)的仲魔、漏收的 8 張、3 隻香草仲魔(FD-004、019、022)、2 張改變狀態的降魔(FD-097、113);燙金卡讀不清的數值取再版卡(FC-001、FC-005)或由使用者提供(FD-007 70/20、FD-010 10/40、FD-004 種族ミュート),寫在 `review_notes` | Project Decision(使用者 2026-11-18) | 隨魔法效果分批收錄 |
 | 第三批補 20 張(共 102 張):目標是魔力戰士 / 魔源 / 魔裝、全體效果、回手牌、使氣絕、交換位置、以降魔發動攻擊的卡(ルシファー、ゼブル與 18 張降魔);ルシファー / ゼブル 的燙金數值與魔法費用、恨みの勾玉 / ムドラ 的費用讀得不確定,寫在 `review_notes` | Project Decision(使用者 2026-11-19) | 不需要擲骰、中途詢問或戰鬥時機的一批先收 | Project Decision(使用者 2026-11-16) | 先讓引擎有足夠的卡跑完整局,其餘卡隨效果分批加入 |
 | 第四批補 61 張(共 163 張,FD 全部收錄):擲骰、交涉、合體、回合內加減值、需要選擇的降魔與魔法、有持續效果的魔裝、必殺仲魔、封魔。由三個 agent 分組看放大的卡圖轉錄;骰目的分隔統一寫成「、」,【交渉】【合体】(印在文框外)錄在 `effect_ja` 第一行。讀不準的欄位寫在 `review_notes`,會影響對戰的列在 `docs/pending-decisions.md` B 節 | Pending Confirmation(agent 2026-11-21,待使用者抽查) | 使用者指示把 163 張做完 |
+| 核對只看讀不準的欄位與官方卡表沒有的欄位(降魔 / 魔裝 / 封魔的屬性);其餘接受轉錄與官方卡表一致,以 `verified_basis`(`image` / `official`)標明依據 | Confirmed(使用者 2026-12-08) | 163 張全看一直沒有做;偏離「卡圖才是權威」之處用欄位標明,之後可以回頭全看 |
+| 核對進度另存 `data/card_review.json`,`cards.json` 的 `verified` / `verified_basis` 由它推導;「有問題」只進待修清單,不在工具裡改欄位 | Inferred(agent 2026-12-08) | 推導可以重算與取消;修正要先列差異給使用者 |
 | FC-001–FC-042 屬於降魔殿 | Project Decision(使用者 2026-11-18) | 使用者確認;OCR 資料的系列標示(魔殿復活)不採用 |
 | 卡片支援順序:FD 全部 → FC → 後續系列,最終支援全部卡 | Project Decision(使用者 2026-11-18) | 使用者的目標 |

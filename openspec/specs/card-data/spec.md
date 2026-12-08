@@ -19,7 +19,7 @@
 - `source_gain`:魔源取得的魔力 `{red, blue, white}`,其他類型為 null。
 - `effect_ja`:卡面日文效果文;費用圖示在文中以〔赤〕〔青〕〔白〕表示。
 - `effect_zh`:效果文的中譯(用語依本專案的對照表;文中提到的卡名、與降魔卡同名的魔法名用代理版卡名,其餘魔法名與種族維持日文),只供閱讀,MUST NOT 作為實作依據;沒有效果文時為空字串。有 `effect_ja` 的卡 MUST 都有 `effect_zh`。
-- `verified`:是否已由人對照卡圖確認全部欄位;`review_notes`:轉錄時讀不準的地方。
+- `verified`、`verified_basis`、`review_notes`:見「核對狀態」。
 
 #### Scenario: 仲魔卡
 - **WHEN** 讀取 FD-053 ミズチ
@@ -49,3 +49,39 @@
 #### Scenario: 同步卡圖
 - **WHEN** 對 `cards.json` 的全部卡號執行同步
 - **THEN** 每個卡號都有 `frontend/assets/cards/<卡號>.webp`
+
+### Requirement: 核對狀態
+每張卡 MUST 有 `verified`(布林)與 `verified_basis`:`verified` 為 true 表示這張卡的資料可以信任,此時 `verified_basis` MUST 是 `image`(讀不準的欄位與官方卡表沒有的欄位已由人對照卡圖確認,其餘欄位與官方卡表一致)或 `official`(沒有需要人看的欄位;依據是轉錄與官方卡表一致,沒有人看過卡圖);`verified` 為 false 時 `verified_basis` MUST 是 null。兩者不一致或 `verified_basis` 是其他值時,`load_cards()` MUST 拋出例外。`review_notes` 記錄轉錄時讀不準的地方。
+
+一張卡需要人做的核對 SHALL 依下列規則決定:有實質的 `review_notes`(只記錄轉錄格式的註記不算)需要「逐張核對」;類型是降魔、魔裝或封魔的需要「屬性圖示」核對。核對的結果 SHALL 記在 `data/card_review.json`:`detail` 與 `icon` 是已確認正確的卡號清單,`issues` 是待修清單 `{id, stage, note}`;同一張卡同一個階段只留最後一次的結果。`data/cards.json` 的 `verified` / `verified_basis` MUST 等於依這份記錄推導的結果:有待修問題的卡為未核對;不需要人看的卡為 `official`;需要的核對全部確認的卡為 `image`;其餘為未核對。
+
+#### Scenario: 不需要人看的仲魔
+- **WHEN** 一隻仲魔沒有實質的 `review_notes`,也沒有待修問題
+- **THEN** 它是 `verified: true`、`verified_basis: "official"`
+
+#### Scenario: 兩個階段都要
+- **WHEN** 一張有 `review_notes` 的降魔只確認了逐張核對
+- **THEN** 它仍是未核對;屬性圖示也確認後才是 `verified_basis: "image"`
+
+#### Scenario: 標成有問題
+- **WHEN** 已確認的卡在同一個階段改標成有問題並寫了說明
+- **THEN** 它從已確認清單移除、進待修清單,變回未核對;卡片的其他欄位不變
+
+#### Scenario: 欄位不一致
+- **WHEN** `cards.json` 中一張卡 `verified` 為 true 而 `verified_basis` 是 null
+- **THEN** `load_cards()` 拋出例外,訊息包含該卡號
+
+### Requirement: 核對工具
+`tools/card_review_server.py` SHALL 提供只在本機(127.0.0.1)使用的核對網頁,MUST NOT 是對戰服務的一部分。它 SHALL 有三個畫面:「屬性圖示」把需要看圖示的卡依記錄的屬性分組,顯示每張卡左下角的局部,可以把一組裡還沒看的全部標成正確、或把個別的卡標成有問題;「逐張核對」一次顯示一張卡的卡圖與欄位,`review_notes` 提到的欄位 SHALL 以底色標出,可以用鍵盤標成正確並跳到下一張還沒看的卡,或寫下說明標成有問題;「待修清單」列出所有標成有問題的卡,可以取消。每次操作 SHALL 立即更新 `data/card_review.json` 並依「核對狀態」重寫 `data/cards.json`;寫回的資料 MUST 通過載入驗證。工具 MUST NOT 修改卡片的其他欄位。不存在的卡號 MUST 回 404、該卡不需要的核對階段 MUST 回 422,資料不變。
+
+#### Scenario: 標成正確
+- **WHEN** 在逐張核對把一隻只需要逐張核對的仲魔標成正確
+- **THEN** `cards.json` 中它變成 `verified: true`、`verified_basis: "image"`,進度顯示已看的張數加一
+
+#### Scenario: 整組標成正確
+- **WHEN** 屬性圖示的一組裡有一張已標成有問題,按下把其餘標成正確
+- **THEN** 其餘的卡記為已確認,有問題的那張不變
+
+#### Scenario: 不需要的階段
+- **WHEN** 對不需要逐張核對的卡送出逐張核對的結果
+- **THEN** 回應 422,`cards.json` 與進度檔不變

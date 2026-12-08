@@ -38,7 +38,7 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 ## 權威來源
 
 - **規則**:台灣代理版說明書《魔導指南書》與場地墊(照片在 `docs/rule/`,整理稿 `docs/Devil Children TCG 規則整理.md`)。說明書沒寫清楚的地方,不可自行補完後默默實作:寫進 `game-engine` 的 `design.md`「行為決定與理由」標 `Pending Confirmation`,並告知使用者。
-- **卡片**:卡圖上的日文卡面(數值、費用圖示、屬性、種族、效果文)。`data/cards.json` 由卡圖轉錄,OCR 結果(`tools/card_ocr/` 產生的 `cards_bilingual.json`)只是起點,不是權威;每張卡的 `verified` 欄位標示是否已由人對照卡圖確認。中譯只供閱讀,不可作為實作依據。
+- **卡片**:卡圖上的日文卡面(數值、費用圖示、屬性、種族、效果文)。`data/cards.json` 由卡圖轉錄,OCR 結果(`tools/card_ocr/` 產生的 `cards_bilingual.json`)只是起點,不是權威;每張卡的 `verified` 與 `verified_basis` 標示核對狀態:`image` 是讀不準的欄位與官方卡表沒有的欄位已由人對照卡圖確認,`official` 是沒有讀不準的欄位、依據是轉錄與官方卡表一致(沒有人看過卡圖;使用者 2026-12-08 決定接受)。核對用 `tools/card_review_server.py`。中譯只供閱讀,不可作為實作依據。
 - 卡圖與 OCR 資料在 Google Drive(`card` 連結指向的資料夾的上一層 `DevilChildrenTCG/`),不進 git。
 
 ## 分支
