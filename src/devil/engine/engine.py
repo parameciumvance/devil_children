@@ -27,8 +27,10 @@ CHOICE_ENUM_LIMIT = 60     # legal_commands 列舉「選卡」組合的上限(�
 # ---------------------------------------------------------------- 建立對局
 
 def new_game(decks: tuple[list[str], list[str]], seed: int | None = None,
-             db: dict[str, CardDef] | None = None, first_player: int | None = None) -> Game:
+             db: dict[str, CardDef] | None = None, first_player: int | None = None,
+             seal_ask_always: bool = False) -> Game:
     """洗牌、各抽 7 張、決定先攻(未指定時以亂數代替猜拳),並開始先攻方的第 1 回合。
+    `seal_ask_always`:蓋著的卡在回應時機沒有合法用法時也詢問(線上房用,對手看不出能不能翻)。
     開局產生的事件記在 `game.log`。"""
     db = db or load_cards()
     for p, ids in enumerate(decks):
@@ -46,7 +48,7 @@ def new_game(decks: tuple[list[str], list[str]], seed: int | None = None,
         rng.shuffle(players[p].deck)
         players[p].hand = players[p].deck[:HAND_SIZE]
         del players[p].deck[:HAND_SIZE]
-    game = Game(state=GameState(players=players), cards=cards, db=db, rng=rng)
+    game = Game(state=GameState(players=players, seal_ask_always=seal_ask_always), cards=cards, db=db, rng=rng)
     batch: list[dict] = []
     if first_player is None:
         first_player = rng.randint(0, 1)
@@ -189,7 +191,7 @@ def _choose(game: Game, cmd: dict) -> None:
                 raise bad
             value = {"use": True, **sel}
         elif cmd.get("use") is False:
-            value = {"use": False, "skip": cmd.get("skip_turn") is True}
+            value = {"use": False}
         else:
             raise bad
     st.pending = None
@@ -410,9 +412,6 @@ def _seal_selections(game: Game, player: int, frame: dict) -> list[dict]:
     effect = SEALS.get(game.cards[ps.seal].card_id)
     if effect is None or frame["trigger"] not in effect.triggers:
         return []
-    in_battle = frame["trigger"] in ("attack", "counter") or frame["info"].get("after_battle")
-    if not in_battle and ps.seal_skip_turn == st.turn:
-        return []
     return [sel for sel in _selections(game, effect, player)
             if _passes(game, effect, _seal_ctx(game, player, ps.seal, sel, frame))]
 
@@ -430,15 +429,13 @@ def _f_window(game: Game, batch: list[dict], f: dict) -> None:
             game.emit(batch, "seal_flipped", player=p, card=uid, trigger=f["trigger"], **sel)
             st.stack.append({"kind": "seal", "table": "seal", "card_id": game.cards[uid].card_id, "uid": uid,
                              "player": p, "index": 0, "ctx": _seal_ctx(game, p, uid, sel, f)})
-        elif ans["skip"]:
-            ps.seal_skip_turn = st.turn
         return
     if not f["queue"]:
         _pop(game, f)
         return
     p = f["asked"] = f["queue"].pop(0)
     sels = _seal_selections(game, p, f)
-    if sels:
+    if sels or (st.seal_ask_always and st.players[p].seal is not None):     # 沒有合法用法時只能回答不翻開
         st.pending = {"kind": "seal", "player": p, "seal": st.players[p].seal, "trigger": f["trigger"],
                       "selections": sels, "info": dict(f["info"])}
 

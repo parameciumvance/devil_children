@@ -272,3 +272,42 @@ def test_idle_rooms_are_collected(client):
     store.rooms[a["code"]].last_activity -= 3 * 60 * 60
     b = host(client)
     assert a["code"] not in store.rooms and b["code"] in store.rooms
+
+
+# ---------------------------------------------------------------- 封魔的詢問(seal-auto-pass)
+
+def test_only_online_rooms_ask_when_seal_has_no_use(client):
+    """線上房每個時機都問蓋著封魔的玩家(可以虛張聲勢);本機房與 NPC 房只在能用時問。"""
+    code, _, _ = started(client)
+    assert store.get(code).game.state.seal_ask_always is True
+    local = client.post("/api/rooms", json={"mode": "local", "decks": [HEAT, WATER]}).json()
+    assert store.get(local["code"]).game.state.seal_ask_always is False
+    npc = client.post("/api/rooms", json={"mode": "npc", "decks": [HEAT, WATER]}).json()
+    assert store.get(npc["code"]).game.state.seal_ask_always is False
+
+
+def test_unusable_seal_prompt_is_private_and_declinable(client):
+    from devil.engine.state import CardInst
+    code, tokens, _ = started(client)
+    st0 = answer_pending(client, code, tokens)
+    game = store.get(code).game
+    turn = st0["turn_player"]
+    other = 1 - turn
+    uid = max(game.cards) + 1
+    game.cards[uid] = CardInst(uid, "FD-159", other)                     # 蓋一張這個時機用不到的封魔
+    game.state.players[other].seal = uid
+    source = next(c["card"] for c in state(client, code, tokens[turn])["legal"] if c["type"] == "place_source")
+    r = client.post(f"/api/rooms/{code}/commands", headers=headers(tokens[turn]),
+                    json={"command": {"type": "place_source", "card": source}})
+    assert r.status_code == 200, r.text
+    mine, theirs = state(client, code, tokens[other]), state(client, code, tokens[turn])
+    assert mine["pending"]["kind"] == "seal" and mine["pending"]["selections"] == []
+    assert mine["legal"] == [{"type": "choose", "use": False, "player": other}]
+    assert theirs["pending"] == {"kind": "wait", "player": other} and theirs["legal"] == []
+    r = client.post(f"/api/rooms/{code}/commands", headers=headers(tokens[other]),
+                    json={"command": {"type": "choose", "use": True}})
+    assert r.status_code == 400 and r.json()["code"] == "choice.invalid", r.text
+    r = client.post(f"/api/rooms/{code}/commands", headers=headers(tokens[other]),
+                    json={"command": {"type": "choose", "use": False}})
+    assert r.status_code == 200, r.text
+    assert state(client, code, tokens[turn])["pending"] is None

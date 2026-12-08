@@ -439,11 +439,14 @@ function renderPrompt() {
     const when = info.after_battle ? "戰鬥結束,回合結束之前"
       : info.card !== undefined && PLAY_ACTION[info.action] ? `對手${PLAY_ACTION[info.action]} ${nameOf(info.card)}`
       : TRIGGER[p.trigger] || p.trigger;
-    parts.push(el("span", {}, `${when}:要翻開封魔 `, el("b", {}, nameOf(p.seal)), " 嗎?"),
-      btn(needTarget ? "翻開(選對象)" : "翻開", () => (needTarget ? pick() : choose({ use: true })), "primary"),
-      btn("不翻開", () => choose({ use: false })));
-    const inBattle = p.trigger === "attack" || p.trigger === "counter" || info.after_battle;
-    if (!inBattle) parts.push(btn("本回合不再詢問", () => choose({ use: false, skip_turn: true })));
+    if (!p.selections.length) {       // 這個時機不能翻開(線上房照樣詢問,對手看不出來):只能回答不翻開
+      parts.push(el("span", {}, `${when}:蓋著的 `, el("b", {}, nameOf(p.seal)), " 這個時機不能翻開"),
+        btn("不翻開", () => choose({ use: false }), "primary"), el("span", { class: "auto-pass-count" }, autoPassText()));
+    } else {
+      parts.push(el("span", {}, `${when}:要翻開封魔 `, el("b", {}, nameOf(p.seal)), " 嗎?"),
+        btn(needTarget ? "翻開(選對象)" : "翻開", () => (needTarget ? pick() : choose({ use: true })), "primary"),
+        btn("不翻開", () => choose({ use: false })));
+    }
   } else if (p.kind === "retarget") {
     parts.push(el("span", {}, el("b", {}, nameOf(p.source)), `:${PROMPT[p.reason] || "改選對象"}`),
       btn("在盤面上點選新的對象", pick, "primary"), btn("放棄(不使用效果)", () => choose({ use: false })));
@@ -483,6 +486,54 @@ function renderPrompt() {
   }
   box.hidden = false;
   box.replaceChildren(...parts.flat());
+}
+
+/* 自動 pass(battle-ui「封魔的自動 pass」):蓋著的卡在這個時機不能翻開時(pending.kind 為 seal、selections 是空的),
+ * 倒數 3 秒自動回答不翻開。開關記在瀏覽器,預設開;render 在演出播完後才呼叫,所以倒數從演出結束開始。
+ * 對話框(卡片詳情、放大、墓地)或選單開著時歸零,關閉後重新倒數。 */
+const AUTO_PASS_KEY = "dc-seal-auto-pass";
+const AUTO_PASS_MS = 3000;
+let AUTO_PASS = null;       // { pending, elapsed, timer }:pending 是倒數所屬的那一次詢問(同一個物件才算同一次)
+let AUTO_PASSED = null;     // 已經自動回答過的那一次詢問:更新還沒回來之前不重複送出
+
+function autoPassOn() {
+  try { return localStorage.getItem(AUTO_PASS_KEY) !== "off"; } catch (_) { return true; }
+}
+
+function autoPassTarget() {
+  const p = S && S.phase !== "game_over" ? S.pending : null;
+  return p && p.kind === "seal" && !p.selections.length && online() && p.player === ME() ? p : null;
+}
+
+function autoPassText() {
+  if (!AUTO_PASS || AUTO_PASS.pending !== S.pending) return "";
+  return `${Math.max(1, Math.ceil((AUTO_PASS_MS - AUTO_PASS.elapsed) / 1000))} 秒後自動 pass`;
+}
+
+function cancelAutoPass() {
+  if (AUTO_PASS) clearInterval(AUTO_PASS.timer);
+  AUTO_PASS = null;
+}
+
+function scheduleAutoPass() {
+  const target = autoPassOn() ? autoPassTarget() : null;
+  if (!target || target === AUTO_PASSED) { cancelAutoPass(); return; }
+  if (AUTO_PASS && AUTO_PASS.pending === target) return;        // 同一次詢問:倒數照舊
+  cancelAutoPass();
+  const state = { pending: target, elapsed: 0, timer: null };
+  AUTO_PASS = state;
+  state.timer = setInterval(() => {
+    if (AUTO_PASS !== state) { clearInterval(state.timer); return; }
+    if (autoPassTarget() !== state.pending || !autoPassOn()) { cancelAutoPass(); return; }
+    if (!$("#modal").hidden || !$("#menu").hidden) state.elapsed = 0;     // 查看卡片時暫停,關閉後重新倒數
+    else state.elapsed += 100;
+    const label = document.querySelector("#prompt .auto-pass-count");
+    if (label) label.textContent = autoPassText();
+    if (state.elapsed < AUTO_PASS_MS) return;
+    cancelAutoPass();
+    AUTO_PASSED = state.pending;
+    choose({ use: false });
+  }, 100);
 }
 
 // ネクロマ:從墓地選一隻仲魔與要放的區域
@@ -730,6 +781,7 @@ function render() {
   $("#hint").textContent = over ? "" : picking ? pickHint()
     : S.pending ? `等待${P(S.pending.player)}選擇`
     : S.must_place_source ? "先攻首回合:請先放置魔源" : "";
+  scheduleAutoPass();
   renderPrompt();
   $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
   $("#toggle-debug").hidden = S.mode !== "local";
@@ -741,6 +793,8 @@ function render() {
     : away ? "對手目前沒有連線" : "";
   $("#absence").hidden = !absent;
   renderTimer();
+  $("#auto-pass").hidden = !online();                  // 只有線上房會在不能翻開的時機詢問
+  $("#auto-pass-box").checked = autoPassOn();
   if (S.mode !== "local") $("#debug").hidden = true;
   if (over) {
     openModal(el("div", { class: "gameover" }, `${P(S.winner)}勝利`),
@@ -1070,6 +1124,12 @@ async function handlePush(msg) {
   if (seq <= SEQ && events.length) return;              // 已經處理過(回應與推送重複)
   const fresh = events.slice(Math.max(0, events.length - (seq - SEQ)));
   SEQ = Math.max(SEQ, seq);
+  const sameTurn = S && JSON.stringify([S.pending, S.legal, S.awaited]) === JSON.stringify([state.pending, state.legal, state.awaited]);
+  if (!fresh.length && S && !sameTurn) {                // 沒有事件但輪到的人變了(例:不翻開封魔之後沒有東西要結算)
+    S = null;                                           // 不播動畫,直接換成新的快照
+    await applyUpdate(state, []);
+    return;
+  }
   if (!fresh.length) {                                  // 只有連線狀態或沒有回應的判定改變:不打斷正在進行的選擇
     if (S) {
       S.connected = state.connected;
@@ -1132,6 +1192,7 @@ function enterGame(state, events) {
 }
 
 function leave() {
+  cancelAutoPass();
   closeModal();
   closeMenu();
   closeOnline();
@@ -1165,6 +1226,10 @@ async function init() {
     try { await navigator.clipboard.writeText(joinLink()); toast("已複製加入連結"); } catch (_) { $("#waiting-link").select(); }
   });
   $("#forfeit").addEventListener("click", forfeit);
+  $("#auto-pass-box").addEventListener("change", (e) => {
+    try { localStorage.setItem(AUTO_PASS_KEY, e.target.checked ? "on" : "off"); } catch (_) { /* 只在本次有效 */ }
+    if (S) { scheduleAutoPass(); renderPrompt(); }
+  });
   $("#absence-end").addEventListener("click", () => answerAbsence("end"));
   $("#absence-wait").addEventListener("click", () => answerAbsence("wait"));
   $("#resume").addEventListener("click", async () => {
