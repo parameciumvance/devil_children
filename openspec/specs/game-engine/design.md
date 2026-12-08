@@ -30,7 +30,7 @@
 | `end_turn` | | 不攻擊,結束回合 |
 | `cast_spell` | `card`, `target?`, `target_player?`, `attack_target?`, `payment?` | 使用降魔;目標欄位依效果的目標範圍(見 card-effects design),`attack_target` 只用於發動攻擊的降魔 |
 | `use_magic` | `demon`, `target?`, `target_player?`, `payment?` | 使用仲魔的魔法;只能對自己的魔法可省略 `target` |
-| `choose` | 依 pending 的種類:`cards` / `count` / `target` / `zone` / `use`(+ 目標欄位或 `skip_turn`) | 回答等待中的選擇;由被問的玩家送出 |
+| `choose` | 依 pending 的種類:`cards` / `count` / `target` / `zone` / `use`(+ 目標欄位) | 回答等待中的選擇;由被問的玩家送出 |
 
 `card` / `target` / `payment` / `sacrifice` 都是 uid。
 
@@ -88,7 +88,7 @@ choose --> 驗證回答 --> 寫進最上面框架的 ctx[key] 或 answer --> _ru
 - `pending = {kind, player, ...}`;`kind` 與回答的欄位見 spec「中途的選擇」。效果節點問的問題帶 `key`,答案寫進 `ctx[key]` 後重跑同一步;框架自己問的(封魔)寫進框架的 `answer`。
 - `cards` 的 pending 可以帶 `combos`(可選的組合清單,目前只有合體的素材):`choose` 只接受其中之一,`legal_commands` 也只列這些。
 - `legal_commands` 在等待選擇時只列 `choose`;`cards` 的組合以 `CHOICE_ENUM_LIMIT = 60` 為上限(完整選法看 pending 的 `candidates` / `min` / `max`)。
-- 封魔的回應時機:每個行動在宣告之後、結算之前呼叫 `_window(trigger, info)`;只問非回合玩家。`trigger` 是 `source` / `summon`(含調和)/ `equip` / `spell` / `magic` / `set_seal` / `end_turn` / `attack` / `counter`。`_seal_selections` 找出該玩家蓋著的封魔在這個時機的合法用法,沒有就不問(蓋著的不是封魔時也不問)。回答 `skip_turn` 記在 `PlayerState.seal_skip_turn`(回合數),該回合戰鬥的三個時機以外不再問。
+- 封魔的回應時機:每個行動在宣告之後、結算之前呼叫 `_window(trigger, info)`;只問非回合玩家。`trigger` 是 `source` / `summon`(含調和)/ `equip` / `spell` / `magic` / `set_seal` / `end_turn` / `attack` / `counter`。`_seal_selections` 找出該玩家蓋著的封魔在這個時機的合法用法。`GameState.seal_ask_always`(`new_game` 的參數,預設關;線上房開)關閉時,沒有合法用法就不問(蓋著的不是封魔時也不問);開啟時只要封魔區有蓋著的卡就問,沒有合法用法時 `selections` 是空清單,`_choose` 以「回答在 `selections` 內」驗證,所以只接受 `use: false`。`npc/simulate.clone` 照抄這個設定。沒有「本回合不再詢問」(2026-12-09 移除)。
 - 翻開封魔:封魔進墓地、發 `seal_flipped`、推上 `seal` 框架;它結算完後 `window` 繼續問佇列中的下一位。
 - 效果結算中拋出的 `IllegalCommand`(對象在回應中離場等)在 `_run_steps` 轉成 `effect_fizzled` 並結束該效果;只有 `choice.invalid` 會往外拋(拒絕那個回答)。
 - 先擲骰的效果(`Effect.late_target`):使用時不帶目標欄位,`_check_effect` 不檢查目標欄位,由擲骰的節點確認「至少有一個可以選的對象」;擲骰成功後節點以 `_late_target` 發出 `demon` / `player` 的選擇(`reason: "effect_target"`)。`ctx["effect"]`(登記表與卡號)讓節點查得到自己的目標範圍。
@@ -105,9 +105,12 @@ FD-001–163 的效果都已登記。沒有登記效果的降魔與魔法(之後
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | 封魔的時機、先回應後出場、對象消失時改選、擲骰之後選對象、スモークボム的回溯、戰鬥得點延後判勝負、起手重抽、攻擊力逐步加減、非封魔的卡可蓋在封魔區:照 2001 年官方 Q&A | Project Decision(使用者 2026-11-24「全部照 2001 年官方」) | 來源與逐項對照見 `docs/pending-decisions.md` M 節;取代先前 I1(b)、I5、I11、I13、C2、E4 的做法。2002–2003 年的新規則(禁卡、直接攻擊的條件、魔力的期限等)不採用 |
-| 調和的對象在回應中離場:手牌那張可以改成召喚或送墓 | Inferred(agent 2026-11-24) | 官方兩個版本不一致(較早:一起送墓;較晚:可以改成召喚或送墓),採較晚的,它包含較早的結果 |
-| 「好きなマスター1人」的擲骰效果也在擲骰之後才選 | Inferred(agent 2026-11-24) | 官方答覆只明講「好きな仲魔」,比照辦理 |
-| 效果抽牌抽不到不判負(維持) | Pending Confirmation | 官方只有後面幾彈的卡的裁定可以推論「抽不到就輸」,不是明文(M17) |
+| 每個時機都詢問封魔是對局設定(`seal_ask_always`),不是一律開啟 | Project Decision(使用者 2026-12-09:線上對戰每個時機都問;change `seal-auto-pass`)/ 設定的範圍 Inferred(agent) | 虛張聲勢要靠伺服器真的停下來等;NPC 的試跑與本機房不需要多出來的詢問(見 online-room design) |
+| 開啟時蓋著的不是封魔也詢問 | Inferred(agent 2026-12-09) | 不問的話對手知道那張不是封魔 |
+| 移除「本回合不再詢問」 | Project Decision(使用者 2026-12-09) | 自動 pass 已涵蓋;瞬間跳過會讓對手知道這回合不打算翻 |
+| 調和的對象在回應中離場:手牌那張可以改成召喚或送墓 | Project Decision(使用者 2026-12-09 確認維持;原為 agent 2026-11-24 的推定) | 官方兩個版本不一致(較早:一起送墓;較晚:可以改成召喚或送墓),採較晚的,它包含較早的結果 |
+| 「好きなマスター1人」的擲骰效果也在擲骰之後才選 | Project Decision(使用者 2026-12-09 確認維持;原為 agent 2026-11-24 的推定) | 官方答覆只明講「好きな仲魔」,比照辦理 |
+| 效果抽牌抽不到不判負(維持) | Project Decision(使用者 2026-12-09) | 官方只有後面幾彈的卡的裁定可以推論「抽不到就輸」,不是明文(M17) |
 | 對手交戰區沒有仲魔但備戰區有時,攻擊方選一隻備戰區仲魔攻擊,打倒得點、沒打倒受反擊 | Project Decision(使用者 2026-11-16) | 說明書流程圖畫了「交戰區沒有 → 備戰區有 → 給予傷害、受到反擊」,但沒畫打倒的分支 |
 | 對手交戰區有仲魔時只能攻擊交戰區 | Project Decision(使用者 2026-11-17) | 流程圖只在交戰區沒有仲魔時才走到備戰區;FD-119 ローアタック「相手ベンチの仲魔1体に攻撃できる」也說明一般情況下不能 |
 | 剛召喚的仲魔當回合可以攻擊 | Project Decision(使用者 2026-11-16) | 說明書沒有召喚當回合的限制 |

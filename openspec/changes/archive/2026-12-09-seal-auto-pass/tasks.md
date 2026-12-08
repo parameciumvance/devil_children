@@ -19,4 +19,4 @@
 ## 4. 文件
 
 - [x] 4.1 `docs/pending-decisions.md`:I2、I3 改寫;六項標為使用者確認維持;修正 H8 在 M 節的列法
-- [ ] 4.2 歸檔時同步規格,更新 game-engine、battle-ui、online-room 的 design.md 與 capability map
+- [x] 4.2 歸檔時同步規格,更新 game-engine、battle-ui、online-room 的 design.md 與 capability map
