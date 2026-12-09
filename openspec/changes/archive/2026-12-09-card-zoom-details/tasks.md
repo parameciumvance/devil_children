@@ -10,4 +10,4 @@
 
 ## 3. 歸檔
 
-- [ ] 3.1 同步規格;更新 battle-ui、deck-builder 的 design.md
+- [x] 3.1 同步規格;更新 battle-ui、deck-builder 的 design.md
