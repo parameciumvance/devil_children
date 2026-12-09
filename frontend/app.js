@@ -865,9 +865,9 @@ function costText(m) {
   return parts.join(" + ") || "0";
 }
 
-function showDetail(uid) {
-  const def = faceOf(uid);
-  if (!def) return;
+/* 卡片的文字資料(右側面板與放大檢視共用):名稱與卡號、數值表、中譯、卡面原文。
+ * extra 插在數值表與效果文之間(右側面板放調和的疊放清單)。 */
+function cardInfo(def, extra = null) {
   const rows = [["類型", TYPE[def.type]]];
   if (def.attribute) rows.push(["屬性", ATTR[def.attribute]]);
   if (def.race) rows.push(["種族", def.race]);
@@ -879,7 +879,22 @@ function showDetail(uid) {
     rows.push(["能力", a.kind === "barrier" ? `結界${ATTR[a.barrier_attribute]}` : `${a.kind === "magic" ? "魔法" : "必殺"} ${a.name || ""}`]);
   }
   if (def.source_gain) rows.push(["魔力", costText(def.source_gain)]);
-  const unsupported = !def.implemented ? el("p", { class: "muted" }, "此卡效果尚未支援") : null;
+  return {
+    head: el("div", { class: "detail-info" },
+      el("div", { class: "name" }, def.name_zh, " ", el("span", { class: "zh" }, def.name_ja)),
+      el("div", { class: "muted" }, def.id, def.verified ? "" : "(資料未核對)"),
+      el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v))))),
+    body: [
+      extra,
+      def.effect_zh ? el("div", { class: "effect" }, def.effect_zh) : null,
+      def.effect_ja ? el("div", { class: "effect ja", title: "卡面原文(規則以原文為準)" }, def.effect_ja) : null,
+      !def.implemented ? el("p", { class: "muted" }, "此卡效果尚未支援") : null].filter(Boolean),
+  };
+}
+
+function showDetail(uid) {
+  const def = faceOf(uid);
+  if (!def) return;
   const art = cardImg(def.id, "detail-art");
   art.title = "點選放大";
   art.addEventListener("click", () => zoomCard(def.id));
@@ -893,23 +908,19 @@ function showDetail(uid) {
         return n;
       }))
     : null;
-  $("#detail").replaceChildren(...[
-    el("div", { class: "detail-head" }, art, el("div", { class: "detail-info" },
-      el("div", { class: "name" }, def.name_zh, " ", el("span", { class: "zh" }, def.name_ja)),
-      el("div", { class: "muted" }, def.id, def.verified ? "" : "(資料未核對)"),
-      el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v)))))),
-    stack,
-    def.effect_zh ? el("div", { class: "effect" }, def.effect_zh) : null,
-    def.effect_ja ? el("div", { class: "effect ja", title: "卡面原文(規則以原文為準)" }, def.effect_ja) : null,
-    unsupported].filter(Boolean));
+  const info = cardInfo(def, stack);
+  $("#detail").replaceChildren(el("div", { class: "detail-head" }, art, info.head), ...info.body);
 }
 
-// 放大檢視:原尺寸卡圖,點任何地方關閉
+// 放大檢視:原尺寸卡圖,旁邊列出卡片的資料與效果文(卡圖的小字看不清楚);點卡圖或外面關閉
 function zoomCard(cardId) {
   const def = CARDS[cardId];
   const img = el("img", { class: "zoom-img", src: `/assets/cards/${cardId}.webp`, alt: def ? cardName(def) : cardId });
   img.addEventListener("error", () => img.replaceWith(el("div", { class: "card" }, def ? cardName(def) : cardId)));
-  openModal(img);
+  const info = def ? cardInfo(def) : null;
+  // 點資料區不關閉(可以選取文字、觸控時可以捲動);點卡圖或外面才關
+  const panel = info ? el("div", { class: "zoom-info card-info", onclick: (e) => e.stopPropagation() }, info.head, ...info.body) : null;
+  openModal(el("div", { class: "zoom-view" }, img, panel));
   $("#modal").classList.add("zoom");
 }
 
