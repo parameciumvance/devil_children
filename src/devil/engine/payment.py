@@ -1,6 +1,7 @@
 """魔源付費:紅 / 藍寶石從上魔力場移到下魔力場,金幣直接送進墓地。
 
 寶石付自己顏色或白;金幣只付白,一張最多 3 點。一次付費用不完的魔力作廢。
+魔法產生的魔力(PlayerState.pool)先抵費用:紅 / 藍各抵自己顏色或白;做了需要費用的行動就全部消失(官方 Q&A)。
 """
 from __future__ import annotations
 
@@ -32,8 +33,24 @@ def _counts(game: Game, uids: list[int]) -> tuple[int, int, int]:
     return kinds.count(RED), kinds.count(BLUE), kinds.count(COIN)
 
 
+def after_pool(game: Game, player: int, cost: Mana) -> Mana:
+    """扣掉魔法產生的魔力之後,還要用魔源支付的費用。"""
+    pool = game.state.players[player].pool
+    spare = max(0, pool["red"] - cost.red) + max(0, pool["blue"] - cost.blue)
+    return Mana(max(0, cost.red - pool["red"]), max(0, cost.blue - pool["blue"]), max(0, cost.white - spare))
+
+
+def clear_pool(game: Game, batch: list[dict], player: int, reason: str) -> None:
+    """魔法產生的魔力消失(reason:cost = 做了需要費用的行動;turn_end = 回合結束)。"""
+    pool = game.state.players[player].pool
+    if pool["red"] or pool["blue"]:
+        game.emit(batch, "mana_pool_cleared", player=player, red=pool["red"], blue=pool["blue"], reason=reason)
+        pool["red"] = pool["blue"] = 0
+
+
 def check_payment(game: Game, player: int, cost: Mana, uids: list[int]) -> None:
     ps = game.state.players[player]
+    cost = after_pool(game, player, cost)
     if len(set(uids)) != len(uids) or any(u not in ps.mana_up for u in uids):
         raise IllegalCommand("payment.invalid", "只能用自己上魔力場的魔源,且不可重複")
     if not _covers(cost, *_counts(game, uids)):
@@ -46,6 +63,7 @@ def check_payment(game: Game, player: int, cost: Mana, uids: list[int]) -> None:
 
 def auto_payment(game: Game, player: int, cost: Mana) -> list[int] | None:
     """自動挑選剛好足夠的魔源;付不起時回傳 None。"""
+    cost = after_pool(game, player, cost)
     by_kind: dict[str, list[int]] = {RED: [], BLUE: [], COIN: []}
     for u in game.state.players[player].mana_up:
         by_kind[source_kind(game.card(u))].append(u)
@@ -73,7 +91,9 @@ def resolve_payment(game: Game, player: int, cost: Mana, uids: list[int] | None)
     return list(uids)
 
 
-def pay(game: Game, batch: list[dict], player: int, uids: list[int]) -> None:
+def pay(game: Game, batch: list[dict], player: int, cost: Mana, payment: list[int] | None) -> None:
+    """支付 cost:payment 是指定的魔源(None = 自動挑選)。費用不是 0 時,魔法產生的魔力用掉或作廢。"""
+    uids = resolve_payment(game, player, cost, payment)
     ps = game.state.players[player]
     for u in uids:
         ps.mana_up.remove(u)
@@ -83,3 +103,5 @@ def pay(game: Game, batch: list[dict], player: int, uids: list[int]) -> None:
             ps.mana_down.append(u)
     if uids:
         game.emit(batch, "mana_paid", player=player, sources=list(uids))
+    if cost.total:
+        clear_pool(game, batch, player, "cost")

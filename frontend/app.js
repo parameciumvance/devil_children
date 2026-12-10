@@ -10,7 +10,8 @@ const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
 const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
 const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
 const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完", forfeit: "棄權", absent: "對手沒有回應" };
-const TRASH_REASON = { fusion: "合體", seal: "封魔", necroma: "ネクロマ被取下", temp: "應戰的仲魔回合結束" };
+const TRASH_REASON = { fusion: "合體", seal: "封魔", necroma: "ネクロマ被取下", temp: "應戰的仲魔回合結束", sacrifice: "效果的代價" };
+const MANA_COLOR = { red: "紅", blue: "藍" };
 const TRIGGER = {
   source: "對手放置了魔源", summon: "對手叫出了仲魔", equip: "對手使用了魔裝", spell: "對手使用了降魔",
   magic: "對手使用了魔法", set_seal: "對手放置了封魔", end_turn: "對手要結束回合", attack: "對手宣告攻擊",
@@ -24,6 +25,8 @@ const PROMPT = {
   negotiate_zone: "搶來的仲魔要放在哪裡?", summon_zone: "要放在哪裡?",
   effect_target: "擲骰成功:選擇對象", target_lost: "對象已經不在場上:改選對象", equip_lost: "要裝的仲魔已經不在場上:改裝到別的仲魔",
   harmonize_lost: "要調和的仲魔已經不在場上:改成召喚,或送進墓地",
+  finisher_counters: "必殺:要放幾個傷害標示?每個攻擊力 +10(0 = 不使用;放到 HP 歸零會在攻擊前氣絕)",
+  sacrifice: "選擇要送進墓地的自己的仲魔",
 };
 const SOURCE_CHIP = { "FD-162": ["紅", "red"], "FD-163": ["藍", "blue"], "FD-161": ["金", "coin"] };
 
@@ -128,7 +131,7 @@ function describe(e) {
       if (e.by === e.demon) return null;                       // 使用魔法後橫置:已由 magic_used 說明
       return `${pl}的 ${nameOf(e.demon)} 因 ${nameOf(e.by)} 變成${STATE_NAME[e.status]}`;
     }
-    case "magic_used": return `${pl}的 ${nameOf(e.demon)} 使用魔法 ${e.magic}`
+    case "magic_used": return `${pl}的 ${nameOf(e.demon)} 使用${e.equip !== undefined ? `魔裝 ${nameOf(e.equip)} 的效果` : `魔法 ${e.magic}`}`
       + (e.target !== null && e.target !== undefined && e.target !== e.demon ? `(對 ${nameOf(e.target)})` : "")
       + (e.target_player !== undefined ? `(對${P(e.target_player)})` : "") + ",變成橫置";
     case "magic_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的魔法無效`;
@@ -136,6 +139,8 @@ function describe(e) {
     case "first_turn_no_source": return `${pl}手牌沒有魔源,首回合直接結束`;
     case "source_placed": return `${pl}放置魔源 ${nameOf(e.card)}`;
     case "mana_paid": return `${pl}支付:${e.sources.map(nameOf).join("、")}`;
+    case "mana_gained": return `${pl}得到魔力〔${MANA_COLOR[e.color]}〕(現有 紅 ${e.red}・藍 ${e.blue};用在下一次付費,回合結束時消失)`;
+    case "mana_pool_cleared": return `${pl}以魔法得到的魔力(紅 ${e.red}・藍 ${e.blue})${e.reason === "cost" ? "已用掉或作廢" : "在回合結束時消失"}`;
     case "demon_summoned": {
       if (e.temp) return `${pl}以 ${nameOf(e.by)} 叫出 ${nameOf(e.card)} 應戰(HP +30,回合結束時送進墓地)`;
       if (e.from_zone === "trash") return `${pl}以 ${nameOf(e.by)} 把墓地的 ${nameOf(e.card)} 放到${ZONE[e.zone]}`;
@@ -167,6 +172,7 @@ function describe(e) {
     case "mulligan": return `${pl}起手沒有魔源,把手牌洗回牌堆重抽 7 張`;
     case "effect_retargeted": return `${pl}把 ${nameOf(e.source)} 的對象改成 ${e.target !== undefined ? nameOf(e.target) : P(e.target_player)}`;
     case "battle_cancelled": return "攻擊方或攻擊對象已經不在場上,這場戰鬥沒有結算";
+    case "attack_stopped": return `${pl}的 ${nameOf(e.demon)} 變成${STATE_NAME[e.status]},不能攻擊(對手仍可反擊)`;
     case "finisher_used": return { text: `${pl}的 ${nameOf(e.demon)} 使用必殺`, cls: "seal" };
     case "demon_harmonized": return `${pl}將 ${nameOf(e.card)} 調和到 ${nameOf(e.demon)}(共 ${e.count} 張)`;
     case "demon_equipped": return `${pl}把 ${nameOf(e.card)} 裝備到${P(e.controller)}的 ${nameOf(e.demon)}`;
@@ -255,7 +261,7 @@ function cmdLabel(c) {
     case "cast_spell": return target ? `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用` : "使用";
     case "use_magic": {
       const def = faceOf(c.demon);
-      const name = `魔法 ${def && def.ability ? def.ability.name : ""}`;
+      const name = c.equip !== undefined ? `魔裝 ${nameOf(c.equip)} 的效果(橫置這隻仲魔)` : `魔法 ${def && def.ability ? def.ability.name : ""}`;
       if (!target) return name;
       if (c.target === c.demon) return `${name}:對自己使用`;
       return `${name}:對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用`;
@@ -312,6 +318,7 @@ function pickLabel(c) {
   if (c.type === "choose") return S.pending.kind === "seal" ? `翻開封魔 ${nameOf(S.pending.seal)}` : PROMPT[S.pending.reason] || "選擇";
   if (c.type === "use_magic") {
     const def = faceOf(c.demon);
+    if (c.equip !== undefined) return `使用魔裝 ${nameOf(c.equip)} 的效果(橫置這隻仲魔)`;
     return `使用魔法 ${def && def.ability ? def.ability.name : ""}`;
   }
   return "使用";
@@ -325,7 +332,7 @@ function menuItems(acts, x, y) {
   for (const c of acts) {
     if (necroma.includes(c)) continue;
     if (PICK_TYPES.has(c.type) && pickKeys(c).length) {
-      const key = `${c.type}:${c.demon ?? c.card}`;
+      const key = `${c.type}:${c.demon ?? c.card}:${c.equip ?? ""}`;
       if (!groups.has(key)) {
         const g = { label: pickLabel(c), cmds: [], step: 0 };
         groups.set(key, g);
@@ -696,7 +703,8 @@ function renderSide(p) {
     el("div", { class: "mana-frame" },
       el("div", { class: "mat-label" }, label),
       el("div", { class: "mana-cards", "data-anchor": `${key}-${p}` }, list.map(sourceChip))));
-  const up = manaZone("mana-up", `上魔力場 ${manaSummary(ps.mana_up)}`, ps.mana_up);
+  const pool = ps.pool && (ps.pool.red || ps.pool.blue) ? ` +魔法的魔力(紅 ${ps.pool.red}・藍 ${ps.pool.blue})` : "";
+  const up = manaZone("mana-up", `上魔力場 ${manaSummary(ps.mana_up)}${pool}`, ps.mana_up);
   const down = manaZone("mana-down", `下魔力場 ${ps.mana_down.length} 張`, ps.mana_down);
   down.append(el("span", { class: "cycle", title: "回合開始時,下魔力場的魔源回到上魔力場" }, "⟲"));
 

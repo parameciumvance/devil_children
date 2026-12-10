@@ -302,8 +302,10 @@ class DiscardHand:
 
 @dataclass(frozen=True)
 class FaintTarget:
-    """以 attribute 屬性的傷害使目標氣絕(不論 HP);同屬性結界使其無效。得點依效果氣絕的規則。"""
-    attribute: str
+    """以 attribute 屬性的傷害使目標氣絕(不論 HP);同屬性結界使其無效。得點依效果氣絕的規則。
+    attribute=None:不是傷害,結界擋不住;score=False:氣絕不給得點。"""
+    attribute: str | None
+    score: bool = True
 
     def check(self, game: Game, ctx: dict) -> None:
         _target(game, ctx)
@@ -316,7 +318,48 @@ class FaintTarget:
             game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
             return
         game.emit(batch, "effect_faint", demon=d.uid, by=ctx["source"], attribute=self.attribute)
-        _faint(game, batch, controller, d, ctx["player"] if ctx["player"] != controller else None)
+        _faint(game, batch, controller, d, ctx["player"] if self.score and ctx["player"] != controller else None)
+
+
+@dataclass(frozen=True)
+class Sacrifice:
+    """把使用者自己的一隻仲魔送進墓地(不是氣絕,沒有人得點);有兩隻以上可以選時由使用者選。
+    不能選效果的目標那一隻(Inferred)。沒有可以送的仲魔時,後面的步驟不結算。"""
+
+    def _cands(self, game: Game, ctx: dict) -> list[int]:
+        return [d.uid for d in game.state.players[ctx["player"]].demons() if d.uid != ctx["target"]]
+
+    def check(self, game: Game, ctx: dict) -> None:
+        if not self._cands(game, ctx):
+            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的自己的仲魔")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict):
+        from ..engine import _remove_demon
+        cands = self._cands(game, ctx)
+        if not cands:
+            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的自己的仲魔")
+        if "sacrifice" not in ctx:
+            if len(cands) == 1:
+                ctx["sacrifice"] = cands[0]
+            else:
+                return _ask(ctx, "sacrifice", "demon", ctx["player"], "sacrifice", candidates=cands)
+        found = game.find_demon(ctx["sacrifice"])
+        _remove_demon(game, batch, found[0], found[1], "sacrifice")
+
+
+@dataclass(frozen=True)
+class GainMana:
+    """使用者得到 1 點 color(red / blue)的魔力:留在魔力池,到做了需要費用的行動或回合結束為止。"""
+    color: str
+
+    def check(self, game: Game, ctx: dict) -> None:
+        pass
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        pool = game.state.players[ctx["player"]].pool
+        pool[self.color] += 1
+        game.emit(batch, "mana_gained", player=ctx["player"], color=self.color, by=ctx["source"],
+                  red=pool["red"], blue=pool["blue"])
 
 
 @dataclass(frozen=True)
@@ -1030,6 +1073,32 @@ class BonusIf:
     def apply(self, game: Game, batch: list[dict], player: int, me, other, frame: dict) -> None:
         me.mods.append({"attack": self.amount, "until": "battle"})
         game.emit(batch, "stat_modified", player=player, demon=me.uid, attack=self.amount, hp=0, by=me.uid)
+
+
+@dataclass(frozen=True)
+class CounterBonus:
+    """自己每放 1 個傷害標示,アタックを +amount(到這場戰鬥結束);攻擊時才能用,次數由控制者決定(0 = 不使用)。
+    放到氣絕時在攻擊之前氣絕,沒有人得點(官方 Q&A)。"""
+    amount: int
+
+    def usable(self, game: Game, me, other, role: str) -> bool:
+        return role == "attack"
+
+    def prompt(self, game: Game, player: int, me) -> dict:
+        most = max(1, -(-(game.hp_of(me) - me.damage) // COUNTER))      # 放到氣絕為止
+        return {"kind": "count", "player": player, "source": me.uid, "reason": "finisher_counters",
+                "min": 0, "max": most, "demon": me.uid}
+
+    def apply(self, game: Game, batch: list[dict], player: int, me, other, frame: dict) -> None:
+        from ..engine import _faint
+        n = frame.pop("answer")
+        me.damage += n * COUNTER
+        game.emit(batch, "damage_dealt", player=player, demon=me.uid, amount=n * COUNTER, total=me.damage,
+                  by=me.uid, attribute=None)
+        me.mods.append({"attack": self.amount * n, "until": "battle"})
+        game.emit(batch, "stat_modified", player=player, demon=me.uid, attack=self.amount * n, hp=0, by=me.uid)
+        if me.damage >= game.hp_of(me):
+            _faint(game, batch, player, me, None)
 
 
 @dataclass(frozen=True)

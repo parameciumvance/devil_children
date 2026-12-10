@@ -51,6 +51,7 @@ class PlayerState:
     seal: int | None = None
     score: int = 0
     source_placed: bool = False
+    pool: dict = field(default_factory=lambda: {"red": 0, "blue": 0})    # 魔法產生、還沒用掉的魔力
 
     def demons(self) -> list[Demon]:
         return ([self.battle] if self.battle else []) + list(self.bench)

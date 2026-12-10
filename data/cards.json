@@ -1,5 +1,1255 @@
 [
  {
+  "id": "FC-001",
+  "name_ja": "クール",
+  "name_zh": "克爾",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギラオ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】アギラオ\n好きな仲魔1体に熱のダメージ30点を与える。",
+  "effect_zh": "【魔法】灼熱之炎\n對任意 1 隻仲魔造成 30 點熱屬性傷害。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致"
+  ]
+ },
+ {
+  "id": "FC-002",
+  "name_ja": "フロストエース",
+  "name_zh": "冰霜艾斯",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブフーラ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブフーラ\n好きな仲魔1体に水のダメージ30点を与える。",
+  "effect_zh": "【魔法】冰隕石\n對任意 1 隻仲魔造成 30 點水屬性傷害。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致"
+  ]
+ },
+ {
+  "id": "FC-003",
+  "name_ja": "オニ",
+  "name_zh": "羅剎",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダメージカウンターを１つ乗せて、アタックを＋１０する。\n攻撃にしか使えない。１つのターンに何度でも使える。",
+  "effect_zh": "【必殺】\n放上 1 個傷害標示,攻擊力 +10。\n只能在攻擊時使用。1 個回合可以使用任意次數。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致"
+  ]
+ },
+ {
+  "id": "FC-004",
+  "name_ja": "セイレーン",
+  "name_zh": "海上女妖",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ターンの初めにダイスを振り1、2、3が出たら、ダメージカウンターを２つ取る。\n取る数は1つでも良い。\nこのセイレーンにしか使えない。",
+  "effect_zh": "回合開始時擲骰,擲出 1、2、3 時,取下 2 個傷害標示。\n也可以只取 1 個。\n只能用在這隻海上女妖身上。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致",
+   "cost: 掃圖上看到紅 4;最上面的白 1 被卡名的底色蓋住看不清,依官方卡表(◇●●●●)",
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」"
+  ]
+ },
+ {
+  "id": "FC-005",
+  "name_ja": "ベール",
+  "name_zh": "貝貝",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディアラハン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ディアラハン\n好きな仲魔1体のダメージカウンターを全部取る。",
+  "effect_zh": "【魔法】返生術\n取下任意 1 隻仲魔的全部傷害標示。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-006",
+  "name_ja": "とけいウサギ",
+  "name_zh": "時間兔",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "マジッククロック",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】マジッククロック\n魔力〔青〕を手に入れる。",
+  "effect_zh": "【魔法】マジッククロック\n得到魔力〔藍〕。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 文中的魔力圖示(藍色寶石 1 個)轉錄為〔青〕"
+  ]
+ },
+ {
+  "id": "FC-007",
+  "name_ja": "バハン",
+  "name_zh": "貓靈",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ニョロニャーン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ニョロニャーン\n魔力〔赤〕を手に入れる。",
+  "effect_zh": "【魔法】ニョロニャーン\n得到魔力〔紅〕。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 文中的魔力圖示(紅色寶石 1 個)轉錄為〔赤〕"
+  ]
+ },
+ {
+  "id": "FC-008",
+  "name_ja": "ケツアルカトル",
+  "name_zh": "羽翼蛇靈",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "effect_zh": "【必殺】\n對手是闇屬性時,攻擊力 +30。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-009",
+  "name_ja": "シーサー",
+  "name_zh": "西莎獅",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "スクカジャ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】スクカジャ\n好きな仲魔１体のアタックを＋２０する。",
+  "effect_zh": "【魔法】大地的力量\n任意 1 隻仲魔的攻擊力 +20。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-010",
+  "name_ja": "プチフロスト",
+  "name_zh": "小雪精靈",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブフ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 1
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "effect_zh": "【魔法】寒冰旋風\n對任意 1 隻仲魔造成 10 點水屬性傷害。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: 掃圖上白 1 的位置緊貼卡名底色,讀為白 1 紅 1,與官方卡表(◇●)一致"
+  ]
+ },
+ {
+  "id": "FC-011",
+  "name_ja": "サラマンダー",
+  "name_zh": "火蜥蜴",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】アギ\n好きな仲魔1体に熱のダメージ10点を与える。",
+  "effect_zh": "【魔法】地獄火燄\n對任意 1 隻仲魔造成 10 點熱屬性傷害。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-012",
+  "name_ja": "ドワーフ",
+  "name_zh": "毀滅巨槌",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "effect_zh": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-013",
+  "name_ja": "テング",
+  "name_zh": "天狗",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 50,
+  "hp": 60,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "effect_zh": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-014",
+  "name_ja": "グール",
+  "name_zh": "咕嚕",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "effect_zh": "【結界風】使風屬性的攻擊、魔法、傷害無效。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-015",
+  "name_ja": "カマイタチ",
+  "name_zh": "鐮刀松鼠",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "effect_zh": "【結界水】使水屬性的攻擊、魔法、傷害無效。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-016",
+  "name_ja": "ファントム",
+  "name_zh": "嬉皮湯姆",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "effect_zh": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-017",
+  "name_ja": "ピクシー",
+  "name_zh": "皮皮",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "effect_zh": "【結界水】使水屬性的攻擊、魔法、傷害無效。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-018",
+  "name_ja": "ヒポグリフ",
+  "name_zh": "月之靈獸",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "effect_zh": "【必殺】\n對手是聖屬性時,攻擊力 +30。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-019",
+  "name_ja": "ノーム",
+  "name_zh": "諾姆",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "effect_zh": "【結界風】使風屬性的攻擊、魔法、傷害無效。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-020",
+  "name_ja": "イエティ",
+  "name_zh": "吹雪巨人",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "effect_zh": "【結界熱】使熱屬性的攻擊、魔法、傷害無效。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-021",
+  "name_ja": "ゾウリムシ",
+  "name_zh": "綠精靈帕拉",
+  "type": "demon",
+  "attribute": "water",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "effect_zh": "【結界熱】使熱屬性的攻擊、魔法、傷害無效。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-022",
+  "name_ja": "シュラ",
+  "name_zh": "阿修羅",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "effect_zh": "【必殺】\n對手是聖屬性時,攻擊力 +30。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-023",
+  "name_ja": "ペガサス",
+  "name_zh": "小寶馬",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "effect_zh": "【必殺】\n對手是闇屬性時,攻擊力 +30。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-024",
+  "name_ja": "タタリモッケ",
+  "name_zh": "貓頭鷹",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "effect_zh": "【必殺】\n對手是闇屬性時,攻擊力 +30。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-025",
+  "name_ja": "ハンマ",
+  "name_zh": "聖光",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を聖のダメージで気絶させる。",
+  "effect_zh": "以聖屬性傷害使任意 1 隻仲魔氣絕。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-026",
+  "name_ja": "マハンマ",
+  "name_zh": "輝煌聖光",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の仲魔全部を聖のダメージで気絶させる。\nただし得点にはならない。",
+  "effect_zh": "以聖屬性傷害使任意 1 位魔力戰士的仲魔全部氣絕。\n但不算得點。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-027",
+  "name_ja": "ジバク",
+  "name_zh": "玉石俱焚",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の仲魔１体をトラッシュして好きな仲魔１体を気絶させる。\n両方とも得点にはならない。",
+  "effect_zh": "把自己的 1 隻仲魔送進墓地,使任意 1 隻仲魔氣絕。\n兩者都不算得點。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-028",
+  "name_ja": "バトルジャンキーズ",
+  "name_zh": "俄羅斯輪盤",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマッカ１つをトラッシュに送る。",
+  "effect_zh": "把任意 1 張金幣送進墓地。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-029",
+  "name_ja": "ワラ人形",
+  "name_zh": "稻草人偶",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の魔石をトラッシュに送る。",
+  "effect_zh": "包含自己在內,把全部的藍寶石送進墓地。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-030",
+  "name_ja": "地返しの玉",
+  "name_zh": "地返之玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を縦にする。",
+  "effect_zh": "使任意 1 隻仲魔轉為直立。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-031",
+  "name_ja": "ジオ",
+  "name_zh": "雷光",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に風のダメージ10点を与える。",
+  "effect_zh": "對任意 1 隻仲魔造成 10 點風屬性傷害。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-032",
+  "name_ja": "タルンダ",
+  "name_zh": "弱化術",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のアタックを－３０する。",
+  "effect_zh": "任意 1 隻仲魔的攻擊力 -30。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-033",
+  "name_ja": "スクンダ",
+  "name_zh": "枯竭的大地",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体のアタックを－２０する。",
+  "effect_zh": "任意 1 隻仲魔的攻擊力 -20。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-034",
+  "name_ja": "ハマ",
+  "name_zh": "聖印",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り4、5、6が出たら好きな仲魔１体を聖のダメージで気絶させる。",
+  "effect_zh": "擲骰,擲出 4、5、6 時,以聖屬性傷害使任意 1 隻仲魔氣絕。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "骰目分隔符號卡面為逗號狀(4, 5, 6),轉錄為「、」"
+  ]
+ },
+ {
+  "id": "FC-035",
+  "name_ja": "ジオンガ",
+  "name_zh": "雷擊",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に風のダメージ30点を与える。",
+  "effect_zh": "對任意 1 隻仲魔造成 30 點風屬性傷害。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-036",
+  "name_ja": "マジックの御香",
+  "name_zh": "魔香",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "魔装した仲魔を横にして好きな仲魔１体に水のダメージ１０点を与える。\nこれは魔装した仲魔のマスターが使える。",
+  "effect_zh": "把裝備的仲魔橫置,對任意 1 隻仲魔造成 10 點水屬性傷害。\n這由裝備的仲魔的魔力戰士使用。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-037",
+  "name_ja": "クチナワの剣",
+  "name_zh": "蛇劍",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋３０、ＨＰを－１０する。",
+  "effect_zh": "攻擊力 +30、HP -10。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-038",
+  "name_ja": "銅のナイフ",
+  "name_zh": "銅製彎刀",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 10,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋１０する。",
+  "effect_zh": "攻擊力 +10。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-039",
+  "name_ja": "妖刀ニヒル",
+  "name_zh": "虛無妖刀",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 0,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ＨＰを－１０する。",
+  "effect_zh": "HP -10。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-040",
+  "name_ja": "ノックアウト帽",
+  "name_zh": "強波帽",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 0,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ＨＰを＋１０する。",
+  "effect_zh": "HP +10。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-041",
+  "name_ja": "コールドスリープ",
+  "name_zh": "凍眠",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "effect_zh": "使任意 1 隻仲魔沉睡。\n(沉睡:把卡片上下顛倒)",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "括號註記卡面字形為( ),轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FC-042",
+  "name_ja": "アタックカプセル",
+  "name_zh": "攻擊膠囊",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のアタックを＋６０する。",
+  "effect_zh": "任意 1 隻仲魔的攻擊力 +60。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
   "id": "FD-001",
   "name_ja": "クール",
   "name_zh": "克爾",
