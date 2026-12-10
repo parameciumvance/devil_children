@@ -107,7 +107,7 @@
 
 #### Scenario: 效果是否已實作
 - **WHEN** 請求 `GET /api/cards`
-- **THEN** 降魔殿 FD-001–163 的 `implemented` 都是 true
+- **THEN** 降魔殿 FD-001–163 與 FC-001–042 的 `implemented` 都是 true
 
 ### Requirement: 靜態前端
 服務 SHALL 在 `/` 提供 `frontend/` 的對戰畫面,卡圖在 `/assets/cards/<卡號>.webp`。
@@ -130,3 +130,10 @@
 #### Scenario: NPC 先攻
 - **WHEN** 以 `first_player: 1` 建房
 - **THEN** 回應的事件已含 NPC 的第一個回合,`state.awaited` 為 0
+
+### Requirement: 快照的魔力池
+快照中每位玩家 MUST 另附 `pool: {red, blue}`:以魔法得到、還沒用掉的魔力(見 game-engine「魔法產生的魔力」)。雙方都看得到。`legal` 列出的指令 MUST 把魔力池算進付得起的範圍。
+
+#### Scenario: 得到魔力之後
+- **WHEN** 玩家 0 的とけいウサギ使用魔法之後,玩家 1 讀取快照
+- **THEN** `players[0].pool` 是 `{red: 0, blue: 1}`

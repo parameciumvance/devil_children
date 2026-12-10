@@ -31,7 +31,8 @@ src/devil/api/
   winner, win_reason, awaited, pending, lands,
   players: [{ hand: [{uid, card}] | {count}, deck_count, trash, mana_up, mana_down,
               battle: Demon | null, bench: [Demon],
-              seal: {uid, card} | {hidden: true} | null, score }],
+              seal: {uid, card} | {hidden: true} | null, score,
+              pool: {red, blue} }],
   legal: [command] }
 Demon = {uid, cards: [卡號(底下在前)], equips: [{uid, card}], damage, status,
          attack, hp, score, attribute, barrier, owner, temp, finisher}
@@ -42,6 +43,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 - `hand_revealed` 的 `cards` 只給使用者(`to`)、被看的玩家與 `all`。
 - 快照另附 `mode`(`local` / `npc`)與 `npc`(NPC 操作的玩家,沒有時為 null),由 `app.py` 的 `_payload` 與 `GET /state` 加上(引擎不知道房間)。
 - 仲魔數值直接取引擎的 `attack_of` / `hp_of` / `score_of` / `barrier_of`,前端不自己計算。
+- `pool` 是魔法得到、還沒用掉的魔力(引擎的魔力池),雙方都看得到;`legal` 已經把它算進付不付得起。
 - `legal` 是引擎 `legal_commands` 的結果,只給能代表 `awaited` 玩家的觀看者;付費欄位省略,由引擎自動挑選。前端可做的動作完全來自這裡,規則只有引擎一處。
 
 ## 行為決定與理由
@@ -51,6 +53,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 | 快照的 `playing` 對雙方公開 | Project Decision(使用者 2026-11-24,隨 align-official-rulings) | 從手牌打出的卡是正面朝上宣告的;對手要知道是哪張卡才能決定要不要翻開封魔 |
 | 本機房雙方手牌與封魔全開(觀看者 `all`) | Project Decision(使用者 2026-11-17) | 同一個畫面操作雙方,隱藏沒有意義;沿用 gash 的本機房做法 |
 | 付費一律由伺服器自動挑選,介面不提供指定魔源 | Project Decision(使用者 2026-11-17) | 先讓本機對戰可用;手動指定留待之後 |
+| 魔力池對雙方公開 | Inferred(agent 2026-12-09) | 魔法是公開使用的,得到多少魔力雙方都算得出來 |
 
 ## 牌組與 NPC 房
 

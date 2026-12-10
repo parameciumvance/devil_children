@@ -6,13 +6,15 @@
 src/devil/engine/effects/
   nodes.py      效果節點(frozen dataclass,不含卡號)
   registry.py   SPELLS(降魔)、MAGIC(仲魔的魔法)、SEALS(封魔): dict[卡號, Effect(target, steps, triggers)];
-                FINISHERS(必殺)、TURN_START(回合開始時的效果)、EQUIP_FLAGS(魔裝的持續效果);目標範圍 TargetSpec、is_implemented(card)
+                FINISHERS(必殺)、TURN_START(回合開始時的效果)、EQUIP_FLAGS(魔裝的持續效果)、
+                EQUIP_MAGIC(魔裝給仲魔的橫置效果);目標範圍 TargetSpec、is_implemented(card)
   cards.py      逐卡登記(依卡號排序,每條附日文效果文)
 ```
 
 - 每個節點實作 `check(game, ctx)`(不能用時拋 `IllegalCommand`,在付費之前呼叫)與 `run(game, batch, ctx)`(結算並發出事件)。`run` 回傳 `None`(結算完)、dict(要問玩家的選擇:引擎設成 pending,答案寫進 `ctx[key]` 後重跑同一步)或 `PUSHED`(已把戰鬥推上結算堆疊)。
 - 封魔的 `Effect.triggers` 列出可以翻開的時機;`ctx["trigger"]` 是那個時機的資訊(`kind`、剛放的 `card`、剛出場的 `demon` 等)。
-- 必殺是 `usable(game, me, other, role)`(`role`:`attack` / `counter`;`other` 是戰鬥中的另一隻仲魔,直接攻擊時為 None)加 `apply(game, batch, player, me, other, frame)`。
+- 必殺是 `usable(game, me, other, role)`(`role`:`attack` / `counter`;`other` 是戰鬥中的另一隻仲魔,直接攻擊時為 None)加 `apply(game, batch, player, me, other, frame)`。必殺可以另有 `prompt(game, player, me)`:回傳要先問控制者的選擇(目前只有オニ的 `CounterBonus`),答案在框架的 `answer`;答 0 就是不使用。
+- `TURN_START[卡號]` 是 `f(game, batch, player, demon, ctx)`,可以回傳要問的選擇(答案寫進 `ctx`,重跑同一隻)。`EQUIP_MAGIC[卡號]` 是 `Effect`,以 `use_magic` 的 `equip` 欄位使用(見 game-engine design)。
 - 降魔與魔法共用同一套節點與目標範圍,差別只在來源(手牌的降魔 / 場上的仲魔)與使用代價(見 game-engine design)。
 - `ctx` 是可 JSON 序列化的 dict:`player`(使用者)、`source`(效果來源的 uid:降魔卡或使用魔法的仲魔)、`target`(目標的 uid:仲魔、魔源或魔裝;沒有時為 null)、`target_player`(目標魔力戰士)、`attack_target`(以效果發動攻擊時指定的攻擊對象)、`source_kind`(`spell` / `magic`)、`attribute`(降魔 = 卡片屬性;魔法 = 使用魔法的仲魔的屬性)。不存閉包,之後加入結算中途的停點時,可以直接存成續體(方向同 gash_card_battle 的效果樹)。
 - `Effect.target` 是 `TargetSpec(name, kind, candidates, empty_no_effect)`:`kind` 決定指令用哪個欄位(`demon` / `source` / `equip` 用 `target`,`player` 用 `target_player`,`none` 都不帶),`candidates(game, player, source)` 列出範圍內的對象。uid 與玩家索引都是整數,所以分成兩個欄位。`empty_no_effect` 的範圍沒有任何對象時,使用本身是 `spell.no_effect`(魔源、魔裝類)。
@@ -28,7 +30,7 @@ src/devil/engine/effects/
 | `OPP_DEMON` | demon | 對手的仲魔(交涉) |
 | `OTHER_DEMON` | demon | 使用魔法的仲魔以外的仲魔(ワンドランサー) |
 | `ANY_PLAYER` | player | 雙方魔力戰士 |
-| `ANY_SOURCE` / `ANY_MAGNETITE` / `ANY_MAGIC_STONE` | source | 雙方上 / 下魔力場的魔源;後兩者以卡名完全相符比對 |
+| `ANY_SOURCE` / `ANY_MAGNETITE` / `ANY_MAGIC_STONE` / `ANY_MACCA` | source | 雙方上 / 下魔力場的魔源;後三者以卡名完全相符比對 |
 | `ANY_EQUIP` | equip | 雙方仲魔身上的魔裝 |
 | `NONE` | none | 沒有目標(抽牌、全體效果) |
 
@@ -42,7 +44,7 @@ src/devil/engine/effects/
 |---|---|
 | 魔源 | true |
 | 仲魔 | 沒有效果文或能力是結界時 true;魔法登記在 `MAGIC`、必殺登記在 `FINISHERS`、沒有【】標記的效果文登記在 `TURN_START` 時 true |
-| 魔裝 | 有數值加減,或登記在 `EQUIP_FLAGS` 時 true |
+| 魔裝 | 有數值加減,或登記在 `EQUIP_FLAGS` / `EQUIP_MAGIC` 時 true |
 | 降魔 | 有登記時 true |
 | 封魔 | 登記在 `SEALS` 時 true |
 
@@ -57,7 +59,9 @@ src/devil/engine/effects/
 - `TrashTarget()`:目標魔源或魔裝送進所有者的墓地(`card_trashed`,魔裝帶 `demon`)。`TrashAllEquips()`:所有魔裝送墓地。`ReturnEquip()`:目標魔裝回所有者手牌(`equip_returned {card, demon, owner}`)。魔裝離場後重新判定那隻仲魔的氣絕,得點給使用者。
 - `ReturnDemon()`:目標仲魔離場,疊放的卡回各自所有者的手牌、魔裝送墓地、傷害清除,不給得點(`demon_returned {player, demon, cards, trashed}`)。
 - `DiscardHand()`:`target_player` 的手牌全部送墓地(`hand_discarded {player, cards}`);沒有手牌時 `spell.no_effect`。
-- `FaintTarget(attribute)`:目標有同屬性結界時 `damage_nullified`;否則 `effect_faint {demon, by, attribute}` 後氣絕,得點依效果氣絕的規則。
+- `FaintTarget(attribute, score=True)`:目標有同屬性結界時 `damage_nullified`(`attribute` 是 None 時結界擋不了);否則 `effect_faint {demon, by, attribute}` 後氣絕,得點依效果氣絕的規則,`score=False` 時沒有人得點(ジバク)。
+- `Sacrifice()`:把使用者自己的一隻仲魔(不是 `target`)送進墓地(`demon_trashed`,`reason: sacrifice`);有兩隻以上可以送時問使用者(`demon`,`reason: sacrifice`)。`check` 在沒有可以送的仲魔時拋 `spell.no_effect`。
+- `GainMana(color)`:使用者的魔力池加 1(`mana_gained {player, color, by, red, blue}`);魔力池的規則見 game-engine design。
 - `SwapZone()`:目標備戰區仲魔與其控制者的交戰區仲魔交換(`demon_moved`,與換位指令相同)。
 - `Attack(attacker)`:以效果發動攻擊,`"battle"` 由自己交戰區直立的仲魔攻擊目標(不能攻擊時 `spell.no_effect`),`"target"` 由目標依一般攻擊規則攻擊(`attack_target` 不合法時 `attack.target`)。戰鬥呼叫引擎的 `_battle`,並設 `ctx["attacked"]`,引擎據此結束回合(見 game-engine design)。只有含 `Attack` 的效果可以帶 `attack_target`。
 - 魔法的目標有與魔法屬性相同的結界時,整個效果無效(引擎發出 `magic_nullified`,不執行也不檢查節點);降魔只有 `Damage` 會被結界擋下。
@@ -72,12 +76,15 @@ src/devil/engine/effects/
 - `Negotiate()`:把目標移到使用者的場上(`demon_taken`),需要時先問區域。`Fusion()`:依序問素材、要叫出的仲魔、區域,然後一次結算。
 - 封魔專用:`NullifySpell`(把堆疊中那張降魔的框架標成 `nullified`)、`TrashPlacedSource`、`TrashSummoned`、`Intercept(hp)`(改 `battle` 框架的 `defender`)、`NullifyBattle`(設 `battle` 框架的 `smoke`)。
 - 必殺:`BonusIf(attribute, amount)`、`DiceBonus(faces, amount)`、`DiceAttack(mult)`(加算)、`CopyAttack()`(加算)、`DiceSleep(faces)`、`NoCounter()`;加減值記成 `until: battle`,戰鬥結束時清除。
+- `CounterBonus(amount)`(オニ):只在攻擊時可用(`role == "attack"`)。`prompt` 問控制者放幾個傷害標示(`count`,`reason: finisher_counters`,0 到「放到氣絕」的個數);`apply` 以沒有屬性的 `damage_dealt` 放上標示、每個攻擊力 +`amount`(`until: battle`),放到氣絕時在攻擊之前氣絕,沒有人得點。
+- 回合開始:`_ankou`(アンクー)、`_siren`(セイレーン:擲骰 1–3 成功,取下自己的傷害標示;有 2 個以上時問控制者 1 或 2)。
+- 魔裝給的橫置效果:FC-036 マジックの御香 = `Effect(ANY_DEMON, (Damage("water", 10),))`。
 - 魔裝的持續效果以旗標表示:`necroma`(離開仲魔時仲魔回墓地,在 `_equip_removed` 處理;裝備流程在引擎的 `_equip`)、`no_untap`(回合開始不轉正位)、`no_attack`(不能宣告攻擊)。
 - 送墓但不是氣絕的仲魔(合體素材、魔除けのお札、ネクロマ被取下、デビライザー的回合結束)走引擎的 `_remove_demon`,發 `demon_trashed {player, demon, cards, reason}`,沒有人得點。
 
 ## 尚未支援
 
-FD-001–163 全部已登記。FC 與後續系列的卡還沒有收錄。
+FD-001–163、FC-001–042 全部已登記(205 張);`tests/test_api.py` 檢查每一張的 `implemented`。後續系列的卡還沒有收錄。
 
 ## 行為決定與理由
 
@@ -114,3 +121,16 @@ FD-001–163 全部已登記。FC 與後續系列的卡還沒有收錄。
 | 魔裝離場使仲魔氣絕時,得點給使用者 | Inferred | 沿用「效果使仲魔在戰鬥以外氣絕時,由使用的玩家得到得點」 |
 | 61 張新卡的解讀(擲骰、交涉、合體、加減值、手牌 / 墓地 / 傷害標示的選擇、魔裝的持續效果、必殺、封魔) | Pending Confirmation(agent 2026-11-21 判斷,待使用者統一確認) | 逐項見 `docs/pending-decisions.md` 的 C–I 節 |
 | ゼブル的魔法也會把剛為它付費的魔源送墓地 | Inferred | 「自分を含め全部の魔源」;付費在結算之前 |
+| 得到魔力的魔法(FC-006 とけいウサギ〔藍〕、FC-007 バハン〔紅〕)進魔力池,不是多一張魔源 | Verified(官方 Q&A 2001–2002) | 規則見 game-engine design |
+| オニ的必殺由控制者決定放幾個(0 = 不使用),一次問完;是「必殺一律自動生效」的例外 | Confirmed(使用者 2026-12-10) | 卡面「１つのターンに何度でも使える」;次數是控制者的決定而且有代價 |
+| オニ:只有自己回合攻擊時能用;加成到戰鬥結束;放到自己氣絕時在攻擊之前氣絕、沒有人得點 | Verified(卡面;官方 Q&A) | 原文在 change `add-fc-cards` 的 design.md |
+| オニ:最多放到氣絕為止;放的標示沒有屬性,結界擋不了 | Inferred(agent 2026-12-09) | 卡面是「ダメージカウンターを乗せて」 |
+| セイレーン:橫置或沉睡時也擲骰;不能用封魔回應 | Verified(官方 Q&A) | 「『セイレーン』や『アンクー』の特殊能力は発動する」 |
+| セイレーン:沒有傷害標示時也擲骰;成功時至少取 1 個,有 2 個以上時由控制者選 1 或 2 | Inferred(agent 2026-12-09;使用者 2026-12-10 看過) | 與アンクー、ウオッチャー一致 |
+| マジックの御香:由裝著它的仲魔的控制者使用(裝在對手的仲魔上時是對手用);和仲魔自己的魔法擇一;當作魔法(對手在魔法的時機回應) | Verified(卡面;官方 Q&A;FAQ 2003) | 「魔装で仲魔を横にして特殊能力を発揮するものは全て魔法として扱います」 |
+| マジックの御香打結界只看卡面寫的水傷害,不看使用的仲魔的屬性 | Confirmed(使用者 2026-12-10) | 卡面寫明「水のダメージ」;官方沒有說這類效果的屬性算誰的 |
+| マジックの御香:魔裝在回應中離開仲魔時不結算 | Inferred(agent 2026-12-09) | 與使用魔法的仲魔在回應中離場一致 |
+| ジバク:不是傷害,結界擋不了;送自己的仲魔是效果的一部分(結算時才送、才選),被マカフージ無效時雙方的仲魔都留著;雙方都沒有得點 | Verified(卡面;官方 Q&A) | 「『ジバク』には『ダメージ』との記述がありません」 |
+| ジバク:送進墓地的和要氣絕的不能是同一隻;自己沒有另一隻仲魔時不能使用 | Confirmed(使用者 2026-12-10) | 卡面是兩個「１体」 |
+| ジバク:結算時已經沒有可以送的仲魔,整張不結算 | Inferred(agent 2026-12-09) | 前半做不到,後半不發生 |
+| マハンマ:選一位魔力戰士(可以選自己),該玩家沒有仲魔時不能使用 | Inferred(沿用ムドオン) | 卡面「好きなマスター１人の仲魔全部」 |

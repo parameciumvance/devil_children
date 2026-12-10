@@ -49,6 +49,7 @@ ANY_SOURCE = TargetSpec("ANY_SOURCE", SOURCE, lambda g, p, s: _sources(g), empty
 ANY_MAGNETITE = TargetSpec("ANY_MAGNETITE", SOURCE, lambda g, p, s: _sources(g, "マグネタイト"),
                            empty_no_effect=True)
 ANY_MAGIC_STONE = TargetSpec("ANY_MAGIC_STONE", SOURCE, lambda g, p, s: _sources(g, "魔石"), empty_no_effect=True)
+ANY_MACCA = TargetSpec("ANY_MACCA", SOURCE, lambda g, p, s: _sources(g, "マッカ"), empty_no_effect=True)
 ANY_EQUIP = TargetSpec("ANY_EQUIP", EQUIP, lambda g, p, s: [u for d in _demons(g, (0, 1)) for u in d.equips],
                        empty_no_effect=True)
 
@@ -73,8 +74,10 @@ SPELLS: dict[str, Effect] = {}      # 降魔卡號 -> 效果
 MAGIC: dict[str, Effect] = {}       # 仲魔卡號 -> 該仲魔的【魔法】
 SEALS: dict[str, Effect] = {}       # 封魔卡號 -> 效果
 FINISHERS: dict[str, object] = {}   # 仲魔卡號 -> 【必殺】
-TURN_START: dict[str, object] = {}  # 仲魔卡號 -> 控制者回合開始時的效果 f(game, batch, player, demon)
+# 仲魔卡號 -> 控制者回合開始時的效果 f(game, batch, player, demon, ctx);要問控制者時回傳 pending(答案寫進 ctx[key])
+TURN_START: dict[str, object] = {}
 EQUIP_FLAGS: dict[str, str] = {}    # 魔裝卡號 -> 持續效果的旗標(necroma / no_untap / no_attack)
+EQUIP_MAGIC: dict[str, Effect] = {}     # 魔裝卡號 -> 把魔裝的仲魔橫置來使用的效果(由該仲魔的控制者使用)
 
 
 def _register(table: dict[str, Effect], card_id: str, effect: Effect) -> None:
@@ -95,6 +98,10 @@ def register_seal(card_id: str, effect: Effect) -> None:
     _register(SEALS, card_id, effect)
 
 
+def register_equip_magic(card_id: str, effect: Effect) -> None:
+    _register(EQUIP_MAGIC, card_id, effect)
+
+
 def register_finisher(card_id: str, finisher) -> None:
     _register(FINISHERS, card_id, finisher)
 
@@ -108,8 +115,9 @@ def is_implemented(card: CardDef) -> bool:
     if card.type == "source":
         return True
     if card.type == "equip":
-        # 只有數值加減的魔裝不需要登記;有效果文的要有旗標
-        return card.attack_mod is not None or card.hp_mod is not None or card.id in EQUIP_FLAGS
+        # 只有數值加減的魔裝不需要登記;有效果文的要有旗標或登記效果
+        return (card.attack_mod is not None or card.hp_mod is not None or card.id in EQUIP_FLAGS
+                or card.id in EQUIP_MAGIC)
     if card.type == "demon":
         if card.ability is None:
             return not card.effect_ja or card.id in TURN_START

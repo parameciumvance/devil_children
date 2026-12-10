@@ -7,11 +7,14 @@
   - 伺服器的錯誤訊息是中文(引擎約 40 處,另有效果與 API),改成前端依錯誤碼查
   - 卡片文字:繁中、日文已有(`name_zh` / `effect_zh`、`name_ja` / `effect_ja`);簡中由繁中轉換(gash 的做法);英文 163 張都要翻,沒有官方英文版,仲魔可參考女神轉生系列的通用英文名,譯文和中譯一樣只供閱讀
   - 排在畫面比較穩定之後,否則每加一個功能要補四份文字
-- FC 42 張:轉錄、核對、逐張效果、測試。H8(調和看最上面那張)已決定並實作,原本擋著的規則問題已排除
-  - 官方 2003 年新站的 FAQ 與規則頁有 FC 之後的卡的裁定:Wayback 的 `megatencard.com/d/game/faq/`(`basic`、`combat`、`floor`、`fuuma`、`gouma`、`masou`、`nakama_e` / `nakama_h` / `nakama_m`、`old`、`error`)與 `/d/game/desc01`–`desc11.html`;2001–2002 的 Q&A 在 `/qa/`(`harmonize`、`gouma`、`nakama`、`fuma`、`masou`、`magen`、`kihon`、`main`)。網頁讀取工具被擋在 web.archive.org 之外,使用者 2026-12-09 同意用 curl 直接抓(該站偶爾暫時離線,重試即可)
-  - 收了同名不同版本的卡之後,在瀏覽器驗調和仲魔的卡圖與右側資料是不是最上面那張(harmonize-top-card 沒有實測,FD 內卡圖相同看不出來)
+- FC 42 張(add-fc-cards,資料與效果都已實作;25 張的核對與 N 節的解讀使用者已於 2026-12-10 確認)剩下的事:
+  - FC-041、042 沒有和官方卡表比對(Wayback 的 `cardlist/fuu_maden.html` 回 429,之後再抓)
+  - 含 FC 的預組沒有做;NPC 不懂魔力池與オニ的取捨(不會卡住)
+  - 等待提示在動畫播完前還留在畫面上、按鈕還能按(オニ的次數提示最明顯,約 3 秒;既有的數量提示也一樣)
+  - 官方 2003 年新站的 FAQ 與規則頁有 FC 之後的卡的裁定:Wayback 的 `megatencard.com/d/game/faq/` 與 `/d/game/desc01`–`desc11.html`;2001–2002 的 Q&A 在 `/qa/`
+  - 在瀏覽器驗調和仲魔的卡圖與右側資料是不是最上面那張(FD-001 與 FC-001 クール混疊;harmonize-top-card 沒有實測)
   - 之後有卡讀場上仲魔的種族時,以 `Game.face` 讀(目前沒有任何地方讀)
-- 還沒看過的待確認項(`docs/pending-decisions.md`;規則類已於 2026-12-09 全部結案):J1–J4(引擎與介面)、K1、K2、K4–K6(牌組構築)、L1–L8(NPC)、A2(流程)
+- 還沒看過的待確認項(`docs/pending-decisions.md`;FC 以外的規則類已於 2026-12-09 全部結案):J1–J4(引擎與介面)、K1、K2、K4–K6(牌組構築)、L1–L8(NPC)、A2(流程)
 - 預組(K6):兩副預組只用香草與簡單效果的卡;官方有兩款構築濟起始包但找不到卡表,等使用者提供實體起始包的內容,或決定自己設計
 - NPC 強度(L3、L4):只有一步前瞻、沒有難度分級,而且把對手的封魔當作不會翻開
 - 瀏覽器測試的基礎設施:目前畫面只用臨時的 Playwright 腳本手動驗(計時、縮放、封魔自動 pass),沒有進測試套件;gash 有 `conftest` 啟動伺服器與 `@pytest.mark.slow` 的做法可以照搬

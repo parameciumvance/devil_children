@@ -179,9 +179,9 @@ def test_random_self_play_with_batch_a(decks):
 
 @pytest.mark.slow
 def test_random_self_play_with_all_cards():
-    """FD 全部卡片隨機混用(含 pending 的選擇、封魔、必殺)都能打完局,且每種效果至少被用過一次。"""
+    """FD、FC 全部卡片隨機混用(含 pending 的選擇、封魔、必殺)都能打完局,且每種效果至少被用過一次。"""
     from devil.cards import load_cards
-    from devil.engine.effects import EQUIP_FLAGS, FINISHERS, MAGIC, SEALS, SPELLS
+    from devil.engine.effects import EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SEALS, SPELLS
     db = load_cards()
     pool = [c.id for c in db.values() if c.type != "source"]
     used = set()
@@ -202,7 +202,7 @@ def test_random_self_play_with_all_cards():
             key = {"spell_cast": "card", "seal_flipped": "card", "demon_equipped": "card",
                    "magic_used": "demon", "finisher_used": "demon"}.get(e["type"])
             if key:
-                used.add(g.card(e[key]).id)
-    expected = set(SPELLS) | set(MAGIC) | set(SEALS) | set(FINISHERS) | set(EQUIP_FLAGS)
-    # ゼブル費用 10,隨機局幾乎到不了場上;バステト的必殺要對上闇屬性仲魔(兩者由單元測試覆蓋)
-    assert expected - used <= {"FD-003", "FD-077"}
+                used.add(g.card(e.get("equip", e[key])).id)        # 魔裝給的效果記在魔裝上
+    expected = set(SPELLS) | set(MAGIC) | set(SEALS) | set(FINISHERS) | set(EQUIP_FLAGS) | set(EQUIP_MAGIC)
+    # ゼブル費用 10,隨機局幾乎到不了場上;バステト、タタリモッケ的必殺要對上闇屬性仲魔(都由單元測試覆蓋)
+    assert expected - used <= {"FD-003", "FD-077", "FC-024"}

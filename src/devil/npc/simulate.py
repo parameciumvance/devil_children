@@ -18,7 +18,7 @@ def _player(ps: PlayerState) -> PlayerState:
     return PlayerState(deck=list(ps.deck), hand=list(ps.hand), trash=list(ps.trash), mana_up=list(ps.mana_up),
                        mana_down=list(ps.mana_down), battle=_demon(ps.battle) if ps.battle else None,
                        bench=[_demon(d) for d in ps.bench], seal=ps.seal, score=ps.score,
-                       source_placed=ps.source_placed)
+                       source_placed=ps.source_placed, pool=dict(ps.pool))
 
 
 def clone(game: Game, rng: random.Random) -> Game:

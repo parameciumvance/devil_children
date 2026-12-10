@@ -1,16 +1,16 @@
 """已實作效果的卡(依卡號排序)。效果文以卡面日文為準。"""
 from ..state import ASLEEP, READY, TAPPED
 from .nodes import (
-    Attack, BonusIf, CopyAttack, Damage, DamageAll, Dice, DiceAttack, DiceBonus, DiceSleep, DiscardAllDraw,
-    DiscardDraw, DiscardForDamage, DiscardHand, Draw, FaintAll, FaintTarget, ForcedDiscard, Fusion, Intercept, Land,
-    ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell, RemoveCounters, RemoveUpTo, Retrieve,
-    ReturnDemon, ReturnEquip, RevealHand, RollDamage, SetStatus, SleepAll, SwapZone, TrashAllEquips,
-    TrashPlacedSource, TrashSources, TrashSummoned, TrashTarget,
+    COUNTER, Attack, BonusIf, CopyAttack, CounterBonus, Damage, DamageAll, Dice, DiceAttack, DiceBonus, DiceSleep,
+    DiscardAllDraw, DiscardDraw, DiscardForDamage, DiscardHand, Draw, FaintAll, FaintTarget, ForcedDiscard, Fusion,
+    GainMana, Intercept, Land, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell,
+    RemoveCounters, RemoveUpTo, Retrieve, ReturnDemon, ReturnEquip, RevealHand, RollDamage, Sacrifice, SetStatus,
+    SleepAll, SwapZone, TrashAllEquips, TrashPlacedSource, TrashSources, TrashSummoned, TrashTarget,
 )
 from .registry import (
-    ANY_DEMON, ANY_EQUIP, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, EQUIP_FLAGS, NONE, OPP_BENCH,
-    OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, SELF, SWAPPABLE_BENCH, TRIGGERS, TURN_START, Effect,
-    register_finisher, register_magic, register_seal, register_spell,
+    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, EQUIP_FLAGS, NONE,
+    OPP_BENCH, OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, SELF, SWAPPABLE_BENCH, TRIGGERS, TURN_START, Effect,
+    register_equip_magic, register_finisher, register_magic, register_seal, register_spell,
 )
 
 # ---------------------------------------------------------------- 仲魔的【魔法】
@@ -67,7 +67,49 @@ register_magic("FD-058", Effect(ANY_DEMON, (ModStat(attack=10),)))
 # ウオッチャー【魔法】ディアラマ:好きな仲魔1体のダメージカウンターを2つ取る。取る数は1つでも良い。
 register_magic("FD-071", Effect(ANY_DEMON, (RemoveUpTo(2),)))
 
+# 魔伝復活(FC)
+# クール【魔法】アギラオ:好きな仲魔1体に熱のダメージ30点を与える。
+register_magic("FC-001", Effect(ANY_DEMON, (Damage("heat", 30),)))
+# フロストエース【魔法】ブフーラ:好きな仲魔1体に水のダメージ30点を与える。
+register_magic("FC-002", Effect(ANY_DEMON, (Damage("water", 30),)))
+# ベール【魔法】ディアラハン:好きな仲魔1体のダメージカウンターを全部取る。
+register_magic("FC-005", Effect(ANY_DEMON, (RemoveCounters(None),)))
+# とけいウサギ【魔法】マジッククロック:魔力〔青〕を手に入れる。
+register_magic("FC-006", Effect(NONE, (GainMana("blue"),)))
+# バハン【魔法】ニョロニャーン:魔力〔赤〕を手に入れる。
+register_magic("FC-007", Effect(NONE, (GainMana("red"),)))
+# シーサー【魔法】スクカジャ:好きな仲魔１体のアタックを＋２０する。
+register_magic("FC-009", Effect(ANY_DEMON, (ModStat(attack=20),)))
+# プチフロスト【魔法】ブフ:好きな仲魔1体に水のダメージ10点を与える。
+register_magic("FC-010", Effect(ANY_DEMON, (Damage("water", 10),)))
+# サラマンダー【魔法】アギ:好きな仲魔1体に熱のダメージ10点を与える。
+register_magic("FC-011", Effect(ANY_DEMON, (Damage("heat", 10),)))
+
 # ---------------------------------------------------------------- 降魔
+
+# 魔伝復活(FC)
+# ハンマ:好きな仲魔１体を聖のダメージで気絶させる。
+register_spell("FC-025", Effect(ANY_DEMON, (FaintTarget("holy"),)))
+# マハンマ:好きなマスター１人の仲魔全部を聖のダメージで気絶させる。ただし得点にはならない。
+register_spell("FC-026", Effect(ANY_PLAYER, (FaintAll("holy"),)))
+# ジバク:自分の仲魔１体をトラッシュして好きな仲魔１体を気絶させる。両方とも得点にはならない。
+register_spell("FC-027", Effect(ANY_DEMON, (Sacrifice(), FaintTarget(None, score=False))))
+# バトルジャンキーズ:好きなマッカ１つをトラッシュに送る。
+register_spell("FC-028", Effect(ANY_MACCA, (TrashTarget(),)))
+# ワラ人形:自分を含め全部の魔石をトラッシュに送る。
+register_spell("FC-029", Effect(NONE, (TrashSources("魔石"),)))
+# 地返しの玉:好きな仲魔１体を縦にする。
+register_spell("FC-030", Effect(ANY_DEMON, (SetStatus(READY),)))
+# ジオ:好きな仲魔１体に風のダメージ10点を与える。
+register_spell("FC-031", Effect(ANY_DEMON, (Damage("wind", 10),)))
+# タルンダ:好きな仲魔１体のアタックを－３０する。
+register_spell("FC-032", Effect(ANY_DEMON, (ModStat(attack=-30),)))
+# スクンダ:好きな仲魔1体のアタックを－２０する。
+register_spell("FC-033", Effect(ANY_DEMON, (ModStat(attack=-20),)))
+# ハマ:ダイスを振り4、5、6が出たら好きな仲魔１体を聖のダメージで気絶させる。
+register_spell("FC-034", Effect(ANY_DEMON, (Dice((4, 5, 6), (FaintTarget("holy"),)),)))
+# ジオンガ:好きな仲魔１体に風のダメージ30点を与える。
+register_spell("FC-035", Effect(ANY_DEMON, (Damage("wind", 30),)))
 
 # イニシエの言葉:ダイスを振り１、３、５が出たら好きなマスター１人の仲魔全部を気絶させる。２、４、６なら自分の仲魔全部を気絶させる。ただし得点にはならない。
 register_spell("FD-085", Effect(ANY_PLAYER, (Dice((1, 3, 5), (FaintAll(None),), (FaintAll(None, "self"),)),)))
@@ -199,6 +241,11 @@ register_seal("FD-159", Effect(ANY_DEMON, (ModStat(hp=40),), TRIGGERS))
 # スモークボム:この戦闘中に起こったダメージ、得点、必殺を全部無効にする。
 register_seal("FD-160", Effect(NONE, (NullifyBattle(),), ("attack", "counter", "end_turn")))
 
+# コールドスリープ:好きな仲魔１体を眠らせる。(眠りはカードを逆さにする)
+register_seal("FC-041", Effect(ANY_DEMON, (SetStatus(ASLEEP),), TRIGGERS))
+# アタックカプセル:好きな仲魔１体のアタックを＋６０する。
+register_seal("FC-042", Effect(ANY_DEMON, (ModStat(attack=60),), TRIGGERS))
+
 # ---------------------------------------------------------------- 【必殺】
 
 # フェンリル:ダイスを振り、出た目×10がアタックになる。
@@ -216,24 +263,47 @@ register_finisher("FD-040", DiceBonus((1, 3, 5), 20))
 # いっすんぼうし / マンドレイク:ダイスを振り1、3、5が出たら、アタックを＋１０する。
 register_finisher("FD-046", DiceBonus((1, 3, 5), 10))
 register_finisher("FD-083", DiceBonus((1, 3, 5), 10))
-# エンゼル / ヴァーチャー / バステト:相手が闇ならアタックを＋３０する。
-for _cid in ("FD-044", "FD-073", "FD-077"):
+# エンゼル / ヴァーチャー / バステト / ケツアルカトル / ペガサス / タタリモッケ:相手が闇ならアタックを＋３０する。
+for _cid in ("FD-044", "FD-073", "FD-077", "FC-008", "FC-023", "FC-024"):
     register_finisher(_cid, BonusIf("dark", 30))
-# コアクマ / デュナミス / アヌビス:相手が聖ならアタックを＋３０する。
-for _cid in ("FD-051", "FD-060", "FD-080"):
+# コアクマ / デュナミス / アヌビス / ヒポグリフ / シュラ:相手が聖ならアタックを＋３０する。
+for _cid in ("FD-051", "FD-060", "FD-080", "FC-018", "FC-022"):
     register_finisher(_cid, BonusIf("holy", 30))
+# オニ:ダメージカウンターを１つ乗せて、アタックを＋１０する。攻撃にしか使えない。１つのターンに何度でも使える。
+register_finisher("FC-003", CounterBonus(10))
 
-# ---------------------------------------------------------------- 回合開始時的效果與魔裝的持續效果
+# ---------------------------------------------------------------- 回合開始時的效果與魔裝的效果
 
 
-def _ankou(game, batch, player, d) -> None:
+def _ankou(game, batch, player, d, ctx) -> None:
     """アンクー:ターンの初めにダイスを振り1、2、3、4、5が出たら眠る。"""
     if game.roll(batch, player, d.uid) in (1, 2, 3, 4, 5) and d.status != ASLEEP:
         d.status = ASLEEP
         game.emit(batch, "demon_status", player=player, demon=d.uid, status=ASLEEP, by=d.uid)
 
 
+def _siren(game, batch, player, d, ctx) -> dict | None:
+    """セイレーン:ターンの初めにダイスを振り1、2、3が出たら、ダメージカウンターを２つ取る。取る数は1つでも良い。
+    このセイレーンにしか使えない。"""
+    if "roll" not in ctx:
+        ctx["roll"] = game.roll(batch, player, d.uid)
+    most = min(2, d.damage // COUNTER)
+    if ctx["roll"] not in (1, 2, 3) or most <= 0:
+        return None
+    if "count" not in ctx:
+        if most > 1:
+            return {"kind": "count", "player": player, "key": "count", "source": d.uid, "reason": "remove_counters",
+                    "min": 1, "max": most, "demon": d.uid}
+        ctx["count"] = 1
+    d.damage -= ctx["count"] * COUNTER
+    game.emit(batch, "damage_removed", player=player, demon=d.uid, amount=ctx["count"] * COUNTER, total=d.damage)
+    return None
+
+
 TURN_START["FD-006"] = _ankou
+TURN_START["FC-004"] = _siren
+# マジックの御香:魔装した仲魔を横にして好きな仲魔１体に水のダメージ１０点を与える。これは魔装した仲魔のマスターが使える。
+register_equip_magic("FC-036", Effect(ANY_DEMON, (Damage("water", 10),)))
 # ネクロマ:自分のトラッシュにある、好きな仲魔1体に魔装して場に出す。魔装を外された時は仲魔をトラッシュに戻すが、得点にはならない。
 EQUIP_FLAGS["FD-140"] = "necroma"
 # パララマ:ターンの初めに縦にできない。

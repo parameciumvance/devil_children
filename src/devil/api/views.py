@@ -51,6 +51,7 @@ def _player(game: Game, p: int, viewer: Viewer) -> dict:
         "trash": [_card(game, u) for u in ps.trash],
         "mana_up": [_card(game, u) for u in ps.mana_up],
         "mana_down": [_card(game, u) for u in ps.mana_down],
+        "pool": dict(ps.pool),          # 魔法產生、還沒用掉的魔力
         "battle": _demon(game, ps.battle) if ps.battle else None,
         "bench": [_demon(game, d) for d in ps.bench],
         "seal": seal,
