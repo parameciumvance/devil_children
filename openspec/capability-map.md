@@ -29,4 +29,4 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 | `card-effects` | 逐卡效果(魔法、必殺、結界、降魔、魔裝、封魔) | `openspec/specs/card-effects/spec.md` | `openspec/specs/card-effects/design.md` | FD-001–163、FC-001–042 全部已實作(205 張);FC 的解讀使用者已確認(2026-12-10,`docs/pending-decisions.md` N 節) |
 | `deck-builder` | 牌組構築(40 張以上、同名 ≤4、魔源不限)、瀏覽器儲存、牌組碼 | `openspec/specs/deck-builder/spec.md` | `openspec/specs/deck-builder/design.md` | 已完成構築頁、localStorage 儲存、牌組碼;建房可用自訂牌組 |
 | `online-room` | 房號約戰、token 身分、WebSocket 推送、斷線重連、棄權、計時與逾時代打、對手沒有回應的處理 | `openspec/specs/online-room/spec.md` | `openspec/specs/online-room/design.md` | 已完成房號約戰、推送、重連、連線狀態、棄權、閒置回收、計時與逾時代打、對手沒有回應的判定;觀戰、暱稱、回合總時限未做;尚未部署 |
-| `npc-opponent` | NPC 對手的決策 | `openspec/specs/npc-opponent/spec.md` | `openspec/specs/npc-opponent/design.md` | 已完成一步前瞻的 NPC 與 NPC 房(沒有難度分級) |
+| `npc-opponent` | NPC 對手的決策 | `openspec/specs/npc-opponent/spec.md` | `openspec/specs/npc-opponent/design.md` | 已完成一步前瞻的 NPC 與 NPC 房(沒有難度分級;會用魔法得到的魔力、オニ的次數) |

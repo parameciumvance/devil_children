@@ -16,6 +16,7 @@ EPS = 0.01              # 非收尾的行動至少要比直接收尾好這麼多
 DICE_SAMPLES = 3        # 會擲骰的指令取幾次平均
 OPTION_CAP = 40         # 一次決策最多評估幾個非收尾的指令
 NESTED_CAP = 8          # 複本中自己的選擇最多比較幾個選項
+FOLLOW_CAP = 12         # 得到魔力之後,最多再試幾個接著做的行動
 TERMINAL = ("attack", "end_turn")
 
 
@@ -53,9 +54,37 @@ def _value(game: Game, me: int, cmd: dict, rng: random.Random) -> float:
         events += _resolve(sim, me, depth=2)
         if i == 0 and any(e["type"] == "dice_rolled" for e in events):
             runs = DICE_SAMPLES
-        total += _project(sim, me)
+        value = _project(sim, me)
+        if _pool_total(sim, me) > _pool_total(game, me):
+            value = max(value, _follow_up(sim, me))
+        total += value
         i += 1
     return total / runs
+
+
+def _pool_total(game: Game, me: int) -> int:
+    return sum(game.state.players[me].pool.values())
+
+
+def _follow_up(sim: Game, me: int) -> float:
+    """剛得到魔力(魔力池)時:魔力在回合結束就消失,收尾的投影看不到它的用處。
+    再往下試一步「用掉這些魔力的行動」(最多 FOLLOW_CAP 個),取最好的投影值。
+    只算有用到魔力的行動:不需要魔力的行動不用先使用魔法也能做,算進來會讓魔法搭便車。"""
+    st = sim.state
+    if st.phase == "game_over" or st.turn_player != me or st.pending is not None:
+        return -WIN * 2
+    best, tried = -WIN * 2, 0
+    for c in legal_commands(sim):
+        if c["type"] in TERMINAL or tried >= FOLLOW_CAP:
+            continue
+        tried += 1
+        s = clone(sim, sim.rng)
+        apply(s, c)
+        if _pool_total(s, me) >= _pool_total(sim, me):
+            continue
+        _resolve(s, me, depth=1)
+        best = max(best, _project(s, me))
+    return best
 
 
 def _project(sim: Game, me: int) -> float:
@@ -149,6 +178,8 @@ def _default_answer(sim: Game, p: dict, options: list[dict]) -> dict:
         return dict(base, use=False)
     if kind == "retarget":                                          # 對象消失:改選第一個可以選的
         return next((c for c in options if c.get("use")), options[0])
+    if kind == "count" and p.get("reason") == "finisher_counters":
+        return _best_for_chooser(sim, p, options)
     if kind == "count":
         return dict(base, count=p["max"])
     if kind == "cards" and p["reason"] in ("discard", "forced_discard"):
@@ -157,3 +188,17 @@ def _default_answer(sim: Game, p: dict, options: list[dict]) -> dict:
             return 3 if card.type == "source" else 1 + card.cost.total
         return dict(base, cards=sorted(p["candidates"], key=worth)[:p["min"]])
     return options[0]
+
+
+def _best_for_chooser(sim: Game, p: dict, options: list[dict]) -> dict:
+    """オニ放幾個傷害標示:「取最大」會讓オニ自己氣絕。改成逐一試跑,
+    取被問的玩家自己評估最好的(戰鬥裡其餘的選擇用預設答法)。"""
+    best, best_value = options[0], None
+    for c in options:
+        s = clone(sim, sim.rng)
+        apply(s, c)
+        _resolve(s, p["player"], depth=0)
+        v = evaluate(s, p["player"])
+        if best_value is None or v > best_value:
+            best, best_value = c, v
+    return best
