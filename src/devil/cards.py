@@ -67,6 +67,7 @@ class Deck:
     id: str
     name: str
     cards: tuple[tuple[str, int], ...]
+    order: int = 0          # 預組在選單中的順序(由小到大);自訂牌組不用
 
     def card_ids(self) -> list[str]:
         """展開成逐張卡號的清單(依定義順序)。"""
@@ -192,9 +193,10 @@ def validate_deck(deck: Deck, cards: dict[str, CardDef]) -> list[str]:
 def load_decks(directory: Path = DATA_DIR / "decks") -> dict[str, Deck]:
     cards = load_cards()
     decks: dict[str, Deck] = {}
-    for file in sorted(directory.glob("*.json")):
-        raw = json.loads(file.read_text(encoding="utf-8"))
-        deck = Deck(raw["id"], raw["name"], tuple((c["id"], c["count"]) for c in raw["cards"]))
+    raws = [json.loads(f.read_text(encoding="utf-8")) | {"_file": f} for f in sorted(directory.glob("*.json"))]
+    for raw in sorted(raws, key=lambda r: (r["order"], r["_file"].name)):     # 依 order 排列,同序時依檔名
+        file = raw["_file"]
+        deck = Deck(raw["id"], raw["name"], tuple((c["id"], c["count"]) for c in raw["cards"]), raw["order"])
         problems = validate_deck(deck, cards)
         if problems:
             raise CardDataError(f"預組 {file.name} 不合法:" + ";".join(problems))

@@ -1,6 +1,7 @@
 {
  "id": "trial-heat",
- "name": "熱之試煉",
+ "name": "入門・熱之試煉",
+ "order": 10,
  "cards": [
   {
    "id": "FD-050",

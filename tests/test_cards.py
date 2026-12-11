@@ -111,3 +111,24 @@ def test_names_use_taiwan_release_names():
     assert cards["FD-002"].effect_zh.startswith("【魔法】ジゴクノゴウカ\n")        # 沒有同名的卡:維持日文
     assert cards["FD-089"].effect_zh == "把任意 1 張紅寶石送進墓地。"
     assert cards["FD-038"].effect_zh.endswith("只能對這隻水精靈使用。")
+
+
+PRESET_ORDER = ["trial-heat", "trial-water-wind", "attr-heat", "attr-water", "attr-wind", "attr-holy", "attr-dark"]
+
+
+def test_preset_order_and_names():
+    decks = load_decks()
+    assert list(decks) == PRESET_ORDER
+    assert decks["trial-heat"].name == "入門・熱之試煉"
+    assert decks["trial-water-wind"].name == "入門・水風之試煉"
+    assert [decks[f"attr-{a}"].name for a in ("heat", "water", "wind", "holy", "dark")] == [
+        "熱之魔道", "水之魔道", "風之魔道", "聖之魔道", "闇之魔道"]
+
+
+@pytest.mark.parametrize("attribute", ["heat", "water", "wind", "holy", "dark"])
+def test_attribute_preset_is_mostly_its_attribute(attribute):
+    cards = load_cards()
+    ids = load_decks()[f"attr-{attribute}"].card_ids()
+    demons = [cards[i] for i in ids if cards[i].type == "demon"]
+    assert len(demons) >= 12
+    assert sum(d.attribute == attribute for d in demons) * 4 >= len(demons) * 3

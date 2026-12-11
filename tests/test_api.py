@@ -117,7 +117,10 @@ def test_events_log(client):
 
 
 def test_decks_and_cards(client):
-    decks = {d["id"]: d for d in client.get("/api/decks").json()}
+    listed = client.get("/api/decks").json()
+    assert [d["id"] for d in listed] == ["trial-heat", "trial-water-wind", "attr-heat", "attr-water", "attr-wind",
+                                         "attr-holy", "attr-dark"]                 # 入門組在前:首頁的預設
+    decks = {d["id"]: d for d in listed}
     assert decks["trial-heat"]["count"] == 40 and decks["trial-water-wind"]["count"] == 40
     cards = {c["id"]: c for c in client.get("/api/cards").json()}
     assert cards["FD-053"]["cost"] == {"red": 1, "blue": 0, "white": 1} and cards["FD-053"]["name_ja"] == "ミズチ"
