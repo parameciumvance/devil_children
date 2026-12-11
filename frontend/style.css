@@ -356,6 +356,7 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
 .builder-status.bad { background: #3d1c1c; color: #ffc9c9; }
 .builder-group { margin: 8px 0 2px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
 .builder-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 13px; }
+.builder-row .card.thumb { --card-w: 40px; --card-h: 58px; flex: none; cursor: zoom-in; }
 .builder-row .n { width: 28px; color: var(--accent); font-weight: 700; }
 .builder-row .nm { flex: 1; cursor: zoom-in; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 800px) {

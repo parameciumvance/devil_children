@@ -204,7 +204,10 @@ const Builder = {
       return [el("div", { class: "builder-group" }, `${TYPE[t]} ${deckTotal(list)}`),
         ...list.map((c) => {
           const def = CARDS[c.id];
+          const thumb = cardImg(c.id, "thumb");
+          thumb.addEventListener("click", () => zoomCard(c.id));
           return el("div", { class: "builder-row", "data-card": c.id },
+            thumb,
             el("span", { class: "n" }, `×${c.count}`),
             el("span", { class: "nm", title: `${def.id} ${def.name_ja}`, onclick: () => zoomCard(c.id) }, def.name_zh),
             el("button", { class: "mini", onclick: () => this.add(c.id, -1) }, "−"),
