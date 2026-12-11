@@ -1,6 +1,7 @@
 {
  "id": "trial-water-wind",
- "name": "水風之試煉",
+ "name": "入門・水風之試煉",
+ "order": 20,
  "cards": [
   {
    "id": "FD-061",

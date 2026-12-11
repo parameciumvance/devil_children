@@ -1,0 +1,83 @@
+{
+ "id": "attr-holy",
+ "name": "聖之魔道",
+ "order": 60,
+ "cards": [
+  {
+   "id": "FC-023",
+   "count": 1
+  },
+  {
+   "id": "FD-077",
+   "count": 2
+  },
+  {
+   "id": "FD-044",
+   "count": 2
+  },
+  {
+   "id": "FD-073",
+   "count": 3
+  },
+  {
+   "id": "FC-008",
+   "count": 2
+  },
+  {
+   "id": "FD-078",
+   "count": 1
+  },
+  {
+   "id": "FD-008",
+   "count": 1
+  },
+  {
+   "id": "FD-019",
+   "count": 2
+  },
+  {
+   "id": "FD-042",
+   "count": 2
+  },
+  {
+   "id": "FC-034",
+   "count": 2
+  },
+  {
+   "id": "FC-025",
+   "count": 1
+  },
+  {
+   "id": "FD-110",
+   "count": 1
+  },
+  {
+   "id": "FD-138",
+   "count": 2
+  },
+  {
+   "id": "FD-148",
+   "count": 1
+  },
+  {
+   "id": "FD-157",
+   "count": 2
+  },
+  {
+   "id": "FD-159",
+   "count": 1
+  },
+  {
+   "id": "FD-162",
+   "count": 9
+  },
+  {
+   "id": "FD-163",
+   "count": 4
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}
