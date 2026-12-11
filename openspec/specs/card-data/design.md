@@ -11,10 +11,11 @@
     - 核對結果(2026-12-08):使用者看完 109 張(逐張 69、屬性圖示 77),全部正確、待修清單是空的;163 張都是 `verified: true`(`image` 109、`official` 54)。交涉、合體卡左下的彩色箭頭 / 方塊圖示與沒有圖示的魔裝,確認記為無屬性。之後新增或修改卡片資料時,該卡要重新核對(從 `card_review.json` 的清單移除)。
     - FC 的核對結果(2026-12-10,change `add-fc-cards`):使用者看完 25 張(逐張 7:FC-001、002、003、004、006、007、010;屬性圖示 18:FC-025–042),待修清單是空的;205 張都是 `verified: true`(`image` 134、`official` 71)。
     - 卡圖只有 352×512(megatenwiki 的掃描,Google Drive 的原檔也是這個大小),效果文的小字放大後仍然模糊;逐張核對時效果文主要靠官方卡表的佐證。
-- `src/devil/cards.py` 的 `load_cards()` / `load_decks()` 載入並驗證,結果快取;`validate_deck()` 回傳問題清單,供引擎開局與之後的牌組構築使用。
+- `src/devil/cards.py` 的 `load_cards()` / `load_decks()` 載入並驗證,結果快取;`validate_deck()` 回傳問題清單 `[{key, params}]`(`deck.unknown_card`、`deck.bad_count`、`deck.too_many_copies`、`deck.too_few`;同名卡以 `name_ja` 表示),說明由前端依目前語言組成,`problem_message()` 是伺服器端的繁中退路。
 - 卡片範圍:降魔殿是 FD-001–FD-163(163 張)加 FC-001–FC-042(42 張)。OCR 資料把 FC 標成「魔殿復活」,但卡圖放在降魔殿資料夾,以使用者確認為準。FD 與 FC 都已收錄(205 張);最終支援全部系列。
-- `name_zh` 沿用台灣代理版的卡名(Project Decision,使用者 2026-11-23):`data/names_zh.json` 是從代理版卡表(「第一系列基本包&補充包、第二系列補充包」的 FD / FC / SD 清單,照片在 Google Drive 的 `DevilChildrenTCG/chinese/`)轉錄的卡號 → 卡名對照,`tools/translate_effects.py` 把它寫進 `cards.json`。介面(盤面提示、行動記錄、卡片詳細、構築頁)顯示 `name_zh`,日文名附在旁邊;引擎與同名卡判定仍用 `name_ja`。卡表上沒有魔法名,所以仲魔的魔法名只有在和某張降魔卡同名時(例如アギラオ = FD-116 灼熱之炎)才換成代理版卡名,其餘維持日文。
-- `effect_zh` 由 `tools/translate_effects.py` 以規則式替換從 `effect_ja` 產生(整句對照,數字與屬性帶入);有沒譯到的假名就報錯,所以新增卡片後要重跑並補規則。使用者回報譯文不順時改腳本裡的規則再重跑,不要直接改 `cards.json`。對戰畫面與構築頁的卡片詳細先顯示中譯,下面以較淡的字附原文。
+- 顯示用的卡片文字(change `i18n-foundation`,2026-12-11)放在 `data/cards.<lang>.json`(卡號 → `{name, effect, magic, race}`,依卡號排序),`cards.json` 只留日文權威資料;由 `GET /api/card-text/{lang}` 提供(`load_card_text()`),不把 `data/` 掛成靜態目錄。目前只有 `cards.zh-TW.json`。
+- 繁中卡名沿用台灣代理版的卡名(Project Decision,使用者 2026-11-23):`data/names_zh.json` 是從代理版卡表(「第一系列基本包&補充包、第二系列補充包」的 FD / FC / SD 清單,照片在 Google Drive 的 `DevilChildrenTCG/chinese/`)轉錄的卡號 → 卡名對照,`tools/translate_effects.py` 把它寫進 `cards.zh-TW.json` 的 `name`。介面(盤面提示、行動記錄、卡片詳細、構築頁)顯示目前語言的卡名,日文名附在旁邊;引擎與同名卡判定仍用 `name_ja`。卡表上沒有魔法名,所以仲魔的魔法名只有在和某張降魔卡同名時(例如アギラオ = FD-116 灼熱之炎)才換成代理版卡名,其餘維持日文。
+- 繁中效果文(`cards.zh-TW.json` 的 `effect`)由 `tools/translate_effects.py` 以規則式替換從 `effect_ja` 產生(整句對照,數字與屬性帶入);有沒譯到的假名就報錯,所以新增卡片後要重跑並補規則。使用者回報譯文不順時改腳本裡的規則再重跑,不要直接改 `cards.zh-TW.json`。FC 卡原本有 9 張手寫的譯文,i18n-foundation 補了規則後全部由工具產生;唯一的字面差異是 FC-030 地返しの玉「轉為直立」→「轉回直立」(與 FD 一致,使用者 2026-12-11 合併時未提異議)。`magic` 是與降魔卡同名時換成代理版卡名的魔法名,`race` 維持日文;畫面目前仍顯示日文魔法名,`magic` 留給之後的語言使用。對戰畫面與構築頁的卡片詳細先顯示中譯,下面以較淡的字附原文。
 - 卡圖由 `tools/sync_card_images.py` 依 `download_manifest.csv` 複製到 `frontend/assets/cards/`(git 忽略)。
 
 ## 卡面圖示的讀法
@@ -60,3 +61,5 @@
 | 依屬性做五副屬性組、FD / FC 綜合、保留入門組並改名 | Project Decision(使用者 2026-12-10) | — |
 | 屬性組的名稱、id、`order` 欄位、主屬性四分之三、平衡目標兩兩 40–60% | Inferred(agent 2026-12-10) | 見 change `add-attribute-presets` 的 design.md |
 | 屬性組的卡表 | Pending Confirmation(agent 設計,待使用者看過) | 官方沒有屬性預組;K6 |
+| 卡片文字拆成 `cards.<lang>.json`,`cards.json` 只留日文權威資料 | Project Decision(使用者 2026-12-11,選項 A) | 與 gash 一致;譯文只供閱讀的規則落實在檔案結構 |
+| 卡片文字用 API 提供,不掛 `data/` | Inferred(agent 2026-12-11) | `data/` 有核對記錄等不需要公開的檔 |
