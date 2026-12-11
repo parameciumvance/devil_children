@@ -10,7 +10,7 @@ import random
 from collections import Counter
 from itertools import combinations, islice
 
-from ..cards import CardDef, Deck, Mana, load_cards, validate_deck
+from ..cards import CardDef, Deck, Mana, load_cards, problem_message, validate_deck
 from .effects import EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SEALS, SPELLS, TURN_START, equip_flag
 from .effects.nodes import PUSHED
 from .effects.registry import NO_TARGET, PLAYER, SELF
@@ -36,7 +36,8 @@ def new_game(decks: tuple[list[str], list[str]], seed: int | None = None,
     for p, ids in enumerate(decks):
         problems = validate_deck(Deck(f"p{p}", "", tuple(Counter(ids).items())), db)
         if problems:
-            raise IllegalCommand("deck.invalid", f"玩家 {p}:" + ";".join(problems))
+            raise IllegalCommand("deck.invalid", f"玩家 {p}:" + ";".join(map(problem_message, problems)),
+                                 {"player": p, "problems": problems})
     rng = random.Random(seed)
     cards: dict[int, CardInst] = {}
     players = [PlayerState(), PlayerState()]
@@ -120,18 +121,18 @@ def _submit(game: Game, batch: list[dict], command: dict) -> None:
     ctype = command.get("type")
     if st.pending is not None:
         if player != st.pending["player"]:
-            raise IllegalCommand("turn.not_yours", "現在等待另一位玩家的選擇")
+            raise IllegalCommand("turn.not_yours", "現在等待另一位玩家的選擇", reason="awaiting")
         if ctype != "choose":
             raise IllegalCommand("pending.required", "要先完成目前的選擇")
         _choose(game, command)
     else:
         if player != st.turn_player:
-            raise IllegalCommand("turn.not_yours", "不是你的回合")
+            raise IllegalCommand("turn.not_yours", "不是你的回合", reason="turn")
         if ctype == "choose":
             raise IllegalCommand("pending.none", "目前沒有等待中的選擇")
         handler = ACTIONS.get(ctype)
         if handler is None:
-            raise IllegalCommand("command.unknown", f"未知的指令 {ctype!r}")
+            raise IllegalCommand("command.unknown", f"未知的指令 {ctype!r}", {"type": ctype})
         if st.must_place_source and ctype != "place_source":
             raise IllegalCommand("first_turn.source_first", "先攻方第 1 回合要先放置魔源")
         handler(game, batch, player, command)
@@ -159,7 +160,7 @@ def _choose(game: Game, cmd: dict) -> None:
     st = game.state
     p = st.pending
     kind = p["kind"]
-    bad = IllegalCommand("choice.invalid", "不是可以選的選項")
+    bad = IllegalCommand("choice.invalid", "不是可以選的選項", reason="option")
     if kind == "cards":
         value = cmd.get("cards")
         if (not isinstance(value, list) or len(set(value)) != len(value)
@@ -365,14 +366,14 @@ def _from_hand(game: Game, player: int, uid, card_type: str) -> CardDef:
         raise IllegalCommand("card.not_in_hand", "手牌中沒有這張卡")
     card = game.card(uid)
     if card.type != card_type:
-        raise IllegalCommand("card.wrong_type", f"這張卡不是{card_type}")
+        raise IllegalCommand("card.wrong_type", f"這張卡不是{card_type}", {"expected": card_type})
     return card
 
 
 def _own_demon(game: Game, player: int, uid) -> Demon:
     found = game.find_demon(uid)
     if found is None or found[0] != player:
-        raise IllegalCommand("target.invalid", "目標必須是自己場上的仲魔")
+        raise IllegalCommand("target.invalid", "目標必須是自己場上的仲魔", reason="own_demon")
     return found[1]
 
 
@@ -552,14 +553,14 @@ def _equip(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     if EQUIP_FLAGS.get(card.id) == "necroma":
         # ネクロマ:裝在自己墓地的一隻仲魔上,把牠放到場上(target 是墓地中的卡,zone 是要放的區域)
         if target not in _necroma_targets(game, player):
-            raise IllegalCommand("target.invalid", "目標必須是自己墓地中的仲魔")
+            raise IllegalCommand("target.invalid", "目標必須是自己墓地中的仲魔", reason="own_trash_demon")
         _check_zone(ps, zone)
         action = "necroma"
     else:
         if zone is not None:
-            raise IllegalCommand("target.invalid", "這張魔裝不能指定區域")
+            raise IllegalCommand("target.invalid", "這張魔裝不能指定區域", reason="no_zone")
         if game.find_demon(target) is None:
-            raise IllegalCommand("target.invalid", "目標必須是場上的仲魔")
+            raise IllegalCommand("target.invalid", "目標必須是場上的仲魔", reason="field_demon")
         action = "equip"
     pay(game, batch, player, card.cost, cmd.get("payment"))
     _play(game, batch, player, action, uid, "equip", target=target, zone=zone)
@@ -706,7 +707,7 @@ def _check_effect(game: Game, effect, ctx: dict, source: Demon | None = None) ->
     spec = effect.target
     cands = spec.candidates(game, ctx["player"], source)
     if spec.empty_no_effect and not cands:
-        raise IllegalCommand("spell.no_effect", "沒有可以作用的對象")
+        raise IllegalCommand("spell.no_effect", "沒有可以作用的對象", reason="no_target")
     field = {NO_TARGET: None, PLAYER: "target_player"}.get(spec.kind, "target")
     if effect.late_target and not ctx.get("late_done"):
         field = None                    # 使用時不指定對象;有沒有可以選的對象由擲骰的節點檢查
@@ -714,11 +715,11 @@ def _check_effect(game: Game, effect, ctx: dict, source: Demon | None = None) ->
         value = ctx[f]
         if f == field:
             if value not in cands:
-                raise IllegalCommand("target.invalid", "不是這個效果能指定的目標")
+                raise IllegalCommand("target.invalid", "不是這個效果能指定的目標", reason="not_allowed")
         elif value is not None:
-            raise IllegalCommand("target.invalid", "這個效果不能指定這種目標")
+            raise IllegalCommand("target.invalid", "這個效果不能指定這種目標", reason="wrong_kind")
     if ctx["attack_target"] is not None and not any(getattr(s, "uses_attack_target", False) for s in effect.steps):
-        raise IllegalCommand("target.invalid", "這個效果不會發動攻擊")
+        raise IllegalCommand("target.invalid", "這個效果不會發動攻擊", reason="no_attack")
     if _magic_blocked(game, ctx):
         return                  # 會被結界擋下:使用合法,不看效果本身能不能作用
     for step in effect.steps:
@@ -847,7 +848,7 @@ def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     card = _from_hand(game, player, uid, "spell")
     effect = SPELLS.get(card.id)
     if effect is None:
-        raise IllegalCommand("effect.unsupported", "這張降魔的效果尚未支援")
+        raise IllegalCommand("effect.unsupported", "這張降魔的效果尚未支援", reason="spell")
     ctx = _spell_ctx(game, player, uid, cmd)
     _pay_then_check(game, batch, player, effect, ctx, card.cost, cmd.get("payment"))
     ps.hand.remove(uid)
@@ -895,17 +896,17 @@ def _use_magic(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         card_id = game.cards[equip].card_id if equip in d.equips else None
         effect = EQUIP_MAGIC.get(card_id)
         if effect is None:
-            raise IllegalCommand("magic.none", "這隻仲魔沒有裝著可以這樣使用的魔裝")
+            raise IllegalCommand("magic.none", "這隻仲魔沒有裝著可以這樣使用的魔裝", reason="equip")
         table, name, cost = "equip_magic", game.card(equip).name_ja, Mana()
         ctx = _equip_magic_ctx(game, player, equip, sel)
     else:
         card = game.face(d)
         ability = card.ability
         if ability is None or ability.kind != "magic":
-            raise IllegalCommand("magic.none", "這隻仲魔沒有魔法")
+            raise IllegalCommand("magic.none", "這隻仲魔沒有魔法", reason="magic")
         effect = MAGIC.get(card.id)
         if effect is None:
-            raise IllegalCommand("effect.unsupported", "這個魔法的效果尚未支援")
+            raise IllegalCommand("effect.unsupported", "這個魔法的效果尚未支援", reason="magic")
         table, card_id, name, cost = "magic", card.id, ability.name, ability.cost
     if d.status != READY:
         raise IllegalCommand("magic.not_ready", "橫置或沉睡的仲魔不能使用魔法")
@@ -988,15 +989,15 @@ def _choose_defender(opp: PlayerState, target) -> Demon | None:
     """一般攻擊規則的攻擊對象:對手交戰區優先;空著時要指定一隻備戰區仲魔;都沒有時直接攻擊(None)。"""
     if opp.battle is not None:
         if target not in (None, opp.battle.uid):
-            raise IllegalCommand("attack.target", "對手交戰區有仲魔時只能攻擊它")
+            raise IllegalCommand("attack.target", "對手交戰區有仲魔時只能攻擊它", reason="battle_first")
         return opp.battle
     if opp.bench:
         defender = next((d for d in opp.bench if d.uid == target), None)
         if defender is None:
-            raise IllegalCommand("attack.target", "對手交戰區沒有仲魔,要指定一隻備戰區仲魔")
+            raise IllegalCommand("attack.target", "對手交戰區沒有仲魔,要指定一隻備戰區仲魔", reason="need_bench")
         return defender
     if target is not None:
-        raise IllegalCommand("attack.target", "對手場上沒有仲魔")
+        raise IllegalCommand("attack.target", "對手場上沒有仲魔", reason="no_demon")
     return None
 
 

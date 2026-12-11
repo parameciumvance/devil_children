@@ -50,6 +50,7 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #home h1 { margin-bottom: 0; }
 #home-emblem { display: block; width: 128px; height: 128px; margin-bottom: 12px; filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
 #home .sub { color: var(--muted); }
+#home-lang { position: absolute; top: 12px; right: 16px; }      /* 語言選單:首頁右上角 */
 .deck-pick { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
 .deck-pick label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .home-buttons { display: flex; gap: 12px; }
@@ -328,6 +329,7 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #builder { padding: 12px 16px; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
 #builder[hidden] { display: none; }
 .builder-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.builder-bar .lang-select { margin-left: auto; }
 .builder-bar input, .builder-bar select, .builder-filters input {
   background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit;
 }

@@ -289,3 +289,43 @@ def test_frontend_is_always_revalidated(client):
     assert res.status_code == 200 and res.headers["cache-control"] == "no-cache"
     again = client.get("/app.js", headers={"If-None-Match": res.headers["etag"]})
     assert again.status_code == 304
+
+
+def test_invalid_deck_error_has_structured_params(client):
+    deck = {"cards": [{"id": "FD-053", "count": 5}, {"id": "FD-162", "count": 40}]}
+    body = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat", deck]}).json()
+    assert body["code"] == "deck.invalid" and body["message"]
+    assert body["params"] == {"player": 1, "problems": [
+        {"key": "deck.too_many_copies", "params": {"name_ja": "ミズチ", "count": 5, "max": 4}}]}
+
+
+def test_error_response_always_has_params(client):
+    body = next(b for b in (create(client, seed=s) for s in range(50)) if b["state"]["pending"] is None)
+    res = client.post(f"/api/rooms/{body['code']}/commands", json={"command": {"type": "no_such"}},
+                      headers={"X-Player-Token": body["player_tokens"][body["state"]["awaited"]]})
+    assert res.status_code == 400
+    assert res.json()["code"] == "command.unknown" and res.json()["params"] == {"type": "no_such"}
+    assert res.json()["reason"] is None
+    res = client.get("/api/rooms/NOPE/state")
+    assert res.status_code == 404 and res.json()["params"] == {}
+
+
+def test_error_reason_tells_messages_of_same_code_apart(client):
+    """同一個錯誤碼有幾種說明時,回應帶 reason(前端依 error.<code>.<reason> 查表)。"""
+    body = create(client)
+    other = 1 - body["state"]["awaited"]
+    res = client.post(f"/api/rooms/{body['code']}/commands", json={"command": {"type": "end_turn"}},
+                      headers={"X-Player-Token": body["player_tokens"][other]})
+    assert res.status_code == 400
+    assert res.json()["code"] == "turn.not_yours" and res.json()["reason"] in ("turn", "awaiting")
+    res = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat"]})
+    assert res.status_code == 422
+    assert (res.json()["code"], res.json()["reason"]) == ("deck.bad_request", "two_decks")
+
+
+def test_card_text_api(client):
+    text = client.get("/api/card-text/zh-TW").json()
+    assert text["FD-053"]["name"] == "水蛟龍" and len(text) == len(client.get("/api/cards").json())
+    assert "name_zh" not in client.get("/api/cards").json()[0]
+    res = client.get("/api/card-text/xx")
+    assert res.status_code == 404 and res.json()["code"] == "lang.not_found" and res.json()["params"] == {"lang": "xx"}

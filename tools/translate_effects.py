@@ -1,8 +1,11 @@
-"""更新 data/cards.json 的中文欄位(只供閱讀;實作一律以日文卡面為準)。
+"""產生繁中的卡片文字 data/cards.zh-TW.json(只供閱讀;實作一律以日文卡面為準)。
 
-- name_zh:台灣代理版的卡名,取自 data/names_zh.json(由代理版卡表轉錄)。
-- effect_zh:由 effect_ja 以規則式替換產生。用語依 AGENTS.md 的對照表;文中提到的卡名,以及與降魔卡同名的
+卡號 → {name, effect, magic, race}:
+- name:台灣代理版的卡名,取自 data/names_zh.json(由代理版卡表轉錄)。
+- effect:由 effect_ja 以規則式替換產生。用語依 AGENTS.md 的對照表;文中提到的卡名,以及與降魔卡同名的
   魔法名,換成代理版卡名;其他魔法名(代理版名稱不明)與種族維持日文。譯不完整(還有假名)時報錯。
+- magic:仲魔的魔法名(與降魔卡同名的換成代理版卡名,其餘維持日文);沒有魔法時為 null。
+- race:種族(維持日文)。
 
 新增卡片後重跑:.venv/bin/python tools/translate_effects.py
 """
@@ -15,13 +18,25 @@ from pathlib import Path
 
 PATH = Path(__file__).resolve().parents[1] / "data" / "cards.json"
 NAMES = PATH.with_name("names_zh.json")
-CARD_REFS = ["マグネタイト", "魔石", "ウィンディーネ", "プリンス"]     # 效果文中提到的卡名
+OUT = PATH.with_name("cards.zh-TW.json")
+CARD_REFS = ["マグネタイト", "魔石", "マッカ", "ウィンディーネ", "プリンス", "セイレーン"]     # 效果文中提到的卡名
 ATTR = "聖闇熱風水"
 WIDE = str.maketrans("０１２３４５６７８９＋－", "0123456789+-")
 
 # 整句對照(先比對);{…} 以正規表示式的群組帶入
 RULES: list[tuple[str, str]] = [
     (r"ダイスを振(?:り|って)(?P<f>[\d、]+)が出たら、?", r"擲骰,擲出 \g<f> 時,"),
+    # 魔伝復活(FC)
+    (r"ターンの初めに擲骰,擲出 (?P<f>[\d、]+) 時,ダメージカウンターを(?P<n>\d+)つ取る。",
+     r"回合開始時擲骰,擲出 \g<f> 時,取下 \g<n> 個傷害標示。"),
+    (r"このセイレーンにしか使えない。", "只能用在這隻セイレーン身上。"),
+    (r"ダメージカウンターを(?P<n>\d+)つ乗せて、アタックを(?P<a>[+-]\d+)する。", r"放上 \g<n> 個傷害標示,攻擊力 \g<a>。"),
+    (r"1つのターンに何度でも使える。", "1 個回合可以使用任意次數。"),
+    (r"自分の仲魔1体をトラッシュして好きな仲魔1体を気絶させる。", "把自己的 1 隻仲魔送進墓地,使任意 1 隻仲魔氣絕。"),
+    (r"両方とも得点にはならない。", "兩者都不算得點。"),
+    (r"魔装した仲魔を横にして好きな仲魔1体に(?P<a>[%s])のダメージ(?P<n>\d+)点を与える。" % ATTR,
+     r"把裝備的仲魔橫置,對任意 1 隻仲魔造成 \g<n> 點\g<a>屬性傷害。"),
+    (r"これは魔装した仲魔のマスターが使える。", "這由裝備的仲魔的魔力戰士使用。"),
     (r"(?P<f>[\d、]+)なら自分の仲魔全部を気絶させる。", r"擲出 \g<f> 時,自己的仲魔全部氣絕。"),
     (r"ターンの初めに擲骰,擲出 (?P<f>[\d、]+) 時,眠る。", r"回合開始時擲骰,擲出 \g<f> 時沉睡。"),
     (r"ダイスを振り、出た目×10がアタックになる。", "擲骰,點數 ×10 成為攻擊力。"),
@@ -79,9 +94,9 @@ RULES: list[tuple[str, str]] = [
     (r"自分のトラッシュから『(?P<r>[^』]+)』の仲魔1体を選び手札に戻す。", r"從自己的墓地選 1 隻種族『\g<r>』的仲魔放回手牌。"),
     (r"自分のトラッシュから好きな仲魔1体を手札に戻す。", "從自己的墓地把任意 1 隻仲魔放回手牌。"),
     (r"自分のトラッシュから好きな魔源を2つ選び手札に加える。", "從自己的墓地選任意 2 張魔源加入手牌。"),
-    (r"自分を含め全部の(?P<w>魔源|魔装|マグネタイト)をトラッシュに送る。", r"包含自己在內,把全部的\g<w>送進墓地。"),
+    (r"自分を含め全部の(?P<w>魔源|魔装|マグネタイト|魔石)をトラッシュに送る。", r"包含自己在內,把全部的\g<w>送進墓地。"),
     (r"好きな魔源1つを破壊する。", "破壞任意 1 張魔源。"),
-    (r"好きな(?P<w>マグネタイト|魔石|魔装)1つをトラッシュに送る。", r"把任意 1 張\g<w>送進墓地。"),
+    (r"好きな(?P<w>マグネタイト|魔石|魔装|マッカ)1つをトラッシュに送る。", r"把任意 1 張\g<w>送進墓地。"),
     (r"好きな魔装1つをカード所有者の手札に戻す。", "把任意 1 張魔裝放回所有者的手牌。"),
     (r"好きな仲魔1体をカード所有者の手札に戻す。", "把任意 1 隻仲魔放回所有者的手牌。"),
     (r"自分の仲魔1体をカード所有者の手札に戻す。", "把自己的 1 隻仲魔放回所有者的手牌。"),
@@ -110,6 +125,7 @@ RULES: list[tuple[str, str]] = [
     (r"この戦闘中に起こったダメージ、得点、必殺を全部無効にする。", "這場戰鬥中發生的傷害、得點、必殺全部無效。"),
     (r"魔力場からトラッシュに送って魔力〔白〕〔白〕〔白〕を手に入れる。", "從魔力場送進墓地,得到魔力〔白〕〔白〕〔白〕。"),
     (r"魔力場の上から下に移動して魔力〔(?P<c>赤|青)〕を手に入れる。", r"從上魔力場移到下魔力場,得到魔力〔\g<c>〕。"),
+    (r"魔力〔(?P<c>赤|青)〕を手に入れる。", r"得到魔力〔\g<c>〕。"),
     (r"【交渉】", "【交涉】"), (r"【合体】", "【合體】"), (r"魔装", "魔裝"), (r"〔赤〕", "〔紅〕"), (r"〔青〕", "〔藍〕"),
 ]
 KANA = re.compile(r"[ぁ-ゖァ-ヺ]")
@@ -121,7 +137,7 @@ def translate(text: str, keep: list[str]) -> str:
     for pattern, repl in RULES:
         out = re.sub(pattern, repl, out)
     rest = out
-    for name in keep + ["マグネタイト", "ウィンディーネ", "プリンス", "テンシ"]:
+    for name in keep + CARD_REFS + ["テンシ"]:
         rest = rest.replace(name, "")
     if KANA.search(rest):
         raise ValueError(f"還有沒譯到的日文:{out!r}")
@@ -141,21 +157,16 @@ def localize_names(zh: str, magic: str | None, by_ja: dict[str, str]) -> str:
 def main() -> None:
     cards = json.loads(PATH.read_text(encoding="utf-8"))
     names = json.loads(NAMES.read_text(encoding="utf-8"))
-    for card in cards:
-        card["name_zh"] = names[card["id"]]
-    by_ja = {card["name_ja"]: card["name_zh"] for card in cards}
-    for card in cards:
-        magic = card["ability"]["name"] if card.get("ability") and card["ability"].get("name") else None
+    by_ja = {card["name_ja"]: names[card["id"]] for card in cards}
+    out = {}
+    for card in sorted(cards, key=lambda c: c["id"]):
+        ability = card.get("ability") or {}
+        magic = ability.get("name") if ability.get("kind") == "magic" else None
         zh = translate(card["effect_ja"], [magic] if magic else []) if card["effect_ja"] else ""
-        zh = localize_names(zh, magic, by_ja)
-        # effect_zh 緊接在 effect_ja 後面
-        items = [(k, v) for k, v in card.items() if k != "effect_zh"]
-        i = [k for k, _ in items].index("effect_ja") + 1
-        items.insert(i, ("effect_zh", zh))
-        card.clear()
-        card.update(items)
-    PATH.write_text(json.dumps(cards, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"已更新 {sum(1 for c in cards if c['effect_zh'])} 張卡的 effect_zh", file=sys.stderr)
+        out[card["id"]] = {"name": names[card["id"]], "effect": localize_names(zh, magic, by_ja),
+                           "magic": by_ja.get(magic, magic) if magic else None, "race": card.get("race")}
+    OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"已寫出 {len(out)} 張卡的繁中文字到 {OUT.name}", file=sys.stderr)
 
 
 if __name__ == "__main__":
