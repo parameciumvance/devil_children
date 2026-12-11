@@ -193,9 +193,9 @@ const Anim = (() => {
     if (tokens) tokens.replaceWith(damageTokens(total));
     const stats = node.querySelector(".stats");
     if (!stats) return;
-    stats.textContent = `攻 ${d.attack} / HP ${d.hp - total}`;
-    if (total) stats.append(Object.assign(document.createElement("span"), { className: "dmg", textContent: `(傷 ${total})` }));
-    stats.append(` ・${d.score} 點`);
+    stats.textContent = t("ui.stats", { attack: d.attack, hp: d.hp - total });
+    if (total) stats.append(Object.assign(document.createElement("span"), { className: "dmg", textContent: t("ui.stats_damage", { n: total }) }));
+    stats.append(t("ui.stats_score", { n: d.score }));
   }
 
   async function hit(uid, text, cls, total) {
@@ -212,7 +212,7 @@ const Anim = (() => {
   async function nullified(uid) {
     const node = byUid(uid);
     if (!node) return;
-    await Promise.all([glow(node, "fx-barrier"), floatText(node, "無效", "nullify")]);
+    await Promise.all([glow(node, "fx-barrier"), floatText(node, t("anim.nullified"), "nullify")]);
   }
 
   async function banner(text) {
@@ -288,7 +288,7 @@ const Anim = (() => {
     score_gained: async (e) => {
       const node = anchor(`score-${e.player}`);
       if (!node) return;
-      node.textContent = `得點 ${e.total} / 20`;
+      node.textContent = t("ui.score", { score: e.total });
       await Promise.all([
         run(node, [{ transform: "none" }, { transform: "scale(1.5)" }, { transform: "none" }], ms("hit"), { fill: "none" }),
         floatText(node, `+${e.amount}`, "score"),
@@ -307,9 +307,9 @@ const Anim = (() => {
     equip_returned: (e) => glow(byUid(e.card)),
     effect_faint: async (e) => {
       const node = byUid(e.demon);
-      await Promise.all([glow(node), floatText(node, "氣絕", "dmg")]);
+      await Promise.all([glow(node), floatText(node, t("anim.faint"), "dmg")]);
     },
-    turn_started: (e) => banner(`第 ${e.turn} 回合 ・ 玩家 ${e.player + 1}`),
+    turn_started: (e) => banner(t("anim.turn", { turn: e.turn, player: t("ui.player_n", { n: e.player + 1 }) })),
     dice_rolled: (e) => dice(e.value),
     seal_flipped: async (e) => {
       await finishSpell();
@@ -321,15 +321,15 @@ const Anim = (() => {
     demon_trashed: (e) => STEPS.demon_fainted(e),
     stat_modified: (e) => {
       const f = (v) => (v > 0 ? `+${v}` : `${v}`);
-      const text = [e.attack ? `攻${f(e.attack)}` : "", e.hp ? `HP${f(e.hp)}` : ""].filter(Boolean).join(" ");
+      const text = [e.attack ? t("ui.mod.attack", { v: f(e.attack) }) : "", e.hp ? t("ui.mod.hp", { v: f(e.hp) }) : ""].filter(Boolean).join(" ");
       return Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), text, e.attack < 0 ? "dmg" : "heal")]);
     },
-    attack_set: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), `攻=${e.attack}`, "magic")]),
-    finisher_used: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), "必殺", "magic")]),
-    demon_taken: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), "交涉成功", "magic")]),
-    land_set: (e) => banner(`${ATTR[e.attribute]}ランド`),
-    spell_nullified: () => banner("降魔無效"),
-    battle_nullified: () => banner("戰鬥無效"),
+    attack_set: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), t("anim.attack_set", { attack: e.attack }), "magic")]),
+    finisher_used: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), t("ui.badge.finisher"), "magic")]),
+    demon_taken: (e) => Promise.all([glow(byUid(e.demon)), floatText(byUid(e.demon), t("anim.negotiated"), "magic")]),
+    land_set: (e) => banner(t("term.land", { attr: ATTR[e.attribute] })),
+    spell_nullified: () => banner(t("anim.spell_nullified")),
+    battle_nullified: () => banner(t("anim.battle_nullified")),
     counters_moved: (e) => Promise.all([hit(e.source, `+${e.amount}`, "heal", e.source_total), hit(e.demon, `−${e.amount}`, "dmg", e.total)]),
   };
 
@@ -455,7 +455,7 @@ const Anim = (() => {
       }
       await withLimit(finishSpell());
     } catch (err) {
-      console.error("動畫錯誤", err);
+      console.error("animation error", err);
     } finally {
       skip();
       skipping = false;
@@ -465,7 +465,7 @@ const Anim = (() => {
       try {
         if (before) await withLimit(flip(before));
       } catch (err) {
-        console.error("動畫錯誤", err);
+        console.error("animation error", err);
       }
       skip();
       skipping = false;

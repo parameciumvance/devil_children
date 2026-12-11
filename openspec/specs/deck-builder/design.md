@@ -2,7 +2,8 @@
 
 ## 結構
 
-- `frontend/decks.js`:`DeckStore`(localStorage)、`validateDeckCards`、`encodeDeck` / `decodeDeck`(純邏輯,不碰 DOM)與 `Builder`(構築頁的狀態與畫面)。依賴 `app.js` 的全域(`CARDS`、`PRESETS`、`el`、`cardImg`、`zoomCard`、`toast`、`show`、`refreshDeckSelects`)。
+- `frontend/decks.js`:`DeckStore`(localStorage)、`validateDeckCards`、`encodeDeck` / `decodeDeck`(純邏輯,不碰 DOM)與 `Builder`(構築頁的狀態與畫面)。依賴 `i18n.js` 的 `t`、`langSelect` 與 `app.js` 的全域(`CARDS`、`PRESETS`、`el`、`cardImg`、`cardName`、`presetName`、`zoomCard`、`toast`、`show`、`refreshDeckSelects`)。
+- `validateDeckCards` 回 `[{key, params}]`,與伺服器 `validate_deck` 的結構與 key 相同;`deckProblemText` 依目前語言組成說明(同名卡的 `name_ja` 換成目前語言的卡名)。
 - `index.html` 的 `#builder` 區塊由 `Builder.render()` 整個重畫;卡池另有 `renderPool()`,搜尋輸入時只重畫卡池(輸入框不會失去焦點)。
 - 伺服器端沒有牌組的儲存;開局時的檢查在 `api/app.py` 的 `_deck_ids`(見 battle-api design)。
 
@@ -18,8 +19,8 @@ localStorage["dc-decks"] = [{ id, name, cards: [{id: 卡號, count}], updated_at
 
 ## 畫面
 
-- 上方列:回首頁、牌組選單((新牌組)/ 已儲存的 / 從預組複製)、名稱、儲存、另存新牌組、刪除、匯出 / 匯入牌組碼。
-- 左:類型與屬性的篩選鈕、搜尋(卡號、日文名、中文名、種族、效果文)、卡池(依卡號排序);點卡加一張,右鍵或「詳」放大(放大檢視在卡圖旁列出資料與效果文,見 battle-ui design;構築頁看效果文靠它,使用者 2026-12-09 從三個方案中選的,沒有做常駐面板或滑鼠移入預覽);已在牌組中的卡加框並標張數。
+- 上方列:回首頁、牌組選單((新牌組)/ 已儲存的 / 從預組複製)、名稱、儲存、另存新牌組、刪除、匯出 / 匯入牌組碼、語言選單(靠右;有未儲存的變更時切換前先確認)。
+- 左:類型與屬性的篩選鈕、搜尋(卡號、日文卡名與效果文、目前語言的卡名與效果文、種族;`searchText()`)、卡池(依卡號排序);點卡加一張,右鍵或「詳」放大(放大檢視在卡圖旁列出資料與效果文,見 battle-ui design;構築頁看效果文靠它,使用者 2026-12-09 從三個方案中選的,沒有做常駐面板或滑鼠移入預覽);已在牌組中的卡加框並標張數。
 - 右:狀態列(合法時「共 N 張(合法)」,否則列出每一條違規)與依類型分組的清單:每列是卡圖縮圖(40×58,`cardImg(id, "thumb")`,點它或卡名開放大檢視)、張數、卡名、− / +(同名達 4 張時 + 停用)。縮圖放在列中、不改成格狀,保留張數與加減(change `builder-deck-thumbnails`,2026-12-11,Inferred);一副約 19 列,右欄要捲動。
 - 800px 以下改成上下排。
 - `#modal` 與 `#toast` 在 `index.html` 移到各區塊之外,構築頁也能用放大檢視與提示。

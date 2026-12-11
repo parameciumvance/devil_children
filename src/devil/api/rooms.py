@@ -26,10 +26,13 @@ def clock() -> float:
 
 
 class RoomError(Exception):
-    def __init__(self, status: int, code: str, message: str = ""):
+    def __init__(self, status: int, code: str, message: str = "", params: dict | None = None,
+                 reason: str | None = None):
         super().__init__(message or code)
         self.status = status
         self.code = code
+        self.params = params or {}
+        self.reason = reason
 
 
 @dataclass
@@ -94,7 +97,7 @@ class RoomStore:
     def create(self, mode: str, game: Game, npc: int | None = None) -> tuple[Room, list[str]]:
         """本機房發兩個 token(同一個畫面操作雙方);NPC 房只發真人那一個。"""
         if mode not in ("local", "npc"):
-            raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{mode}")
+            raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{mode}", {"mode": mode})
         self.cleanup_idle()
         room = Room(code=self._new_code(), mode=mode, game=game, npc=npc)
         seats = [p for p in (0, 1) if p != npc]

@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from ..cards import Deck, load_cards, load_decks, validate_deck
+from ..cards import CardDataError, Deck, load_card_text, load_cards, load_decks, problem_message, validate_deck
 from ..engine.effects import is_implemented
 from ..engine import IllegalCommand, awaited_player, forfeit, legal_commands, new_game, submit
 from ..npc import choose_command
@@ -44,12 +44,12 @@ store = RoomStore()
 
 @app.exception_handler(RoomError)
 async def _room_error(_request, exc: RoomError):
-    return JSONResponse({"code": exc.code, "message": str(exc)}, status_code=exc.status)
+    return JSONResponse({"code": exc.code, "reason": exc.reason, "message": str(exc), "params": exc.params}, status_code=exc.status)
 
 
 @app.exception_handler(IllegalCommand)
 async def _illegal(_request, exc: IllegalCommand):
-    return JSONResponse({"code": exc.code, "message": str(exc)}, status_code=400)
+    return JSONResponse({"code": exc.code, "reason": exc.reason, "message": str(exc), "params": exc.params}, status_code=400)
 
 
 class CreateRoom(BaseModel):
@@ -64,22 +64,23 @@ NPC_PLAYER = 1
 NPC_STEP_LIMIT = 300        # 一次請求內 NPC 最多連續下幾個指令(保底,正常遠低於此)
 
 
-def _deck_ids(spec: Any) -> list[str]:
+def _deck_ids(spec: Any, player: int = 0) -> list[str]:
     """把建房請求中的一副牌組展開成卡號清單;不合法時拋 RoomError。"""
     if isinstance(spec, str):
         presets = load_decks()
         if spec not in presets:
-            raise RoomError(422, "deck.not_found", f"不存在的預組:{spec}")
+            raise RoomError(422, "deck.not_found", f"不存在的預組:{spec}", {"deck": spec})
         return presets[spec].card_ids()
     cards = spec.get("cards") if isinstance(spec, dict) else None
     if not isinstance(cards, list) or not all(
             isinstance(c, dict) and isinstance(c.get("id"), str) and isinstance(c.get("count"), int)
             and not isinstance(c.get("count"), bool) for c in cards):
-        raise RoomError(422, "deck.bad_request", "自訂牌組須為 {cards: [{id, count}]}")
+        raise RoomError(422, "deck.bad_request", "自訂牌組須為 {cards: [{id, count}]}", reason="custom_format")
     deck = Deck("custom", str(spec.get("name") or "自訂牌組"), tuple((c["id"], c["count"]) for c in cards))
     problems = validate_deck(deck, load_cards())
     if problems:
-        raise RoomError(422, "deck.invalid", ";".join(problems))
+        raise RoomError(422, "deck.invalid", ";".join(map(problem_message, problems)),
+                        {"player": player, "problems": problems})
     return deck.card_ids()
 
 
@@ -146,6 +147,15 @@ def get_decks():
              "cards": [{"id": cid, "count": n} for cid, n in d.cards]} for d in load_decks().values()]
 
 
+@app.get("/api/card-text/{lang}")
+def get_card_text(lang: str):
+    """顯示用的卡片文字(卡名、效果譯文、魔法名、種族);只供閱讀,實作以日文卡面為準。"""
+    try:
+        return load_card_text(lang)
+    except CardDataError:
+        raise RoomError(404, "lang.not_found", f"沒有 {lang} 的卡片文字", {"lang": lang}) from None
+
+
 @app.get("/api/cards")
 def get_cards():
     return [dict(asdict(c), implemented=is_implemented(c)) for c in load_cards().values()]
@@ -154,18 +164,18 @@ def get_cards():
 @app.post("/api/rooms")
 def create_room(body: CreateRoom):
     if body.mode not in ("local", "npc", "online"):
-        raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{body.mode}")
+        raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{body.mode}", {"mode": body.mode})
     if body.mode == "online":
         if len(body.decks) != 1:
-            raise RoomError(422, "deck.bad_request", "線上房建房時須指定自己的一副牌組")
+            raise RoomError(422, "deck.bad_request", "線上房建房時須指定自己的一副牌組", reason="online_one")
         room, token = store.create_online(_deck_ids(body.decks[0]), body.timer_seconds)
         return {"code": room.code, "mode": room.mode, "player_tokens": [token], "seat": 0, "npc": None,
                 "join_url": f"/?room={room.code}", **_payload(room, 0, [])}
     if len(body.decks) != 2:
-        raise RoomError(422, "deck.bad_request", "須指定兩副牌組(玩家 1、玩家 2 / NPC)")
+        raise RoomError(422, "deck.bad_request", "須指定兩副牌組(玩家 1、玩家 2 / NPC)", reason="two_decks")
     if body.first_player not in (None, 0, 1):
-        raise RoomError(422, "room.bad_request", "first_player 須為 0 或 1")
-    game = new_game(tuple(_deck_ids(d) for d in body.decks), seed=body.seed, first_player=body.first_player)
+        raise RoomError(422, "room.bad_request", "first_player 須為 0 或 1", reason="first_player")
+    game = new_game(tuple(_deck_ids(d, i) for i, d in enumerate(body.decks)), seed=body.seed, first_player=body.first_player)
     npc = NPC_PLAYER if body.mode == "npc" else None
     room, tokens = store.create(body.mode, game, npc)
     viewer = room.viewer_of(tokens[0])
@@ -184,7 +194,7 @@ async def join_room(code: str, body: JoinBody):
     """以房號加入線上房;雙方到齊就開局(先攻隨機),並推送給已連線的建房者。"""
     room = store.get(code)
     if room.mode == "online" and len(room.player_tokens) < 2:
-        deck = _deck_ids(body.deck)                       # 牌組不合法時不佔座位
+        deck = _deck_ids(body.deck, 1)                       # 牌組不合法時不佔座位
     else:
         deck = []
     async with room.lock:
@@ -239,7 +249,7 @@ async def post_absence(code: str, body: AbsenceBody, x_player_token: str | None 
     player = room.player_of(x_player_token)
     viewer = room.viewer_of(x_player_token)
     if body.action not in ("end", "wait"):
-        raise RoomError(422, "room.bad_request", "action 須為 end 或 wait")
+        raise RoomError(422, "room.bad_request", "action 須為 end 或 wait", reason="absence_action")
     other = 1 - player
     async with room.lock:
         if room.mode != "online" or not room.unresponsive[other]:

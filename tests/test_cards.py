@@ -3,7 +3,8 @@ import json
 
 import pytest
 
-from devil.cards import DATA_DIR, CardDataError, Deck, Mana, load_cards, load_decks, parse_cards, validate_deck
+from devil.cards import (DATA_DIR, CardDataError, Deck, Mana, load_card_text, load_cards, load_decks, parse_cards,
+                         validate_deck)
 
 RAW = json.loads((DATA_DIR / "cards.json").read_text(encoding="utf-8"))
 
@@ -72,45 +73,69 @@ def test_preset_decks_are_legal(deck_id):
 
 
 def test_validate_deck_rules():
+    """問題是結構化的 {key, params};說明由前端依 key 組成。"""
     cards = load_cards()
     too_many = Deck("x", "x", (("FD-053", 5), ("FD-162", 35)))
-    assert validate_deck(too_many, cards) == ["水蛟龍(ミズチ): 5 張,同名卡最多 4 張"]
+    assert validate_deck(too_many, cards) == [
+        {"key": "deck.too_many_copies", "params": {"name_ja": "ミズチ", "count": 5, "max": 4}}]
     sources_unlimited = Deck("x", "x", (("FD-162", 40),))
     assert validate_deck(sources_unlimited, cards) == []
     small = Deck("x", "x", (("FD-162", 39),))
-    assert validate_deck(small, cards) == ["共 39 張,至少要 40 張"]
+    assert validate_deck(small, cards) == [{"key": "deck.too_few", "params": {"total": 39, "min": 40}}]
     unknown = Deck("x", "x", (("XX-001", 1), ("FD-162", 40)))
-    assert validate_deck(unknown, cards) == ["XX-001: 不存在的卡"]
+    assert validate_deck(unknown, cards) == [{"key": "deck.unknown_card", "params": {"card": "XX-001"}}]
+    zero = Deck("x", "x", (("FD-053", 0), ("FD-162", 40)))
+    assert validate_deck(zero, cards) == [{"key": "deck.bad_count", "params": {"card": "FD-053"}}]
+
+
+def test_cards_json_has_no_display_text():
+    """cards.json 只放日文權威資料;各語言的顯示文字在 cards.<lang>.json。"""
+    raw = json.loads((DATA_DIR / "cards.json").read_text(encoding="utf-8"))
+    assert not any("name_zh" in c or "effect_zh" in c for c in raw)
+
+
+def test_card_text_covers_every_card():
+    text = load_card_text("zh-TW")
+    cards = load_cards()
+    assert list(text) == sorted(cards)
+    for cid, card in cards.items():
+        t = text[cid]
+        assert set(t) == {"name", "effect", "magic", "race"}, cid
+        assert bool(t["effect"]) == bool(card.effect_ja), cid
+        assert (t["magic"] is not None) == bool(card.ability and card.ability.kind == "magic"), cid
+        assert t["race"] == card.race, cid                               # 繁中的種族維持日文
+    with pytest.raises(CardDataError):
+        load_card_text("xx")
 
 
 def test_every_effect_has_chinese_translation():
     """有效果文的卡都有中譯;中譯裡除了保留的名稱(代理版名稱不明的魔法名、種族)以外沒有日文假名。"""
     import re
     keep = ["テンシ"]
+    text = load_card_text("zh-TW")
     for card in load_cards().values():
-        assert bool(card.effect_zh) == bool(card.effect_ja), card.id
-        rest = card.effect_zh
+        rest = text[card.id]["effect"]
         for name in keep + ([card.ability.name] if card.ability and card.ability.name else []):
             rest = rest.replace(name, "")
-        assert not re.search(r"[ぁ-ゖァ-ヺ]", rest), (card.id, card.effect_zh)
-    assert load_cards()["FD-135"].effect_zh == "對任意 1 隻仲魔造成 10 點熱屬性傷害。"
+        assert not re.search(r"[ぁ-ゖァ-ヺ]", rest), (card.id, text[card.id]["effect"])
+    assert text["FD-135"]["effect"] == "對任意 1 隻仲魔造成 10 點熱屬性傷害。"
 
 
 def test_names_use_taiwan_release_names():
-    """name_zh 是台灣代理版卡表上的卡名;效果文中譯提到的卡名、與降魔同名的魔法名也用代理版卡名。"""
-    import json
+    """name 是台灣代理版卡表上的卡名;效果文中譯提到的卡名、與降魔同名的魔法名也用代理版卡名。"""
     import re
-    from pathlib import Path
-    names = json.loads((Path(__file__).resolve().parents[1] / "data" / "names_zh.json").read_text(encoding="utf-8"))
-    cards = load_cards()
-    for card in cards.values():
-        assert card.name_zh == names[card.id], card.id
-        assert not re.search(r"[ぁ-ゖァ-ヺ]", card.name_zh), card.id
-    assert (cards["FD-053"].name_zh, cards["FD-162"].name_zh, cards["FD-163"].name_zh) == ("水蛟龍", "紅寶石", "藍寶石")
-    assert cards["FD-001"].effect_zh.startswith("【魔法】灼熱之炎\n")              # アギラオ = FD-116 的卡名
-    assert cards["FD-002"].effect_zh.startswith("【魔法】ジゴクノゴウカ\n")        # 沒有同名的卡:維持日文
-    assert cards["FD-089"].effect_zh == "把任意 1 張紅寶石送進墓地。"
-    assert cards["FD-038"].effect_zh.endswith("只能對這隻水精靈使用。")
+    names = json.loads((DATA_DIR / "names_zh.json").read_text(encoding="utf-8"))
+    text = load_card_text("zh-TW")
+    for cid, t in text.items():
+        assert t["name"] == names[cid], cid
+        assert not re.search(r"[ぁ-ゖァ-ヺ]", t["name"]), cid
+    assert (text["FD-053"]["name"], text["FD-162"]["name"], text["FD-163"]["name"]) == ("水蛟龍", "紅寶石", "藍寶石")
+    assert text["FD-001"]["effect"].startswith("【魔法】灼熱之炎\n")              # アギラオ = FD-116 的卡名
+    assert text["FD-001"]["magic"] == "灼熱之炎"
+    assert text["FD-002"]["effect"].startswith("【魔法】ジゴクノゴウカ\n")        # 沒有同名的卡:維持日文
+    assert text["FD-002"]["magic"] == "ジゴクノゴウカ"
+    assert text["FD-089"]["effect"] == "把任意 1 張紅寶石送進墓地。"
+    assert text["FD-038"]["effect"].endswith("只能對這隻水精靈使用。")
 
 
 PRESET_ORDER = ["trial-heat", "trial-water-wind", "attr-heat", "attr-water", "attr-wind", "attr-holy", "attr-dark"]

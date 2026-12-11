@@ -33,7 +33,7 @@ def _hand_others(game: Game, ctx: dict, player: int) -> list[int]:
 def _target(game: Game, ctx: dict):
     found = game.find_demon(ctx["target"])
     if found is None:
-        raise IllegalCommand("target.invalid", "目標必須是場上的仲魔")
+        raise IllegalCommand("target.invalid", "目標必須是場上的仲魔", reason="field_demon")
     return found
 
 
@@ -67,7 +67,7 @@ class RemoveCounters:
     def check(self, game: Game, ctx: dict) -> None:
         _, d = _target(game, ctx)
         if d.damage <= 0:
-            raise IllegalCommand("spell.no_effect", "目標沒有傷害標示")
+            raise IllegalCommand("spell.no_effect", "目標沒有傷害標示", reason="no_counters")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         controller, d = _target(game, ctx)
@@ -100,7 +100,7 @@ class SetStatus:
     def check(self, game: Game, ctx: dict) -> None:
         _, d = _target(game, ctx)
         if d.status == self.status:
-            raise IllegalCommand("spell.no_effect", "目標已經是這個狀態")
+            raise IllegalCommand("spell.no_effect", "目標已經是這個狀態", reason="already")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         controller, d = _target(game, ctx)
@@ -128,7 +128,7 @@ def _locate(game: Game, uid: int):
         for d in ps.demons():
             if uid in d.equips:
                 return "equip", p, d
-    raise IllegalCommand("target.invalid", "目標不是場上的魔源或魔裝")
+    raise IllegalCommand("target.invalid", "目標不是場上的魔源或魔裝", reason="not_source_or_equip")
 
 
 def _remove_card(game: Game, uid: int):
@@ -179,7 +179,7 @@ class DamageAll:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not _all_demons(game, ctx):
-            raise IllegalCommand("spell.no_effect", "場上沒有仲魔")
+            raise IllegalCommand("spell.no_effect", "場上沒有仲魔", reason="no_demon")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         from ..engine import _faint
@@ -210,7 +210,7 @@ class TrashSources:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not self._matches(game, ctx):
-            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的魔源")
+            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的魔源", reason="no_source")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         for u in self._matches(game, ctx):
@@ -234,7 +234,7 @@ class TrashAllEquips:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not any(d.equips for _, d in _all_demons(game, ctx)):
-            raise IllegalCommand("spell.no_effect", "場上沒有魔裝")
+            raise IllegalCommand("spell.no_effect", "場上沒有魔裝", reason="no_equip")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         touched = []
@@ -250,7 +250,7 @@ class ReturnEquip:
 
     def check(self, game: Game, ctx: dict) -> None:
         if _locate(game, ctx["target"])[0] != "equip":
-            raise IllegalCommand("target.invalid", "目標必須是魔裝")
+            raise IllegalCommand("target.invalid", "目標必須是魔裝", reason="equip")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         uid = ctx["target"]
@@ -290,7 +290,7 @@ class DiscardHand:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not game.state.players[ctx["target_player"]].hand:
-            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌")
+            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌", reason="player_no_hand")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         ps = game.state.players[ctx["target_player"]]
@@ -331,13 +331,13 @@ class Sacrifice:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not self._cands(game, ctx):
-            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的自己的仲魔")
+            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的自己的仲魔", reason="no_sacrifice")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         from ..engine import _remove_demon
         cands = self._cands(game, ctx)
         if not cands:
-            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的自己的仲魔")
+            raise IllegalCommand("spell.no_effect", "沒有可以送進墓地的自己的仲魔", reason="no_sacrifice")
         if "sacrifice" not in ctx:
             if len(cands) == 1:
                 ctx["sacrifice"] = cands[0]
@@ -370,7 +370,7 @@ class SwapZone:
         controller, d = _target(game, ctx)
         ps = game.state.players[controller]
         if ps.battle is None or d not in ps.bench:
-            raise IllegalCommand("target.invalid", "要指定交戰區有仲魔的一方的備戰區仲魔")
+            raise IllegalCommand("target.invalid", "要指定交戰區有仲魔的一方的備戰區仲魔", reason="bench_of_battle_side")
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         controller, d = _target(game, ctx)
@@ -393,19 +393,19 @@ class Attack:
         if self.attacker == "battle":
             d = ps.battle
             if d is None:
-                raise IllegalCommand("spell.no_effect", "交戰區沒有能攻擊的仲魔")
+                raise IllegalCommand("spell.no_effect", "交戰區沒有能攻擊的仲魔", reason="no_attacker")
         else:
             d = _target(game, ctx)[1]
         from .registry import equip_flag
         if d.status != "ready" or equip_flag(game, d, "no_attack") is not None:
-            raise IllegalCommand("spell.no_effect", "這隻仲魔不能攻擊")
+            raise IllegalCommand("spell.no_effect", "這隻仲魔不能攻擊", reason="cannot_attack")
         return d
 
     def _defender(self, game: Game, ctx: dict):
         from ..engine import _choose_defender
         if self.attacker == "battle":
             if ctx.get("attack_target") is not None:
-                raise IllegalCommand("attack.target", "攻擊對象就是目標")
+                raise IllegalCommand("attack.target", "攻擊對象就是目標", reason="implicit")
             return _target(game, ctx)[1]
         return _choose_defender(game.state.players[1 - ctx["player"]], ctx.get("attack_target"))
 
@@ -437,7 +437,7 @@ def _late_candidates(game: Game, ctx: dict, steps, strict: bool = False) -> tupl
     spec = TABLES[table][card_id].target
     source = game.find_demon(ctx["source"]) if ctx["source_kind"] == "magic" else None
     field = "target_player" if spec.kind == PLAYER else "target"
-    out, error = [], IllegalCommand("spell.no_effect", "沒有可以作用的對象")
+    out, error = [], IllegalCommand("spell.no_effect", "沒有可以作用的對象", reason="no_target")
     for cand in spec.candidates(game, ctx["player"], source[1] if source else None):
         trial = dict(ctx, **{field: cand})
         try:
@@ -544,7 +544,7 @@ class SleepAll:
 
     def check(self, game: Game, ctx: dict) -> None:
         if all(d.status == "asleep" for d in game.state.players[ctx["target_player"]].demons()):
-            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有可以沉睡的仲魔")
+            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有可以沉睡的仲魔", reason="player_no_sleep_target")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         p = ctx["target_player"]
@@ -566,7 +566,7 @@ class FaintAll:
 
     def check(self, game: Game, ctx: dict) -> None:
         if self.who == "target_player" and not game.state.players[ctx["target_player"]].demons():
-            raise IllegalCommand("spell.no_effect", "該魔力戰士場上沒有仲魔")
+            raise IllegalCommand("spell.no_effect", "該魔力戰士場上沒有仲魔", reason="player_no_demon")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         from ..engine import _faint
@@ -644,7 +644,8 @@ class DiscardDraw:
 
     def check(self, game: Game, ctx: dict) -> None:
         if len(_hand_others(game, ctx, ctx["player"])) < self.discard:
-            raise IllegalCommand("spell.no_effect", f"手牌不足 {self.discard} 張可以捨")
+            raise IllegalCommand("spell.no_effect", f"手牌不足 {self.discard} 張可以捨", {"need": self.discard},
+                                 reason="hand_short")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         if "discard" not in ctx:
@@ -662,7 +663,7 @@ class DiscardForDamage:
     def check(self, game: Game, ctx: dict) -> None:
         _target(game, ctx)
         if not _hand_others(game, ctx, ctx["player"]):
-            raise IllegalCommand("spell.no_effect", "沒有手牌可以捨")
+            raise IllegalCommand("spell.no_effect", "沒有手牌可以捨", reason="no_hand")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         if "discard" not in ctx:
@@ -679,7 +680,7 @@ class ForcedDiscard:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not _hand_others(game, ctx, ctx["target_player"]):
-            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌")
+            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌", reason="player_no_hand")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         p = ctx["target_player"]
@@ -695,7 +696,7 @@ class RevealHand:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not _hand_others(game, ctx, ctx["target_player"]):
-            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌")
+            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌", reason="player_no_hand")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         p = ctx["target_player"]
@@ -715,7 +716,7 @@ class Retrieve:
 
     def check(self, game: Game, ctx: dict) -> None:
         if not self._cands(game, ctx):
-            raise IllegalCommand("spell.no_effect", "墓地沒有可以選的卡")
+            raise IllegalCommand("spell.no_effect", "墓地沒有可以選的卡", reason="trash_empty")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         ps = game.state.players[ctx["player"]]
@@ -756,7 +757,7 @@ class RemoveUpTo:
     def _check_target(self, game: Game, ctx: dict) -> None:
         _, d = _target(game, ctx)
         if d.damage <= 0:
-            raise IllegalCommand("spell.no_effect", "目標沒有傷害標示")
+            raise IllegalCommand("spell.no_effect", "目標沒有傷害標示", reason="no_counters")
 
     def check(self, game: Game, ctx: dict) -> None:
         if self.rolls_first and _late(ctx):
@@ -804,9 +805,9 @@ class MoveCounters:
     def check(self, game: Game, ctx: dict) -> None:
         _, src = _target(game, ctx)
         if self._most(game, ctx, src) <= 0:
-            raise IllegalCommand("spell.no_effect", "沒有可以移動的傷害標示")
+            raise IllegalCommand("spell.no_effect", "沒有可以移動的傷害標示", reason="no_counters_to_move")
         if self.to == "own" and not self._dest_cands(game, ctx):
-            raise IllegalCommand("spell.no_effect", "沒有可以接收傷害標示的仲魔")
+            raise IllegalCommand("spell.no_effect", "沒有可以接收傷害標示的仲魔", reason="no_receiver")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         from ..engine import _check_faint
@@ -827,7 +828,7 @@ class MoveCounters:
                 return _ask(ctx, "count", "count", ctx["player"], "move_counters", min=1, max=most, demon=src.uid)
         found = game.find_demon(ctx["dest"])
         if found is None:
-            raise IllegalCommand("target.invalid", "接收的仲魔不在場上")
+            raise IllegalCommand("target.invalid", "接收的仲魔不在場上", reason="receiver_gone")
         amount = ctx["count"] * COUNTER
         src.damage -= amount
         found[1].damage += amount
@@ -864,7 +865,7 @@ class Negotiate:
         from ..state import FIELD_LIMIT
         controller, _ = _target(game, ctx)
         if controller == ctx["player"]:
-            raise IllegalCommand("target.invalid", "交涉的對象必須是對手的仲魔")
+            raise IllegalCommand("target.invalid", "交涉的對象必須是對手的仲魔", reason="negotiate_opponent")
         if len(game.state.players[ctx["player"]].demons()) >= FIELD_LIMIT:
             raise IllegalCommand("negotiate.field_full", "自己場上要在 2 隻以下才能交涉")
 
@@ -904,7 +905,7 @@ class Fusion:
         mine = game.state.players[ctx["player"]].demons()
         # 預算隨送墓的仲魔只增不減:全部送墓(最多 3 隻)都不夠時就沒有任何選法
         if len(mine) < 2 or not self._eligible(game, ctx, mine):
-            raise IllegalCommand("spell.no_effect", "沒有可以合體的組合")
+            raise IllegalCommand("spell.no_effect", "沒有可以合體的組合", reason="no_fusion")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         from ..engine import _remove_demon
@@ -916,7 +917,7 @@ class Fusion:
             combos = [[d.uid for d in c] for k in (2, 3) for c in combinations(mine, k)
                       if self._eligible(game, ctx, c)]
             if not combos:
-                raise IllegalCommand("spell.no_effect", "沒有可以合體的組合")
+                raise IllegalCommand("spell.no_effect", "沒有可以合體的組合", reason="no_fusion")
             # 空的組合 = 不合體(合體被封魔回應之後也可以放棄,官方 Q&A)
             return _ask(ctx, "materials", "cards", ctx["player"], "fusion_materials", zone="field",
                         candidates=[d.uid for d in mine], min=0, max=min(3, len(mine)), combos=[[]] + combos)
@@ -925,7 +926,7 @@ class Fusion:
         chosen = [d for d in mine if d.uid in ctx["materials"]]
         eligible = self._eligible(game, ctx, chosen)
         if not eligible:
-            raise IllegalCommand("choice.invalid", "這個組合叫不出手牌中的任何仲魔")
+            raise IllegalCommand("choice.invalid", "這個組合叫不出手牌中的任何仲魔", reason="fusion_combo")
         if "summon" not in ctx:
             return _ask(ctx, "summon", "cards", ctx["player"], "fusion_summon", zone="hand",
                         candidates=eligible, min=1, max=1)
@@ -959,7 +960,7 @@ class NullifySpell:
 
     def check(self, game: Game, ctx: dict) -> None:
         if _frame(game, "spell", uid=ctx["trigger"].get("card")) is None:
-            raise IllegalCommand("spell.no_effect", "沒有剛使用的降魔")
+            raise IllegalCommand("spell.no_effect", "沒有剛使用的降魔", reason="no_spell")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         f = _frame(game, "spell", uid=ctx["trigger"]["card"])
@@ -989,7 +990,7 @@ class TrashSummoned:
 
     def check(self, game: Game, ctx: dict) -> None:
         if self._play(game, ctx) is None:
-            raise IllegalCommand("spell.no_effect", "沒有正要出場的仲魔")
+            raise IllegalCommand("spell.no_effect", "沒有正要出場的仲魔", reason="no_entering_demon")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         f = self._play(game, ctx)
@@ -1012,9 +1013,9 @@ class Intercept:
     def check(self, game: Game, ctx: dict) -> None:
         f = _frame(game, "battle")
         if f is None or f["player"] == ctx["player"]:
-            raise IllegalCommand("spell.no_effect", "只能在被攻擊時使用")
+            raise IllegalCommand("spell.no_effect", "只能在被攻擊時使用", reason="not_attacked")
         if not self._cands(game, ctx):
-            raise IllegalCommand("spell.no_effect", "手牌沒有仲魔")
+            raise IllegalCommand("spell.no_effect", "手牌沒有仲魔", reason="no_demon_in_hand")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         from ..state import Demon
@@ -1042,7 +1043,7 @@ class NullifyBattle:
             return
         if kind in ("counter", "end_turn") and game.state.battle_snapshot is not None:
             return
-        raise IllegalCommand("spell.no_effect", "只能在戰鬥中或戰鬥之後使用")
+        raise IllegalCommand("spell.no_effect", "只能在戰鬥中或戰鬥之後使用", reason="not_in_battle")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         from ..engine import _undo_battle

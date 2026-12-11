@@ -4,7 +4,7 @@
 
 ```
 src/devil/api/
-  app.py     FastAPI:路由、錯誤轉換(RoomError / IllegalCommand -> {code, message})、靜態前端
+  app.py     FastAPI:路由、錯誤轉換(RoomError / IllegalCommand -> {code, reason, message, params})、靜態前端
   rooms.py   Room(code, mode, player_tokens, game, lock);RoomStore(記憶體 dict)
   views.py   snapshot(game, viewer)、filter_events(events, viewer):唯一的視角過濾點
   debug.py   金手指(見 local-test-mode design)
@@ -16,7 +16,10 @@ src/devil/api/
 - 同一房間的指令與金手指以 `Room.lock`(`asyncio.Lock`)序列化,為線上對戰預留。
 - 事件記錄就是引擎的 `game.log`(開局事件、每次合法指令的事件、金手指的 `debug_edit`);`GET /events` 由它過濾,房間不另存。
 - `GET /api/cards` 在卡片定義之外加上 `implemented`,由引擎的 `effects.is_implemented` 決定(見 card-effects design)。
-- 錯誤回應一律是 `{code, message}`;`message` 是伺服器端的中文說明,前端直接顯示。
+- 錯誤回應一律是 `{code, reason, message, params}`(change `i18n-foundation`)。前端依序查字典的 `error.<code>.<reason>`、`error.<code>`,以 `params` 代換,都沒有時才顯示 `message`(伺服器端的繁中說明)。
+    - 同一個錯誤碼底下有幾種說明的(`spell.no_effect`、`target.invalid`、`attack.target` 等 12 個),每一處都帶 `reason`;錯誤碼本身不變。新增錯誤時:同碼已有別的說明就要給 `reason`,說明有動態內容就放進 `params`;`tests/test_i18n.py` 以 AST 列舉檢查每個 `error.<code>[.<reason>]` 都有繁中翻譯。
+    - `deck.invalid` 的 `params` 是 `{player, problems}`(見 card-data design)。
+- `GET /api/card-text/{lang}` 回 `data/cards.<lang>.json`,沒有該語言時 404 `lang.not_found`。
 
 ## 觀看者與資訊隱藏
 
@@ -54,6 +57,8 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 | 本機房雙方手牌與封魔全開(觀看者 `all`) | Project Decision(使用者 2026-11-17) | 同一個畫面操作雙方,隱藏沒有意義;沿用 gash 的本機房做法 |
 | 付費一律由伺服器自動挑選,介面不提供指定魔源 | Project Decision(使用者 2026-11-17) | 先讓本機對戰可用;手動指定留待之後 |
 | 魔力池對雙方公開 | Inferred(agent 2026-12-09) | 魔法是公開使用的,得到多少魔力雙方都算得出來 |
+| 同一個錯誤碼的不同說明以 `reason` 區分,錯誤碼不變 | Inferred(agent 2026-12-11) | 只用錯誤碼查表會讓說明變籠統;改錯誤碼會牽動大量以錯誤碼比對的測試 |
+| 伺服器 `message` 保留繁中,當作沒有翻譯時的退路 | Inferred(agent 2026-12-11) | 漏翻時至少看得懂;API 使用者(測試、除錯)也看得懂 |
 
 ## 牌組與 NPC 房
 

@@ -691,6 +691,6 @@ def test_same_name_limit_counts_fd_and_fc_together():
     assert cards["FD-001"].name_ja == cards["FC-001"].name_ja == "クール"
     deck = Deck("x", "x", (("FD-001", 3), ("FC-001", 2), ("FD-162", 35)))
     problems = validate_deck(deck, cards)
-    assert len(problems) == 1 and "5 張,同名卡最多 4 張" in problems[0]
+    assert problems == [{"key": "deck.too_many_copies", "params": {"name_ja": "クール", "count": 5, "max": 4}}]
     ok = Deck("x", "x", (("FD-001", 2), ("FC-001", 2), ("FD-162", 36)))
     assert validate_deck(ok, cards) == []

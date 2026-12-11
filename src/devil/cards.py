@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
@@ -44,7 +45,6 @@ class Ability:
 class CardDef:
     id: str
     name_ja: str
-    name_zh: str
     type: str
     attribute: str | None
     race: str | None
@@ -57,7 +57,6 @@ class CardDef:
     ability: Ability | None
     source_gain: Mana | None
     effect_ja: str
-    effect_zh: str          # 中譯,只供閱讀(tools/translate_effects.py 產生);實作以 effect_ja 為準
     verified: bool
     verified_basis: str | None = None   # image:讀不準的欄位由人對照卡圖確認;official:沒有讀不準的欄位,與官方卡表一致
 
@@ -139,10 +138,10 @@ def _card(raw: dict) -> CardDef:
         raise CardDataError(f"{cid}: verified 為 true 時必須有 verified_basis,為 false 時必須是 null")
 
     return CardDef(
-        id=cid, name_ja=raw["name_ja"], name_zh=raw["name_zh"], type=t, attribute=attr,
+        id=cid, name_ja=raw["name_ja"], type=t, attribute=attr,
         race=raw.get("race"), cost=cost, attack=raw.get("attack"), hp=raw.get("hp"),
         score=raw.get("score"), attack_mod=raw.get("attack_mod"), hp_mod=raw.get("hp_mod"),
-        ability=ability, source_gain=gain, effect_ja=raw["effect_ja"], effect_zh=raw.get("effect_zh", ""),
+        ability=ability, source_gain=gain, effect_ja=raw["effect_ja"],
         verified=bool(raw["verified"]), verified_basis=basis,
     )
 
@@ -165,27 +164,50 @@ def load_cards(path: Path = DATA_DIR / "cards.json") -> dict[str, CardDef]:
     return parse_cards(json.loads(path.read_text(encoding="utf-8")))
 
 
-def validate_deck(deck: Deck, cards: dict[str, CardDef]) -> list[str]:
-    """回傳違反構築規則的說明;合法時為空清單。"""
-    problems: list[str] = []
+LANG_RE = re.compile(r"[a-z]{2}(?:-[A-Z]{2})?")
+
+
+@cache
+def load_card_text(lang: str, directory: Path = DATA_DIR) -> dict[str, dict]:
+    """顯示用的卡片文字 `data/cards.<lang>.json`:卡號 → {name, effect, magic, race}。只供閱讀,實作以日文卡面為準。"""
+    path = directory / f"cards.{lang}.json"
+    if not LANG_RE.fullmatch(lang) or not path.is_file():
+        raise CardDataError(f"沒有 {lang} 的卡片文字")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+_PROBLEM_TEXT = {           # 伺服器端的說明(繁中):只在前端沒有翻譯時顯示
+    "deck.unknown_card": "{card}: 不存在的卡",
+    "deck.bad_count": "{card}: 張數必須是正整數",
+    "deck.too_many_copies": "{name_ja}: {count} 張,同名卡最多 {max} 張",
+    "deck.too_few": "共 {total} 張,至少要 {min} 張",
+}
+
+
+def problem_message(problem: dict) -> str:
+    return _PROBLEM_TEXT[problem["key"]].format(**problem["params"])
+
+
+def validate_deck(deck: Deck, cards: dict[str, CardDef]) -> list[dict]:
+    """回傳違反構築規則的問題 [{key, params}](說明由前端依 key 組成);合法時為空清單。"""
+    problems: list[dict] = []
     counts: Counter[str] = Counter()
     for cid, n in deck.cards:
         counts[cid] += n
     by_name: Counter[str] = Counter()
     for cid, n in counts.items():
         if cid not in cards:
-            problems.append(f"{cid}: 不存在的卡")
+            problems.append({"key": "deck.unknown_card", "params": {"card": cid}})
         elif n < 1:
-            problems.append(f"{cid}: 張數必須是正整數")
+            problems.append({"key": "deck.bad_count", "params": {"card": cid}})
         elif cards[cid].type != "source":
             by_name[cards[cid].name_ja] += n            # 同名卡(之後不同卡號的再版也算同一種)
-    zh = {c.name_ja: c.name_zh for c in cards.values()}
     for name, n in by_name.items():
         if n > MAX_COPIES:
-            problems.append(f"{zh[name]}({name}): {n} 張,同名卡最多 {MAX_COPIES} 張")
+            problems.append({"key": "deck.too_many_copies", "params": {"name_ja": name, "count": n, "max": MAX_COPIES}})
     total = sum(n for n in counts.values() if n > 0)
     if total < MIN_DECK_SIZE:
-        problems.append(f"共 {total} 張,至少要 {MIN_DECK_SIZE} 張")
+        problems.append({"key": "deck.too_few", "params": {"total": total, "min": MIN_DECK_SIZE}})
     return problems
 
 
@@ -199,6 +221,6 @@ def load_decks(directory: Path = DATA_DIR / "decks") -> dict[str, Deck]:
         deck = Deck(raw["id"], raw["name"], tuple((c["id"], c["count"]) for c in raw["cards"]), raw["order"])
         problems = validate_deck(deck, cards)
         if problems:
-            raise CardDataError(f"預組 {file.name} 不合法:" + ";".join(problems))
+            raise CardDataError(f"預組 {file.name} 不合法:" + ";".join(map(problem_message, problems)))
         decks[deck.id] = deck
     return decks

@@ -4,31 +4,32 @@
 "use strict";
 
 const SESSION_KEY = "dc-local-room";
-const ATTR = { holy: "聖", dark: "闇", heat: "熱", wind: "風", water: "水" };
-const ZONE = { battle: "交戰區", bench: "備戰區", mana_up: "上魔力場", mana_down: "下魔力場", trash: "送進墓地", play: "打出" };
-const STATUS = { ready: "", tapped: "橫置", asleep: "沉睡" };
-const STATE_NAME = { ready: "直立", tapped: "橫置", asleep: "沉睡" };
-const TYPE = { demon: "仲魔", spell: "降魔", equip: "魔裝", seal: "封魔", source: "魔源" };
-const WIN_REASON = { score: "得點達到 20", deck_out: "對手牌堆抽完", forfeit: "棄權", absent: "對手沒有回應" };
-const TRASH_REASON = { fusion: "合體", seal: "封魔", necroma: "ネクロマ被取下", temp: "應戰的仲魔回合結束", sacrifice: "效果的代價" };
-const MANA_COLOR = { red: "紅", blue: "藍" };
-const TRIGGER = {
-  source: "對手放置了魔源", summon: "對手叫出了仲魔", equip: "對手使用了魔裝", spell: "對手使用了降魔",
-  magic: "對手使用了魔法", set_seal: "對手放置了封魔", end_turn: "對手要結束回合", attack: "對手宣告攻擊",
-  counter: "反擊之前",
+/* 列舉的顯示文字(term.<group>.<key>):字典載入後由 loadTerms() 填入,沒有的 key 不放(查不到時各處自行退回原值)。 */
+const TERM_KEYS = {
+  attr: ["holy", "dark", "heat", "wind", "water"],
+  zone: ["battle", "bench", "mana_up", "mana_down", "trash", "play"],
+  status: ["ready", "tapped", "asleep"],
+  state: ["ready", "tapped", "asleep"],
+  type: ["demon", "spell", "equip", "seal", "source"],
+  win_reason: ["score", "deck_out", "forfeit", "absent"],
+  trash_reason: ["fusion", "seal", "necroma", "temp", "sacrifice"],
+  color: ["red", "blue", "white", "coin"],
+  trigger: ["source", "summon", "equip", "spell", "magic", "set_seal", "end_turn", "attack", "counter"],
+  play_action: ["summon", "harmonize", "equip", "necroma", "spell"],
 };
-const PLAY_ACTION = { summon: "召喚", harmonize: "調和", equip: "使用魔裝", necroma: "使用魔裝", spell: "使用降魔" };
-const PROMPT = {
-  discard: "選擇要捨掉的手牌", forced_discard: "選擇 1 張手牌捨掉", retrieve: "從墓地選擇要加入手牌的卡",
-  fusion_materials: "選擇要合體的仲魔(送進墓地)", fusion_summon: "選擇要叫出的仲魔", intercept: "選擇要應戰的仲魔",
-  remove_counters: "要取下幾個傷害標示?", move_counters: "要移動幾個傷害標示?", move_counters_to: "選擇接收傷害標示的仲魔",
-  negotiate_zone: "搶來的仲魔要放在哪裡?", summon_zone: "要放在哪裡?",
-  effect_target: "擲骰成功:選擇對象", target_lost: "對象已經不在場上:改選對象", equip_lost: "要裝的仲魔已經不在場上:改裝到別的仲魔",
-  harmonize_lost: "要調和的仲魔已經不在場上:改成召喚,或送進墓地",
-  finisher_counters: "必殺:要放幾個傷害標示?每個攻擊力 +10(0 = 不使用;放到 HP 歸零會在攻擊前氣絕)",
-  sacrifice: "選擇要送進墓地的自己的仲魔",
-};
-const SOURCE_CHIP = { "FD-162": ["紅", "red"], "FD-163": ["藍", "blue"], "FD-161": ["金", "coin"] };
+let ATTR = {}, ZONE = {}, STATUS = {}, STATE_NAME = {}, TYPE = {}, WIN_REASON = {}, TRASH_REASON = {}, MANA_COLOR = {},
+  TRIGGER = {}, PLAY_ACTION = {};
+function loadTerms() {
+  const m = (g) => Object.fromEntries(TERM_KEYS[g].filter((k) => hasText(`term.${g}.${k}`)).map((k) => [k, t(`term.${g}.${k}`)]));
+  [ATTR, ZONE, STATUS, STATE_NAME, TYPE, WIN_REASON, TRASH_REASON, MANA_COLOR, TRIGGER, PLAY_ACTION] =
+    ["attr", "zone", "status", "state", "type", "win_reason", "trash_reason", "color", "trigger", "play_action"].map(m);
+}
+// 等待中的選擇的說明(prompt.reason.<reason>);沒有時用 fallback 的 key
+const promptText = (reason, fallback) => (hasText(`prompt.reason.${reason}`) ? t(`prompt.reason.${reason}`) : t(fallback));
+const SOURCE_CHIP = { "FD-162": "red", "FD-163": "blue", "FD-161": "coin" };     // 金手指加魔源的按鈕:卡號 → 顏色
+const listText = (items) => items.join(t("ui.list_sep"));
+// 預組名:字典有 deck.<id> 時用它,否則用預組檔裡的名稱
+const presetName = (d) => (hasText(`deck.${d.id}`) ? t(`deck.${d.id}`) : d.name);
 
 let CARDS = {};          // 卡號 → 卡片定義
 let PRESETS = [];        // 預組 [{id, name, count, cards}]
@@ -44,7 +45,7 @@ let picking = null;      // 選擇對象中:{label, cmds, step}(見 startPicking
 const $ = (sel) => document.querySelector(sel);
 const online = () => !!SESSION && SESSION.mode === "online";
 const ME = () => (online() ? SESSION.seat : 0);        // 畫面下方的座位
-const P = (i) => (S && S.npc === i ? "NPC" : online() ? (i === ME() ? "你" : "對手") : `玩家 ${i + 1}`);
+const P = (i) => (S && S.npc === i ? t("ui.npc") : online() ? (i === ME() ? t("ui.you") : t("ui.opponent")) : t("ui.player_n", { n: i + 1 }));
 const tokenFor = (player) => (SESSION.tokens.length > 1 ? SESSION.tokens[player] : SESSION.tokens[0]);
 
 function el(tag, attrs = {}, ...children) {
@@ -71,6 +72,8 @@ async function api(method, path, body, token) {
   if (!res.ok) {
     const err = new Error(data.message || `HTTP ${res.status}`);
     err.code = data.code || (Array.isArray(data.detail) ? "request.invalid" : `http.${res.status}`);
+    err.reason = data.reason || null;
+    err.params = data.params || {};
     throw err;
   }
   return data;
@@ -78,10 +81,20 @@ async function api(method, path, body, token) {
 
 function anyToken() { return SESSION.tokens[0]; }
 
+/* 錯誤的說明:依 error.<code>.<reason>、error.<code> 查字典(以 params 代換),都沒有時用伺服器的 message。 */
+function errorText(err) {
+  const params = { ...(err.params || {}) };
+  if (err.code === "deck.invalid" && Array.isArray(params.problems)) params.problems = params.problems.map(deckProblemText).join(t("ui.problem_sep"));
+  if (err.code === "card.wrong_type" && TYPE[params.expected]) params.expected = TYPE[params.expected];
+  const key = [err.reason && `error.${err.code}.${err.reason}`, `error.${err.code}`].find((k) => k && hasText(k));
+  return t("ui.error_with_code", { message: key ? t(key, params) : err.message, code: err.code });
+}
+
 // ------------------------------------------------------------------ 卡名與 uid
 
 function cardOf(uid) { return CARDS[UIDS[uid]]; }
-function cardName(def) { return def.name_zh || def.name_ja; }     // 顯示用:台灣代理版卡名
+function cardText(def) { return CARD_TEXT[def.id] || {}; }
+function cardName(def) { return cardText(def).name || def.name_ja; }     // 顯示用:目前語言的卡名
 function nameOfCard(id) { return CARDS[id] ? cardName(CARDS[id]) : id; }
 function nameOf(uid) { const c = cardOf(uid); return c ? cardName(c) : `#${uid}`; }
 
@@ -119,100 +132,116 @@ function faceOf(uid) {
 
 // ------------------------------------------------------------------ 行動記錄
 
+/* 每種事件一個句型 log.<type>(有變化時 log.<type>.<variant>);句中可有可無的片段也是 key(log.frag.*)。 */
 function describe(e) {
   const pl = e.player !== undefined && e.player !== null ? P(e.player) : "";
+  const L = (key, params = {}) => t(key, { player: pl, ...params });
+  const attr = (a) => ATTR[a] || a;
+  const toCard = (uid) => (uid !== null && uid !== undefined ? t("log.frag.on_card", { card: nameOf(uid) }) : "");
   switch (e.type) {
-    case "first_player_decided": return `${pl}先攻(${e.reason === "random" ? "隨機決定" : "指定"})`;
-    case "turn_started": return { text: `第 ${e.turn} 回合:${pl}`, cls: "turn" };
+    case "first_player_decided": return L(e.reason === "random" ? "log.first_player_decided.random" : "log.first_player_decided.given");
+    case "turn_started": return { text: L("log.turn_started", { turn: e.turn }), cls: "turn" };
     case "turn_ended": return null;
-    case "mana_returned": return `${pl}下魔力場的 ${e.sources.length} 張魔源回到上魔力場`;
+    case "mana_returned": return L("log.mana_returned", { count: e.sources.length });
     case "demon_status": {
-      if (e.by === undefined) return `${pl}的 ${nameOf(e.demon)} ${e.status === "ready" ? "回復" : "從沉睡變為橫置"}`;
+      if (e.by === undefined) return L(e.status === "ready" ? "log.demon_status.ready" : "log.demon_status.woke", { demon: nameOf(e.demon) });
       if (e.by === e.demon) return null;                       // 使用魔法後橫置:已由 magic_used 說明
-      return `${pl}的 ${nameOf(e.demon)} 因 ${nameOf(e.by)} 變成${STATE_NAME[e.status]}`;
+      return L("log.demon_status.by", { demon: nameOf(e.demon), by: nameOf(e.by), state: STATE_NAME[e.status] });
     }
-    case "magic_used": return `${pl}的 ${nameOf(e.demon)} 使用${e.equip !== undefined ? `魔裝 ${nameOf(e.equip)} 的效果` : `魔法 ${e.magic}`}`
-      + (e.target !== null && e.target !== undefined && e.target !== e.demon ? `(對 ${nameOf(e.target)})` : "")
-      + (e.target_player !== undefined ? `(對${P(e.target_player)})` : "") + ",變成橫置";
-    case "magic_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的魔法無效`;
-    case "card_drawn": return `${pl}抽了 ${e.card !== undefined ? nameOf(e.card) : "一張卡"}`;
-    case "first_turn_no_source": return `${pl}手牌沒有魔源,首回合直接結束`;
-    case "source_placed": return `${pl}放置魔源 ${nameOf(e.card)}`;
-    case "mana_paid": return `${pl}支付:${e.sources.map(nameOf).join("、")}`;
-    case "mana_gained": return `${pl}得到魔力〔${MANA_COLOR[e.color]}〕(現有 紅 ${e.red}・藍 ${e.blue};用在下一次付費,回合結束時消失)`;
-    case "mana_pool_cleared": return `${pl}以魔法得到的魔力(紅 ${e.red}・藍 ${e.blue})${e.reason === "cost" ? "已用掉或作廢" : "在回合結束時消失"}`;
+    case "magic_used": {
+      const target = (e.target !== null && e.target !== undefined && e.target !== e.demon ? toCard(e.target) : "")
+        + (e.target_player !== undefined ? t("log.frag.on_player", { target: P(e.target_player) }) : "");
+      return e.equip !== undefined ? L("log.magic_used.equip", { demon: nameOf(e.demon), equip: nameOf(e.equip), target })
+        : L("log.magic_used", { demon: nameOf(e.demon), magic: e.magic, target });
+    }
+    case "magic_nullified": return L("log.magic_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
+    case "card_drawn": return e.card !== undefined ? L("log.card_drawn", { card: nameOf(e.card) }) : L("log.card_drawn.hidden");
+    case "first_turn_no_source": return L("log.first_turn_no_source");
+    case "source_placed": return L("log.source_placed", { card: nameOf(e.card) });
+    case "mana_paid": return L("log.mana_paid", { sources: listText(e.sources.map(nameOf)) });
+    case "mana_gained": return L("log.mana_gained", { color: MANA_COLOR[e.color], red: e.red, blue: e.blue });
+    case "mana_pool_cleared": return L(e.reason === "cost" ? "log.mana_pool_cleared.cost" : "log.mana_pool_cleared", { red: e.red, blue: e.blue });
     case "demon_summoned": {
-      if (e.temp) return `${pl}以 ${nameOf(e.by)} 叫出 ${nameOf(e.card)} 應戰(HP +30,回合結束時送進墓地)`;
-      if (e.from_zone === "trash") return `${pl}以 ${nameOf(e.by)} 把墓地的 ${nameOf(e.card)} 放到${ZONE[e.zone]}`;
-      if (e.by !== undefined) return `${pl}以 ${nameOf(e.by)} 合體,叫出 ${nameOf(e.card)} 到${ZONE[e.zone]}`;
-      return `${pl}召喚 ${nameOf(e.card)} 到${ZONE[e.zone]}`;
+      const p = { by: e.by !== undefined ? nameOf(e.by) : "", card: nameOf(e.card), zone: ZONE[e.zone] };
+      if (e.temp) return L("log.demon_summoned.temp", p);
+      if (e.from_zone === "trash") return L("log.demon_summoned.trash", p);
+      if (e.by !== undefined) return L("log.demon_summoned.fusion", p);
+      return L("log.demon_summoned", p);
     }
-    case "dice_rolled": return { text: `${pl}擲骰:${e.value}(${nameOf(e.by)})`, cls: "dice" };
-    case "demon_trashed": return `${pl}的 ${nameOf(e.demon)} 被送進墓地(${TRASH_REASON[e.reason] || e.reason},沒有得點)`;
-    case "demon_taken": return `${pl}以 ${nameOf(e.by)} 交涉成功:${P(e.from_player)}的 ${nameOf(e.demon)} 移到${pl}的${ZONE[e.zone]}`;
+    case "dice_rolled": return { text: L("log.dice_rolled", { value: e.value, by: nameOf(e.by) }), cls: "dice" };
+    case "demon_trashed": return L("log.demon_trashed", { demon: nameOf(e.demon), reason: TRASH_REASON[e.reason] || e.reason });
+    case "demon_taken": return L("log.demon_taken", { by: nameOf(e.by), from: P(e.from_player), demon: nameOf(e.demon), zone: ZONE[e.zone] });
     case "stat_modified": {
       const f = (v) => (v > 0 ? `+${v}` : `${v}`);
-      const parts = [e.attack ? `攻擊力 ${f(e.attack)}` : "", e.hp ? `HP ${f(e.hp)}` : ""].filter(Boolean).join("、");
-      return `${pl}的 ${nameOf(e.demon)} ${parts}(${e.by === e.demon ? "必殺,這場戰鬥中" : `${nameOf(e.by)},到回合結束`})`;
+      const parts = listText([e.attack ? t("log.frag.attack", { value: f(e.attack) }) : "", e.hp ? t("log.frag.hp", { value: f(e.hp) }) : ""].filter(Boolean));
+      return e.by === e.demon ? L("log.stat_modified.finisher", { demon: nameOf(e.demon), parts })
+        : L("log.stat_modified", { demon: nameOf(e.demon), parts, by: nameOf(e.by) });
     }
-    case "attack_set": return `${pl}的 ${nameOf(e.demon)} 這場戰鬥的攻擊力變成 ${e.attack}`;
-    case "land_set": return `${nameOf(e.by)}:到回合結束,${ATTR[e.attribute]}屬性仲魔攻擊力 +20,【結界${ATTR[e.attribute]}】無效`;
-    case "effects_expired": return "本回合的效果消失";
-    case "hand_revealed": return `${P(e.to)}看了${pl}的手牌` + (e.cards ? `:${e.cards.map(nameOf).join("、") || "(空)"}` : "");
-    case "cards_retrieved": return `${pl}從墓地把 ${e.cards.map(nameOf).join("、")} 加入手牌`;
-    case "counters_moved": return `${nameOf(e.source)} 的 ${e.amount / 10} 個傷害標示移到 ${nameOf(e.demon)}`;
-    case "effect_fizzled": return `${nameOf(e.source)} 的效果已經沒有可以作用的對象,沒有結算`;
-    case "seal_flipped": return { text: `${pl}翻開封魔 ${nameOf(e.card)}`
-      + (e.target !== undefined ? `(對 ${nameOf(e.target)})` : ""), cls: "seal" };
-    case "spell_nullified": return `${nameOf(e.by)} 使降魔 ${nameOf(e.card)} 無效`;
-    case "battle_nullified": return `${nameOf(e.by)}:這場戰鬥的傷害、得點、必殺全部無效`
-      + (e.undone ? "(盤面回到戰鬥之前,被打倒的仲魔回到場上)" : "");
+    case "attack_set": return L("log.attack_set", { demon: nameOf(e.demon), attack: e.attack });
+    case "land_set": return L("log.land_set", { by: nameOf(e.by), attr: ATTR[e.attribute] });
+    case "effects_expired": return L("log.effects_expired");
+    case "hand_revealed": return e.cards ? L("log.hand_revealed.cards", { to: P(e.to), cards: listText(e.cards.map(nameOf)) || t("log.frag.empty") })
+      : L("log.hand_revealed", { to: P(e.to) });
+    case "cards_retrieved": return L("log.cards_retrieved", { cards: listText(e.cards.map(nameOf)) });
+    case "counters_moved": return L("log.counters_moved", { source: nameOf(e.source), count: e.amount / 10, demon: nameOf(e.demon) });
+    case "effect_fizzled": return L("log.effect_fizzled", { source: nameOf(e.source) });
+    case "seal_flipped": return { text: L("log.seal_flipped", { card: nameOf(e.card), target: e.target !== undefined ? toCard(e.target) : "" }), cls: "seal" };
+    case "spell_nullified": return L("log.spell_nullified", { by: nameOf(e.by), card: nameOf(e.card) });
+    case "battle_nullified": return L(e.undone ? "log.battle_nullified.undone" : "log.battle_nullified", { by: nameOf(e.by) });
     case "card_played": return e.action === "summon" ? null
-      : `${pl}${PLAY_ACTION[e.action] || "使用"} ${nameOf(e.card)}`;
-    case "mulligan": return `${pl}起手沒有魔源,把手牌洗回牌堆重抽 7 張`;
-    case "effect_retargeted": return `${pl}把 ${nameOf(e.source)} 的對象改成 ${e.target !== undefined ? nameOf(e.target) : P(e.target_player)}`;
-    case "battle_cancelled": return "攻擊方或攻擊對象已經不在場上,這場戰鬥沒有結算";
-    case "attack_stopped": return `${pl}的 ${nameOf(e.demon)} 變成${STATE_NAME[e.status]},不能攻擊(對手仍可反擊)`;
-    case "finisher_used": return { text: `${pl}的 ${nameOf(e.demon)} 使用必殺`, cls: "seal" };
-    case "demon_harmonized": return `${pl}將 ${nameOf(e.card)} 調和到 ${nameOf(e.demon)}(共 ${e.count} 張)`;
-    case "demon_equipped": return `${pl}把 ${nameOf(e.card)} 裝備到${P(e.controller)}的 ${nameOf(e.demon)}`;
-    case "seal_set": return `${pl}放置封魔(${nameOf(e.sacrifice)} 送進墓地${e.replaced ? `,換下 ${nameOf(e.replaced)}` : ""})`;
-    case "demon_moved": return `${pl}的 ${nameOf(e.demon)} 移到${ZONE[e.zone]}${e.swapped ? `(與 ${nameOf(e.swapped)} 交換)` : ""}`;
-    case "attack_declared": return `${pl}的 ${nameOf(e.attacker)} 攻擊${e.target ? ` ${nameOf(e.target)}` : "(對手場上沒有仲魔)"}`;
-    case "damage_dealt": return `${P(e.player)}的 ${nameOf(e.demon)} 受到 ${e.amount} 點${ATTR[e.attribute] || ""}傷害(累積 ${e.total})`;
+      : L("log.card_played", { action: PLAY_ACTION[e.action] || t("log.frag.use"), card: nameOf(e.card) });
+    case "mulligan": return L("log.mulligan");
+    case "effect_retargeted": return L("log.effect_retargeted", { source: nameOf(e.source), target: e.target !== undefined ? nameOf(e.target) : P(e.target_player) });
+    case "battle_cancelled": return L("log.battle_cancelled");
+    case "attack_stopped": return L("log.attack_stopped", { demon: nameOf(e.demon), state: STATE_NAME[e.status] });
+    case "finisher_used": return { text: L("log.finisher_used", { demon: nameOf(e.demon) }), cls: "seal" };
+    case "demon_harmonized": return L("log.demon_harmonized", { card: nameOf(e.card), demon: nameOf(e.demon), count: e.count });
+    case "demon_equipped": return L("log.demon_equipped", { card: nameOf(e.card), controller: P(e.controller), demon: nameOf(e.demon) });
+    case "seal_set": return e.replaced ? L("log.seal_set.replaced", { sacrifice: nameOf(e.sacrifice), replaced: nameOf(e.replaced) })
+      : L("log.seal_set", { sacrifice: nameOf(e.sacrifice) });
+    case "demon_moved": return e.swapped ? L("log.demon_moved.swapped", { demon: nameOf(e.demon), zone: ZONE[e.zone], swapped: nameOf(e.swapped) })
+      : L("log.demon_moved", { demon: nameOf(e.demon), zone: ZONE[e.zone] });
+    case "attack_declared": return e.target ? L("log.attack_declared", { attacker: nameOf(e.attacker), target: nameOf(e.target) })
+      : L("log.attack_declared.direct", { attacker: nameOf(e.attacker) });
+    case "damage_dealt": return L("log.damage_dealt", { player: P(e.player), demon: nameOf(e.demon), amount: e.amount, attr: ATTR[e.attribute] || "", total: e.total });
     case "spell_cast": {
-      const to = e.target !== null && e.target !== undefined ? `對 ${nameOf(e.target)} `
-        : e.target_player !== undefined ? `對${P(e.target_player)}` : "";
-      return `${pl}${to}使用降魔 ${nameOf(e.card)}`;
+      if (e.target !== null && e.target !== undefined) return L("log.spell_cast.card", { target: nameOf(e.target), card: nameOf(e.card) });
+      if (e.target_player !== undefined) return L("log.spell_cast.player", { target: P(e.target_player), card: nameOf(e.card) });
+      return L("log.spell_cast", { card: nameOf(e.card) });
     }
-    case "card_trashed": if (e.zone === "play") return `${P(e.player)}打出的 ${nameOf(e.card)} 沒有出場,送進墓地`;
-      return `${P(e.player)}${e.zone === "equip" || e.zone === "stack" ? `的 ${nameOf(e.demon)} 身上` : ZONE[e.zone]}的 ${nameOf(e.card)} 被送進墓地`;
-    case "hand_discarded": return `${pl}捨掉 ${e.cards.length} 張手牌(${e.cards.map(nameOf).join("、")})`;
-    case "demon_returned": return `${pl}的 ${nameOf(e.demon)} 回到手牌`
-      + (e.trashed.length ? `,魔裝 ${e.trashed.map(nameOf).join("、")} 送進墓地` : "");
-    case "equip_returned": return `${nameOf(e.card)} 從 ${nameOf(e.demon)} 身上回到${P(e.owner)}的手牌`;
-    case "effect_faint": return `${nameOf(e.demon)} 因 ${nameOf(e.by)} 的${ATTR[e.attribute] || ""}傷害氣絕`;
-    case "damage_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的傷害無效`;
-    case "damage_removed": return `${P(e.player)}的 ${nameOf(e.demon)} 取下 ${e.amount} 點傷害(累積 ${e.total})`;
-    case "counterattack": return `${pl}的 ${nameOf(e.attacker)} 反擊`;
-    case "attack_nullified": return `${nameOf(e.demon)} 的結界(${ATTR[e.barrier] || e.barrier})使 ${nameOf(e.by)} 的攻擊無效`;
-    case "demon_fainted": return `${pl}的 ${nameOf(e.demon)} 氣絕`;
-    case "score_gained": return `${pl}得到 ${e.amount} 點(合計 ${e.total})`;
+    case "card_trashed": {
+      const p = { player: P(e.player), card: nameOf(e.card) };
+      if (e.zone === "play") return L("log.card_trashed.play", p);
+      if (e.zone === "equip" || e.zone === "stack") return L("log.card_trashed.equip", { ...p, demon: nameOf(e.demon) });
+      return L("log.card_trashed", { ...p, zone: ZONE[e.zone] });
+    }
+    case "hand_discarded": return L("log.hand_discarded", { count: e.cards.length, cards: listText(e.cards.map(nameOf)) });
+    case "demon_returned": return e.trashed.length ? L("log.demon_returned.trashed", { demon: nameOf(e.demon), cards: listText(e.trashed.map(nameOf)) })
+      : L("log.demon_returned", { demon: nameOf(e.demon) });
+    case "equip_returned": return L("log.equip_returned", { card: nameOf(e.card), demon: nameOf(e.demon), owner: P(e.owner) });
+    case "effect_faint": return L("log.effect_faint", { demon: nameOf(e.demon), by: nameOf(e.by), attr: ATTR[e.attribute] || "" });
+    case "damage_nullified": return L("log.damage_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
+    case "damage_removed": return L("log.damage_removed", { player: P(e.player), demon: nameOf(e.demon), amount: e.amount, total: e.total });
+    case "counterattack": return L("log.counterattack", { attacker: nameOf(e.attacker) });
+    case "attack_nullified": return L("log.attack_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
+    case "demon_fainted": return L("log.demon_fainted", { demon: nameOf(e.demon) });
+    case "score_gained": return L("log.score_gained", { amount: e.amount, total: e.total });
     case "battle_ended": return null;
-    case "game_over": return { text: `${P(e.winner)}勝利(${WIN_REASON[e.reason] || e.reason})`, cls: "turn" };
-    case "timed_out": return { text: `${pl}逾時,由系統代為操作`, cls: "debug" };
-    case "debug_edit": return { text: `[金手指] ${describeDebug(e)}`, cls: "debug" };
+    case "game_over": return { text: L("log.game_over", { winner: P(e.winner), reason: WIN_REASON[e.reason] || e.reason }), cls: "turn" };
+    case "timed_out": return { text: L("log.timed_out"), cls: "debug" };
+    case "debug_edit": return { text: L("log.debug_edit", { text: describeDebug(e) }), cls: "debug" };
     default: return `${e.type} ${JSON.stringify(e)}`;
   }
 }
 
 function describeDebug(e) {
+  const p = { player: P(e.player) };
   switch (e.op) {
-    case "add_to_hand": return `${P(e.player)}手牌加入 ${nameOfCard(e.card_id)}`;
-    case "add_mana": return `${P(e.player)}上魔力場加入 ${nameOfCard(e.card_id)}`;
-    case "set_score": return `${P(e.player)}得點設為 ${e.score}`;
-    case "set_damage": return `${P(e.player)}的 ${nameOf(e.demon)} 傷害設為 ${e.damage}`;
-    case "set_dice": return `接下來的骰子:${e.values.join("、")}`;
+    case "add_to_hand": return t("log.debug.add_to_hand", { ...p, card: nameOfCard(e.card_id) });
+    case "add_mana": return t("log.debug.add_mana", { ...p, card: nameOfCard(e.card_id) });
+    case "set_score": return t("log.debug.set_score", { ...p, score: e.score });
+    case "set_damage": return t("log.debug.set_damage", { ...p, demon: nameOf(e.demon), damage: e.damage });
+    case "set_dice": return t("log.debug.set_dice", { values: listText(e.values) });
     default: return e.op;
   }
 }
@@ -224,9 +253,9 @@ function summarizeTrashed(run) {
     const mine = run.filter((e) => e.player === p);
     const counts = new Map();
     for (const e of mine) counts.set(nameOf(e.card), (counts.get(nameOf(e.card)) || 0) + 1);
-    const kind = mine.every((e) => e.zone === "equip") ? "魔裝" : mine.every((e) => e.zone !== "equip") ? "魔源" : "卡";
-    const detail = [...counts].map(([n, k]) => (k > 1 ? `${n} ×${k}` : n)).join("、");
-    lines.push({ type: "_summary", text: `${P(p)}的 ${mine.length} 張${kind}被送進墓地(${detail})` });
+    const kind = mine.every((e) => e.zone === "equip") ? TYPE.equip : mine.every((e) => e.zone !== "equip") ? TYPE.source : t("log.frag.card");
+    const detail = listText([...counts].map(([n, k]) => (k > 1 ? t("log.frag.times", { name: n, count: k }) : n)));
+    lines.push({ type: "_summary", text: t("log.trashed_summary", { player: P(p), count: mine.length, kind, detail }) });
   }
   return lines;
 }
@@ -253,27 +282,29 @@ function appendLog(events) {
 function cmdLabel(c) {
   const target = c.target !== undefined ? demonByUid(c.target) : null;
   switch (c.type) {
-    case "place_source": return "放置魔源";
-    case "summon": return `召喚到${ZONE[c.zone]}`;
-    case "harmonize": return `調和到 ${nameOf(c.target)}(${ZONE[target.zone]})`;
-    case "equip": return target ? `裝備到${P(target.player)}的 ${nameOf(c.target)}` : `讓墓地的 ${nameOf(c.target)} 回到${ZONE[c.zone]}`;
-    case "set_seal": return c.bluff ? "蓋在封魔區(不是封魔,不能翻開)…" : "放置封魔…";
-    case "cast_spell": return target ? `對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用` : "使用";
+    case "place_source": return t("ui.cmd.place_source");
+    case "summon": return t("ui.cmd.summon", { zone: ZONE[c.zone] });
+    case "harmonize": return t("ui.cmd.harmonize", { target: nameOf(c.target), zone: ZONE[target.zone] });
+    case "equip": return target ? t("ui.cmd.equip", { player: P(target.player), target: nameOf(c.target) })
+      : t("ui.cmd.equip_trash", { target: nameOf(c.target), zone: ZONE[c.zone] });
+    case "set_seal": return t(c.bluff ? "ui.cmd.set_seal_bluff" : "ui.cmd.set_seal");
+    case "cast_spell": return target ? t("ui.cmd.use_on", { player: P(target.player), zone: ZONE[target.zone], target: nameOf(c.target) }) : t("ui.cmd.use");
     case "use_magic": {
       const def = faceOf(c.demon);
-      const name = c.equip !== undefined ? `魔裝 ${nameOf(c.equip)} 的效果(橫置這隻仲魔)` : `魔法 ${def && def.ability ? def.ability.name : ""}`;
+      const name = c.equip !== undefined ? t("ui.cmd.equip_effect", { equip: nameOf(c.equip) })
+        : t("ui.cmd.magic", { magic: def && def.ability ? def.ability.name : "" });
       if (!target) return name;
-      if (c.target === c.demon) return `${name}:對自己使用`;
-      return `${name}:對${P(target.player)}${ZONE[target.zone]}的 ${nameOf(c.target)} 使用`;
+      if (c.target === c.demon) return t("ui.cmd.magic_self", { name });
+      return t("ui.cmd.magic_on", { name, use: t("ui.cmd.use_on", { player: P(target.player), zone: ZONE[target.zone], target: nameOf(c.target) }) });
     }
     case "swap": {
-      if (target.zone === "battle") return "移到備戰區";
-      return S.players[target.player].battle ? `與交戰區的 ${nameOf(S.players[target.player].battle.uid)} 交換` : "移到交戰區";
+      if (target.zone === "battle") return t("ui.cmd.to_bench");
+      return S.players[target.player].battle ? t("ui.cmd.swap", { demon: nameOf(S.players[target.player].battle.uid) }) : t("ui.cmd.to_battle");
     }
     case "attack": {
-      if (c.target !== undefined) return `攻擊備戰區的 ${nameOf(c.target)}`;
+      if (c.target !== undefined) return t("ui.cmd.attack_bench", { target: nameOf(c.target) });
       const opp = S.players[1 - S.turn_player];
-      return opp.battle ? `攻擊 ${nameOf(opp.battle.uid)}` : "攻擊(對手場上沒有仲魔,直接得點)";
+      return opp.battle ? t("ui.cmd.attack", { target: nameOf(opp.battle.uid) }) : t("ui.cmd.attack_direct");
     }
     default: return c.type;
   }
@@ -302,10 +333,10 @@ function actionsFor(uid) {
 function sealSacrificeMenu(cmd, x, y) {
   const own = S.players[S.turn_player];
   const items = [...own.mana_up, ...own.mana_down].map((s) => ({
-    label: `${nameOfCard(s.card)}(${own.mana_up.includes(s) ? "上" : "下"}魔力場)`,
+    label: t(own.mana_up.includes(s) ? "ui.sacrifice.up" : "ui.sacrifice.down", { card: nameOfCard(s.card) }),
     fn: () => { const { bluff, ...rest } = cmd; send({ ...rest, sacrifice: s.uid }); },
   }));
-  openMenu(x, y, "選擇送進墓地的魔源", items);
+  openMenu(x, y, t("ui.sacrifice.title"), items);
 }
 
 // 有對象的魔法與降魔:選單只列一項,選了之後到畫面上點對象(使用者要求)。
@@ -315,20 +346,20 @@ const PICK_KEYS = ["target", "target_player", "attack_target"];
 const pickKeys = (c) => PICK_KEYS.filter((k) => c[k] !== undefined);
 
 function pickLabel(c) {
-  if (c.type === "choose") return S.pending.kind === "seal" ? `翻開封魔 ${nameOf(S.pending.seal)}` : PROMPT[S.pending.reason] || "選擇";
+  if (c.type === "choose") return S.pending.kind === "seal" ? t("ui.pick.flip_seal", { card: nameOf(S.pending.seal) }) : promptText(S.pending.reason, "ui.pick.choose");
   if (c.type === "use_magic") {
     const def = faceOf(c.demon);
-    if (c.equip !== undefined) return `使用魔裝 ${nameOf(c.equip)} 的效果(橫置這隻仲魔)`;
-    return `使用魔法 ${def && def.ability ? def.ability.name : ""}`;
+    if (c.equip !== undefined) return t("ui.pick.equip_effect", { equip: nameOf(c.equip) });
+    return t("ui.pick.magic", { magic: def && def.ability ? def.ability.name : "" });
   }
-  return "使用";
+  return t("ui.cmd.use");
 }
 
 function menuItems(acts, x, y) {
   const items = [];
   const groups = new Map();
   const necroma = acts.filter((c) => c.type === "equip" && c.zone !== undefined);
-  if (necroma.length) items.push({ label: "裝備到墓地的仲魔…", fn: () => necromaMenu(necroma) });
+  if (necroma.length) items.push({ label: t("ui.cmd.necroma"), fn: () => necromaMenu(necroma) });
   for (const c of acts) {
     if (necroma.includes(c)) continue;
     if (PICK_TYPES.has(c.type) && pickKeys(c).length) {
@@ -365,9 +396,9 @@ function pickingKey() {
 
 function pickHint() {
   const key = pickingKey();
-  if (S.pending && S.pending.kind === "demon") return `${P(S.pending.player)}:${picking.label},請點選發光的仲魔`;
-  const what = key === "target_player" ? "發光的魔力戰士得點區" : key === "attack_target" ? "發光的攻擊對象" : "發光的對象";
-  return `${picking.label}:請點選${what}(Esc 或點其他地方取消)`;
+  if (S.pending && S.pending.kind === "demon") return t("ui.pick.hint_demon", { player: P(S.pending.player), label: picking.label });
+  const what = t(key === "target_player" ? "ui.pick.what_player" : key === "attack_target" ? "ui.pick.what_attack" : "ui.pick.what_target");
+  return t("ui.pick.hint", { label: picking.label, what });
 }
 
 // 點了一個對象:縮小候選,只剩一個指令時送出
@@ -420,7 +451,7 @@ async function send(cmd) {
     // 一個回應可能含好幾段(自己的指令,加上 NPC 接著做的每個行動):逐段演出並更新盤面
     for (const step of data.steps || [data]) await applyUpdate(step.state, step.events, true);
   } catch (err) {
-    toast(`${err.message}(${err.code})`);
+    toast(errorText(err));
   }
 }
 
@@ -439,7 +470,7 @@ function renderPrompt() {
   const p = S.pending;
   if (!p || S.phase === "game_over" || p.kind === "wait") {
     box.hidden = true;
-    if (p && p.kind === "wait") { box.hidden = false; box.replaceChildren(el("span", {}, `等待${P(p.player)}選擇…`)); }
+    if (p && p.kind === "wait") { box.hidden = false; box.replaceChildren(el("span", {}, t("prompt.wait", { player: P(p.player) }))); }
     return;
   }
   const who = el("span", { class: "who" }, P(p.player));
@@ -450,40 +481,42 @@ function renderPrompt() {
   if (p.kind === "seal") {
     const needTarget = p.selections.some((s) => s.target !== undefined);
     const info = p.info || {};
-    const when = info.after_battle ? "戰鬥結束,回合結束之前"
-      : info.card !== undefined && PLAY_ACTION[info.action] ? `對手${PLAY_ACTION[info.action]} ${nameOf(info.card)}`
+    const when = info.after_battle ? t("prompt.when.after_battle")
+      : info.card !== undefined && PLAY_ACTION[info.action] ? t("prompt.when.played", { action: PLAY_ACTION[info.action], card: nameOf(info.card) })
       : TRIGGER[p.trigger] || p.trigger;
+    const seal = el("b", {}, nameOf(p.seal));
     if (!p.selections.length) {       // 這個時機不能翻開(線上房照樣詢問,對手看不出來):只能回答不翻開
-      parts.push(el("span", {}, `${when}:蓋著的 `, el("b", {}, nameOf(p.seal)), " 這個時機不能翻開"),
-        btn("不翻開", () => choose({ use: false }), "primary"), el("span", { class: "auto-pass-count" }, autoPassText()));
+      parts.push(el("span", {}, tNodes("prompt.seal_locked", { when, card: seal })),
+        btn(t("prompt.no_flip"), () => choose({ use: false }), "primary"), el("span", { class: "auto-pass-count" }, autoPassText()));
     } else {
-      parts.push(el("span", {}, `${when}:要翻開封魔 `, el("b", {}, nameOf(p.seal)), " 嗎?"),
-        btn(needTarget ? "翻開(選對象)" : "翻開", () => (needTarget ? pick() : choose({ use: true })), "primary"),
-        btn("不翻開", () => choose({ use: false })));
+      parts.push(el("span", {}, tNodes("prompt.seal_ask", { when, card: seal })),
+        btn(t(needTarget ? "prompt.flip_target" : "prompt.flip"), () => (needTarget ? pick() : choose({ use: true })), "primary"),
+        btn(t("prompt.no_flip"), () => choose({ use: false })));
     }
   } else if (p.kind === "retarget") {
-    parts.push(el("span", {}, el("b", {}, nameOf(p.source)), `:${PROMPT[p.reason] || "改選對象"}`),
-      btn("在盤面上點選新的對象", pick, "primary"), btn("放棄(不使用效果)", () => choose({ use: false })));
+    parts.push(el("span", {}, tNodes("prompt.retarget", { source: el("b", {}, nameOf(p.source)), text: promptText(p.reason, "prompt.retarget_default") })),
+      btn(t("prompt.pick_new_target"), pick, "primary"), btn(t("prompt.give_up"), () => choose({ use: false })));
   } else if (p.kind === "option") {
-    parts.push(el("span", {}, "起手 7 張沒有魔源:要把手牌洗回牌堆、重抽 7 張嗎?(只能重抽一次)"),
-      btn("重抽", () => choose({ option: "redraw" }), "primary"), btn("保留", () => choose({ option: "keep" })));
+    parts.push(el("span", {}, t("prompt.mulligan")),
+      btn(t("prompt.redraw"), () => choose({ option: "redraw" }), "primary"), btn(t("prompt.keep"), () => choose({ option: "keep" })));
   } else if (p.kind === "player") {
-    parts.push(el("span", {}, PROMPT[p.reason] || "選擇魔力戰士"),
+    parts.push(el("span", {}, promptText(p.reason, "prompt.default.player")),
       p.candidates.map((t) => btn(P(t), () => choose({ target_player: t }))));
   } else if (p.kind === "count") {
-    parts.push(el("span", {}, `${PROMPT[p.reason] || "選擇數量"}${p.demon ? `(${nameOf(p.demon)})` : ""}`));
+    const text = promptText(p.reason, "prompt.default.count");
+    parts.push(el("span", {}, p.demon ? t("prompt.count_demon", { text, demon: nameOf(p.demon) }) : text));
     for (let n = p.min; n <= p.max; n++) parts.push(btn(String(n), () => choose({ count: n })));
   } else if (p.kind === "zone") {
-    parts.push(el("span", {}, PROMPT[p.reason] || "選擇區域"), p.options.map((z) => btn(ZONE[z], () => choose({ zone: z }))));
+    parts.push(el("span", {}, promptText(p.reason, "prompt.default.zone")), p.options.map((z) => btn(ZONE[z], () => choose({ zone: z }))));
   } else if (p.kind === "demon") {
-    parts.push(el("span", {}, PROMPT[p.reason] || "選擇仲魔"), btn("在盤面上點選", pick, "primary"));
+    parts.push(el("span", {}, promptText(p.reason, "prompt.default.demon")), btn(t("prompt.pick_on_board"), pick, "primary"));
   } else {      // cards
-    const range = p.min === p.max ? `${p.min} 張` : `${p.min}–${p.max} 張`;
+    const range = p.min === p.max ? t("prompt.range_one", { n: p.min }) : t("prompt.range", { min: p.min, max: p.max });
     const key = (list) => [...list].sort((a, b) => a - b).join(",");
     const ok = chosen.size >= p.min && chosen.size <= p.max
       && (!p.combos || p.combos.some((c) => key(c) === key(chosen)));     // 合體:只有叫得出仲魔的組合可以選
-    const hint = p.reason === "fusion_materials" && p.min === 0 ? ";不選就是不合體" : "";
-    parts.push(el("span", {}, `${PROMPT[p.reason] || "選擇卡片"}(${range},已選 ${chosen.size}${hint})`),
+    const hint = p.reason === "fusion_materials" && p.min === 0 ? t("prompt.no_fusion_hint") : "";
+    parts.push(el("span", {}, t("prompt.cards", { text: promptText(p.reason, "prompt.default.cards"), range, count: chosen.size, hint })),
       el("div", { class: "prompt-cards" }, p.candidates.map((uid) => {
         const n = cardImg(UIDS[uid], chosen.has(uid) ? "selected" : "");
         n.dataset.choice = uid;
@@ -496,7 +529,7 @@ function renderPrompt() {
         });
         return n;
       })),
-      el("button", { class: "primary", disabled: ok ? null : "", onclick: (e) => { e.stopPropagation(); choose({ cards: [...chosen] }); } }, "確定"));
+      el("button", { class: "primary", disabled: ok ? null : "", onclick: (e) => { e.stopPropagation(); choose({ cards: [...chosen] }); } }, t("prompt.confirm")));
   }
   box.hidden = false;
   box.replaceChildren(...parts.flat());
@@ -521,7 +554,7 @@ function autoPassTarget() {
 
 function autoPassText() {
   if (!AUTO_PASS || AUTO_PASS.pending !== S.pending) return "";
-  return `${Math.max(1, Math.ceil((AUTO_PASS_MS - AUTO_PASS.elapsed) / 1000))} 秒後自動 pass`;
+  return t("prompt.auto_pass", { n: Math.max(1, Math.ceil((AUTO_PASS_MS - AUTO_PASS.elapsed) / 1000)) });
 }
 
 function cancelAutoPass() {
@@ -554,18 +587,18 @@ function scheduleAutoPass() {
 function necromaMenu(cmds) {
   closeMenu();
   const targets = [...new Set(cmds.map((c) => c.target))];
-  openModal(el("h3", {}, "選擇墓地中要裝上ネクロマ的仲魔"),
+  openModal(el("h3", {}, t("ui.necroma.title")),
     el("div", { class: "grid" }, targets.map((uid) => {
       const n = cardImg(UIDS[uid]);
       n.addEventListener("click", () => {
         const mine = cmds.filter((c) => c.target === uid);
-        openModal(el("h3", {}, `${nameOf(uid)} 要放在哪裡?`),
+        openModal(el("h3", {}, t("ui.necroma.where", { card: nameOf(uid) })),
           el("p", {}, mine.map((c) => el("button", { class: "primary", onclick: () => { closeModal(); send(c); } }, ZONE[c.zone])), " ",
-            el("button", { onclick: closeModal }, "取消")));
+            el("button", { onclick: closeModal }, t("ui.cancel"))));
       });
       return n;
     })),
-    el("p", {}, el("button", { onclick: closeModal }, "取消")));
+    el("p", {}, el("button", { onclick: closeModal }, t("ui.cancel"))));
 }
 
 // ------------------------------------------------------------------ 浮動選單、提示、對話框
@@ -601,7 +634,7 @@ function closeModal() { $("#modal").hidden = true; $("#modal").classList.remove(
 
 function cardImg(cardId, extraClass = "") {
   const def = CARDS[cardId];
-  const node = el("div", { class: `card ${extraClass}`, title: def ? `${def.name_zh}(${def.name_ja})` : cardId });
+  const node = el("div", { class: `card ${extraClass}`, title: def ? t("ui.card_title", { name: cardName(def), ja: def.name_ja }) : cardId });
   const img = el("img", { src: `/assets/cards/${cardId}.webp`, alt: def ? cardName(def) : cardId, loading: "lazy" });
   img.addEventListener("error", () => img.replaceWith(el("div", { class: "fallback" }, def ? cardName(def) : cardId)));
   node.append(img);
@@ -624,18 +657,19 @@ function demonNode(d) {
   node.addEventListener("click", (ev) => onCardClick(d.uid, ev));
   const left = d.hp - d.damage;
   const badges = [];
-  if (d.cards.length > 1) badges.push(el("span", { class: "badge" }, `調和 ×${d.cards.length}`));
+  if (d.cards.length > 1) badges.push(el("span", { class: "badge" }, t("ui.badge.harmonize", { n: d.cards.length })));
   if (STATUS[d.status]) badges.push(el("span", { class: "badge status" }, STATUS[d.status]));
-  if (d.barrier) badges.push(el("span", { class: "badge" }, `結界${ATTR[d.barrier]}`));
-  if (d.finisher) badges.push(el("span", { class: "badge" }, "必殺"));
-  if (d.temp) badges.push(el("span", { class: "badge status" }, "應戰"));
+  if (d.barrier) badges.push(el("span", { class: "badge" }, t("ui.badge.barrier", { attr: ATTR[d.barrier] })));
+  if (d.finisher) badges.push(el("span", { class: "badge" }, t("ui.badge.finisher")));
+  if (d.temp) badges.push(el("span", { class: "badge status" }, t("ui.badge.temp")));
   const holder = demonByUid(d.uid);
-  if (holder && d.owner !== holder.player) badges.push(el("span", { class: "badge status" }, `${P(d.owner)}的卡`));
+  if (holder && d.owner !== holder.player) badges.push(el("span", { class: "badge status" }, t("ui.badge.owner", { player: P(d.owner) })));
   // 固定大小的格:左邊卡圖(旋轉時也放得下)與傷害標示,右邊預留魔裝欄
   return el("div", { class: `demon ${d.status}`, "data-uid": d.uid },
     el("div", { class: "art" }, node, damageTokens(d.damage)),
     el("div", { class: "equips" }, d.equips.map(equipNode)),
-    el("div", { class: "stats" }, `攻 ${d.attack} / HP ${left}`, d.damage ? el("span", { class: "dmg" }, `(傷 ${d.damage})`) : "", ` ・${d.score} 點`),
+    el("div", { class: "stats" }, t("ui.stats", { attack: d.attack, hp: left }), d.damage ? el("span", { class: "dmg" }, t("ui.stats_damage", { n: d.damage })) : "",
+      t("ui.stats_score", { n: d.score })),
     el("div", { class: "badges" }, badges));
 }
 
@@ -643,7 +677,7 @@ function demonNode(d) {
 const TOKEN_MAX = 6;
 function damageTokens(damage) {
   const n = Math.ceil(damage / 10);
-  const box = el("div", { class: "dmg-tokens", title: n ? `傷害標示 ${n} 個(${damage} 點)` : null });
+  const box = el("div", { class: "dmg-tokens", title: n ? t("ui.tokens_title", { n, damage }) : null });
   if (n > TOKEN_MAX) box.append(el("span", { class: "token" }), el("span", { class: "token-count" }, `×${n}`));
   else for (let i = 0; i < n; i++) box.append(el("span", { class: "token" }));
   return box;
@@ -653,8 +687,8 @@ function damageTokens(damage) {
 function modText(def) {
   const f = (v) => (v > 0 ? `+${v}` : `${v}`);
   const parts = [];
-  if (def.attack_mod) parts.push(`攻${f(def.attack_mod)}`);
-  if (def.hp_mod) parts.push(`HP${f(def.hp_mod)}`);
+  if (def.attack_mod) parts.push(t("ui.mod.attack", { v: f(def.attack_mod) }));
+  if (def.hp_mod) parts.push(t("ui.mod.hp", { v: f(def.hp_mod) }));
   return parts.join("\n");
 }
 
@@ -664,7 +698,7 @@ function equipNode(e) {
   node.classList.add("mini-card");
   const def = CARDS[e.card];
   const mods = def ? modText(def) : "";
-  node.title = `${def ? cardName(def) : e.card}${mods ? `(${mods})` : ""}`;
+  node.title = `${def ? cardName(def) : e.card}${mods ? t("ui.paren", { text: mods }) : ""}`;
   return el("div", { class: "equip-item" }, node, mods ? el("span", { class: "mod" }, mods) : null);
 }
 
@@ -685,46 +719,46 @@ function renderSide(p) {
   mat.classList.toggle("active", S.phase !== "game_over" && S.turn_player === p);
 
   const info = el("div", { class: "mat-info", onclick: (ev) => onPlayerClick(p, ev) },
-    el("span", { class: "name" }, P(p), S.first_player === p ? "(先攻)" : ""),
-    el("span", { class: "score", "data-anchor": `score-${p}` }, `得點 ${ps.score} / 20`));
+    el("span", { class: "name" }, P(p), S.first_player === p ? t("ui.first_mark") : ""),
+    el("span", { class: "score", "data-anchor": `score-${p}` }, t("ui.score", { score: ps.score })));
 
   let sealCard = null;
-  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: "封魔(蓋著)" }) : cardNode(ps.seal);
+  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: t("ui.mat.seal_hidden") }) : cardNode(ps.seal);
   const seal = el("div", { class: "area seal" },
-    el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}` }, sealCard || el("span", { class: "mat-label" }, "封魔")));
+    el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}` }, sealCard || el("span", { class: "mat-label" }, t("ui.mat.seal"))));
 
   const battle = el("div", { class: "area battle" },
-    el("div", { class: "slot" }, ps.battle ? demonNode(ps.battle) : el("span", { class: "mat-label" }, "仲魔交戰區")));
+    el("div", { class: "slot" }, ps.battle ? demonNode(ps.battle) : el("span", { class: "mat-label" }, t("ui.mat.battle"))));
   const bench = el("div", { class: "area bench" },
     el("div", { class: "bench-slots" }, Array.from({ length: Math.max(2, ps.bench.length) }, (_, i) => i).map((i) => el("div", { class: "slot" }, ps.bench[i] ? demonNode(ps.bench[i]) : null))),
-    el("span", { class: "mat-label caption" }, "仲魔備戰區"));
+    el("span", { class: "mat-label caption" }, t("ui.mat.bench")));
 
   const manaZone = (key, label, list) => el("div", { class: `area mana ${key}` },
     el("div", { class: "mana-frame" },
       el("div", { class: "mat-label" }, label),
       el("div", { class: "mana-cards", "data-anchor": `${key}-${p}` }, list.map(sourceChip))));
-  const pool = ps.pool && (ps.pool.red || ps.pool.blue) ? ` +魔法的魔力(紅 ${ps.pool.red}・藍 ${ps.pool.blue})` : "";
-  const up = manaZone("mana-up", `上魔力場 ${manaSummary(ps.mana_up)}${pool}`, ps.mana_up);
-  const down = manaZone("mana-down", `下魔力場 ${ps.mana_down.length} 張`, ps.mana_down);
-  down.append(el("span", { class: "cycle", title: "回合開始時,下魔力場的魔源回到上魔力場" }, "⟲"));
+  const pool = ps.pool && (ps.pool.red || ps.pool.blue) ? t("ui.mat.pool", { red: ps.pool.red, blue: ps.pool.blue }) : "";
+  const up = manaZone("mana-up", t("ui.mat.mana_up", { summary: manaSummary(ps.mana_up), pool }), ps.mana_up);
+  const down = manaZone("mana-down", t("ui.mat.mana_down", { n: ps.mana_down.length }), ps.mana_down);
+  down.append(el("span", { class: "cycle", title: t("ui.mat.cycle") }, "⟲"));
 
   const deck = el("div", { class: "area deck" },
     el("div", { class: "slot-frame" },
-      ps.deck_count ? el("div", { class: "card back deck-pile", "data-anchor": `deck-${p}`, title: `牌堆 ${ps.deck_count} 張` })
+      ps.deck_count ? el("div", { class: "card back deck-pile", "data-anchor": `deck-${p}`, title: t("ui.mat.deck_title", { n: ps.deck_count }) })
         : el("div", { class: "deck-pile empty", "data-anchor": `deck-${p}` })),
-    el("span", { class: "mat-label caption" }, `牌堆 ${ps.deck_count}`));
+    el("span", { class: "mat-label caption" }, t("ui.mat.deck", { n: ps.deck_count })));
   const top = ps.trash[ps.trash.length - 1];
   const trashTop = top ? cardImg(top.card) : null;
   const trash = el("div", { class: "area trash" },
-    el("div", { class: "slot-frame", "data-anchor": `trash-${p}`, title: "點選查看墓地", onclick: () => showTrash(p) }, trashTop),
-    el("span", { class: "mat-label caption" }, `墓地 ${ps.trash.length}`));
+    el("div", { class: "slot-frame", "data-anchor": `trash-${p}`, title: t("ui.mat.trash_title"), onclick: () => showTrash(p) }, trashTop),
+    el("span", { class: "mat-label caption" }, t("ui.mat.trash", { n: ps.trash.length })));
 
   mat.replaceChildren(info, seal, battle, bench, up, down, deck, trash);
 
   const handCards = Array.isArray(ps.hand) ? ps.hand.map(cardNode)
     : Array.from({ length: ps.hand.count }, () => el("div", { class: "card back" }));
   $(`#hand-row-${p}`).replaceChildren(
-    el("span", { class: "hand-label" }, `${P(p)} 手牌 ${handCards.length}`),
+    el("span", { class: "hand-label" }, t("ui.mat.hand", { player: P(p), n: handCards.length })),
     el("div", { class: "hand-cards", "data-anchor": `hand-${p}` }, handCards));
 }
 
@@ -777,7 +811,7 @@ function manaSummary(list) {
     const g = CARDS[c.card] && CARDS[c.card].source_gain;
     if (g) { n.red += g.red; n.blue += g.blue; n.white += g.white; }
   }
-  return `(紅 ${n.red}・藍 ${n.blue}・白 ${n.white})`;
+  return t("ui.mat.mana_summary", n);
 }
 
 function renderBoard() {
@@ -791,11 +825,11 @@ function renderBoard() {
 function render() {
   renderBoard();
   const over = S.phase === "game_over";
-  $("#turn-info").textContent = over ? `對局結束:${P(S.winner)}勝利` : `第 ${S.turn} 回合 ・ ${P(S.turn_player)}的回合`
-    + (S.lands.length ? ` ・ 本回合:${S.lands.map((a) => `${ATTR[a]}ランド`).join("、")}` : "");
+  $("#turn-info").textContent = over ? t("ui.turn.over", { player: P(S.winner) }) : t("ui.turn.info", { turn: S.turn, player: P(S.turn_player) })
+    + (S.lands.length ? t("ui.turn.lands", { lands: listText(S.lands.map((a) => t("term.land", { attr: ATTR[a] }))) }) : "");
   $("#hint").textContent = over ? "" : picking ? pickHint()
-    : S.pending ? `等待${P(S.pending.player)}選擇`
-    : S.must_place_source ? "先攻首回合:請先放置魔源" : "";
+    : S.pending ? t("ui.hint.waiting", { player: P(S.pending.player) })
+    : S.must_place_source ? t("ui.hint.place_source") : "";
   scheduleAutoPass();
   renderPrompt();
   $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
@@ -804,19 +838,19 @@ function render() {
   const away = !over && S.connected && !S.connected[1 - ME()];
   const absent = !over && !!S.unresponsive && S.unresponsive[1 - ME()];      // 對手被判定沒有回應:由自己決定
   const flagged = !over && !!S.unresponsive && S.unresponsive[ME()];
-  $("#presence").textContent = absent ? "對手沒有回應" : flagged ? "你已連續逾時,對手可以結束對局"
-    : away ? "對手目前沒有連線" : "";
+  $("#presence").textContent = t(absent ? "ui.presence.absent" : flagged ? "ui.presence.flagged" : away ? "ui.presence.away" : "ui.empty");
   $("#absence").hidden = !absent;
   renderTimer();
   $("#auto-pass").hidden = !online();                  // 只有線上房會在不能翻開的時機詢問
   $("#auto-pass-box").checked = autoPassOn();
   if (S.mode !== "local") $("#debug").hidden = true;
   if (over) {
-    openModal(el("div", { class: "gameover" }, `${P(S.winner)}勝利`),
-      el("p", {}, S.win_reason === "forfeit" ? `${P(1 - S.winner)}棄權`
-        : S.win_reason === "absent" ? `${P(1 - S.winner)}沒有回應,對局結束` : `勝因:${WIN_REASON[S.win_reason] || S.win_reason}`),
-      el("button", { onclick: closeModal }, "查看盤面"), " ",
-      el("button", { class: "primary", onclick: leave }, "回首頁"));
+    const loser = P(1 - S.winner);
+    openModal(el("div", { class: "gameover" }, t("ui.gameover.winner", { player: P(S.winner) })),
+      el("p", {}, S.win_reason === "forfeit" ? t("ui.gameover.forfeit", { player: loser })
+        : S.win_reason === "absent" ? t("ui.gameover.absent", { player: loser }) : t("ui.gameover.reason", { reason: WIN_REASON[S.win_reason] || S.win_reason })),
+      el("button", { onclick: closeModal }, t("ui.gameover.view_board")), " ",
+      el("button", { class: "primary", onclick: leave }, t("ui.home")));
   }
   if (!$("#debug").hidden) renderDebug();
 }
@@ -831,7 +865,7 @@ function renderTimer() {
   const left = Math.max(0, Math.ceil((S.deadline_at - performance.now()) / 1000));
   const awaited = S.pending ? S.pending.player : S.turn_player;
   const mine = awaited === ME();
-  node.textContent = `${P(awaited)}剩 ${left} 秒`;
+  node.textContent = t("ui.timer", { player: P(awaited), n: left });
   node.classList.toggle("mine", mine);
   node.classList.toggle("urgent", mine && left <= 10);
 }
@@ -854,49 +888,49 @@ function applyUpdate(state, events, animate = false) {
 
 function showTrash(p) {
   const list = S.players[p].trash;
-  openModal(el("h3", {}, `${P(p)}的墓地(${list.length})`),
+  openModal(el("h3", {}, t("ui.trash.title", { player: P(p), n: list.length })),
     el("div", { class: "grid" }, list.length ? list.map((c) => {
       const n = cardImg(c.card);
       n.addEventListener("click", () => showDetail(c.uid));
       return n;
-    }) : el("span", { class: "muted" }, "空")),
-    el("p", {}, el("button", { onclick: closeModal }, "關閉")));
+    }) : el("span", { class: "muted" }, t("ui.trash.empty"))),
+    el("p", {}, el("button", { onclick: closeModal }, t("ui.close"))));
 }
 
 // ------------------------------------------------------------------ 卡片詳細
 
 function costText(m) {
   const parts = [];
-  if (m.white) parts.push(`白 ${m.white}`);
-  if (m.red) parts.push(`紅 ${m.red}`);
-  if (m.blue) parts.push(`藍 ${m.blue}`);
+  for (const color of ["white", "red", "blue"]) if (m[color]) parts.push(t("ui.cost_part", { color: MANA_COLOR[color], n: m[color] }));
   return parts.join(" + ") || "0";
 }
 
 /* 卡片的文字資料(右側面板與放大檢視共用):名稱與卡號、數值表、中譯、卡面原文。
  * extra 插在數值表與效果文之間(右側面板放調和的疊放清單)。 */
 function cardInfo(def, extra = null) {
-  const rows = [["類型", TYPE[def.type]]];
-  if (def.attribute) rows.push(["屬性", ATTR[def.attribute]]);
-  if (def.race) rows.push(["種族", def.race]);
-  if (def.type !== "source" && def.type !== "seal") rows.push(["費用", costText(def.cost)]);
-  if (def.type === "demon") rows.push(["攻 / HP / 得點", `${def.attack} / ${def.hp} / ${def.score}`]);
-  if (def.type === "equip") rows.push(["加減", `攻 ${def.attack_mod ?? "—"} / HP ${def.hp_mod ?? "—"}`]);
+  const text = cardText(def);
+  const rows = [[t("ui.info.type"), TYPE[def.type]]];
+  if (def.attribute) rows.push([t("ui.info.attribute"), ATTR[def.attribute]]);
+  if (def.race) rows.push([t("ui.info.race"), text.race || def.race]);
+  if (def.type !== "source" && def.type !== "seal") rows.push([t("ui.info.cost"), costText(def.cost)]);
+  if (def.type === "demon") rows.push([t("ui.info.demon_stats"), `${def.attack} / ${def.hp} / ${def.score}`]);
+  if (def.type === "equip") rows.push([t("ui.info.mods"), t("ui.stats", { attack: def.attack_mod ?? "—", hp: def.hp_mod ?? "—" })]);
   if (def.ability) {
     const a = def.ability;
-    rows.push(["能力", a.kind === "barrier" ? `結界${ATTR[a.barrier_attribute]}` : `${a.kind === "magic" ? "魔法" : "必殺"} ${a.name || ""}`]);
+    rows.push([t("ui.info.ability"), a.kind === "barrier" ? t("ui.badge.barrier", { attr: ATTR[a.barrier_attribute] })
+      : t(a.kind === "magic" ? "ui.info.magic" : "ui.info.finisher", { name: a.name || "" })]);
   }
-  if (def.source_gain) rows.push(["魔力", costText(def.source_gain)]);
+  if (def.source_gain) rows.push([t("ui.info.mana"), costText(def.source_gain)]);
   return {
     head: el("div", { class: "detail-info" },
-      el("div", { class: "name" }, def.name_zh, " ", el("span", { class: "zh" }, def.name_ja)),
-      el("div", { class: "muted" }, def.id, def.verified ? "" : "(資料未核對)"),
+      el("div", { class: "name" }, cardName(def), " ", el("span", { class: "zh" }, def.name_ja)),
+      el("div", { class: "muted" }, def.id, def.verified ? "" : t("ui.info.unverified")),
       el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v))))),
     body: [
       extra,
-      def.effect_zh ? el("div", { class: "effect" }, def.effect_zh) : null,
-      def.effect_ja ? el("div", { class: "effect ja", title: "卡面原文(規則以原文為準)" }, def.effect_ja) : null,
-      !def.implemented ? el("p", { class: "muted" }, "此卡效果尚未支援") : null].filter(Boolean),
+      text.effect ? el("div", { class: "effect" }, text.effect) : null,
+      def.effect_ja ? el("div", { class: "effect ja", title: t("ui.info.original") }, def.effect_ja) : null,
+      !def.implemented ? el("p", { class: "muted" }, t("ui.info.unsupported")) : null].filter(Boolean),
   };
 }
 
@@ -904,12 +938,12 @@ function showDetail(uid) {
   const def = faceOf(uid);
   if (!def) return;
   const art = cardImg(def.id, "detail-art");
-  art.title = "點選放大";
+  art.title = t("ui.detail.zoom");
   art.addEventListener("click", () => zoomCard(def.id));
   // 調和的仲魔:列出疊放的每一張(底下在前,最後一張是最上面,能力看它),點選放大
   const found = S && demonByUid(uid);
   const stack = found && found.demon.cards.length > 1
-    ? el("div", { class: "detail-stack" }, el("span", { class: "muted" }, "疊放(右邊是最上面)"),
+    ? el("div", { class: "detail-stack" }, el("span", { class: "muted" }, t("ui.detail.stack")),
       found.demon.cards.map((id) => {
         const n = cardImg(id, "mini-card");
         n.addEventListener("click", () => zoomCard(id));
@@ -941,37 +975,37 @@ function renderDebug() {
   const playerSel = el("select", { onchange: (e) => { debugPlayer = Number(e.target.value); renderDebug(); } },
     [0, 1].map((p) => el("option", { value: p, selected: p === debugPlayer ? "" : null }, P(p))));
   const list = el("datalist", { id: "debug-cards" },
-    Object.values(CARDS).map((c) => el("option", { value: `${c.id} ${c.name_zh}`, label: c.name_ja })));
-  const search = el("input", { class: "search", list: "debug-cards", placeholder: "卡號或卡名" });
+    Object.values(CARDS).map((c) => el("option", { value: `${c.id} ${cardName(c)}`, label: c.name_ja })));
+  const search = el("input", { class: "search", list: "debug-cards", placeholder: t("ui.debug.search") });
   const pickId = () => {
     const v = search.value.trim();
-    const hit = Object.values(CARDS).find((c) => v.startsWith(c.id) || c.name_ja === v || c.name_zh === v);
-    if (!hit) { toast("找不到這張卡"); return null; }
+    const hit = Object.values(CARDS).find((c) => v.startsWith(c.id) || c.name_ja === v || cardName(c) === v);
+    if (!hit) { toast(t("ui.debug.not_found")); return null; }
     return hit.id;
   };
-  const sourceButtons = Object.entries(SOURCE_CHIP).map(([id, [text]]) =>
-    el("button", { onclick: () => debug({ op: "add_mana", player: debugPlayer, card: id }) }, `+${text}`));
+  const sourceButtons = Object.entries(SOURCE_CHIP).map(([id, color]) =>
+    el("button", { onclick: () => debug({ op: "add_mana", player: debugPlayer, card: id }) }, `+${MANA_COLOR[color]}`));
   const score = el("input", { type: "number", min: 0, max: 19, value: S.players[debugPlayer].score });
   const demon = selected !== null ? demonByUid(selected) : null;
   const damage = el("input", { type: "number", min: 0, value: demon ? demon.demon.damage : 0 });
-  const dice = el("input", { class: "search", placeholder: "接下來的點數,例 3 6 1" });
+  const dice = el("input", { class: "search", placeholder: t("ui.debug.dice_placeholder") });
   box.replaceChildren(
-    el("h3", {}, "金手指"),
-    el("div", { class: "row" }, "對象", playerSel),
+    el("h3", {}, t("ui.debug.title")),
+    el("div", { class: "row" }, t("ui.debug.player"), playerSel),
     el("div", { class: "row" }, search, list,
-      el("button", { onclick: () => { const id = pickId(); if (id) debug({ op: "add_to_hand", player: debugPlayer, card: id }); } }, "加進手牌")),
-    el("div", { class: "row" }, "上魔力場", sourceButtons),
-    el("div", { class: "row" }, "得點", score,
-      el("button", { onclick: () => debug({ op: "set_score", player: debugPlayer, score: Number(score.value) }) }, "設定")),
-    el("div", { class: "row" }, "骰子", dice,
+      el("button", { onclick: () => { const id = pickId(); if (id) debug({ op: "add_to_hand", player: debugPlayer, card: id }); } }, t("ui.debug.add_to_hand"))),
+    el("div", { class: "row" }, t("ui.debug.mana_up"), sourceButtons),
+    el("div", { class: "row" }, t("ui.debug.score"), score,
+      el("button", { onclick: () => debug({ op: "set_score", player: debugPlayer, score: Number(score.value) }) }, t("ui.debug.set"))),
+    el("div", { class: "row" }, t("ui.debug.dice"), dice,
       el("button", { onclick: () => {
         const values = dice.value.split(/[^1-6]+/).filter(Boolean).map(Number);
         if (values.length) debug({ op: "set_dice", values });
-      } }, "指定")),
+      } }, t("ui.debug.set_dice"))),
     demon
-      ? el("div", { class: "row" }, `${nameOf(demon.demon.uid)} 傷害`, damage,
-        el("button", { onclick: () => debug({ op: "set_damage", demon: demon.demon.uid, damage: Number(damage.value) }) }, "設定"))
-      : el("div", { class: "row muted" }, "點選場上仲魔可調整傷害"));
+      ? el("div", { class: "row" }, t("ui.debug.damage", { demon: nameOf(demon.demon.uid) }), damage,
+        el("button", { onclick: () => debug({ op: "set_damage", demon: demon.demon.uid, damage: Number(damage.value) }) }, t("ui.debug.set")))
+      : el("div", { class: "row muted" }, t("ui.debug.damage_hint")));
 }
 
 async function debug(op) {
@@ -979,7 +1013,7 @@ async function debug(op) {
     const data = await api("POST", `/api/rooms/${SESSION.code}/debug`, op, anyToken());
     applyUpdate(data.state, data.events);
   } catch (err) {
-    toast(`${err.message}(${err.code})`);
+    toast(errorText(err));
   }
 }
 
@@ -998,8 +1032,8 @@ function refreshDeckSelects() {
   ["#deck-0", "#deck-1"].forEach((sel, i) => {
     const before = $(sel).value;
     $(sel).replaceChildren(
-      ...PRESETS.map((d) => el("option", { value: `preset:${d.id}` }, `${d.name}(${d.count} 張)`)),
-      ...saved.map((d) => el("option", { value: `saved:${d.id}` }, `★ ${d.name}(${deckTotal(d.cards)} 張)`)));
+      ...PRESETS.map((d) => el("option", { value: `preset:${d.id}` }, t("ui.deck_option", { name: presetName(d), count: d.count }))),
+      ...saved.map((d) => el("option", { value: `saved:${d.id}` }, t("ui.deck_option_saved", { name: d.name, count: deckTotal(d.cards) }))));
     const values = [...$(sel).options].map((o) => o.value);
     $(sel).value = values.includes(before) ? before : values[Math.min(i, values.length - 1)];
   });
@@ -1015,8 +1049,8 @@ function deckSpec(value) {
 
 function refreshModeLabels() {
   const mode = $("#mode").value;
-  $("#deck-label-0").textContent = mode === "local" ? "玩家 1 的牌組" : "你的牌組";
-  $("#deck-label-1").textContent = mode === "npc" ? "NPC 的牌組" : "玩家 2 的牌組";
+  $("#deck-label-0").textContent = mode === "local" ? t("ui.home.deck_of", { player: t("ui.player_n", { n: 1 }) }) : t("ui.home.your_deck");
+  $("#deck-label-1").textContent = t("ui.home.deck_of", { player: mode === "npc" ? t("ui.npc") : t("ui.player_n", { n: 2 }) });
   for (const node of document.querySelectorAll(".not-online")) node.hidden = mode === "online";
   for (const node of document.querySelectorAll(".only-online")) node.hidden = mode !== "online";
 }
@@ -1052,7 +1086,7 @@ async function startGame() {
     enterGame(first.state, first.events);
     for (const step of rest) await applyUpdate(step.state, step.events, true);      // NPC 先攻的第一個回合
   } catch (err) {
-    $("#home-error").textContent = `${err.message}(${err.code})`;
+    $("#home-error").textContent = errorText(err);
   }
 }
 
@@ -1067,13 +1101,13 @@ async function hostOnline() {
     saveSession();
     openOnline();
   } catch (err) {
-    $("#home-error").textContent = `${err.message}(${err.code})`;
+    $("#home-error").textContent = errorText(err);
   }
 }
 
 async function joinOnline() {
   const code = $("#room-code").value.trim().toUpperCase();
-  if (!code) { $("#home-error").textContent = "請輸入房號"; return; }
+  if (!code) { $("#home-error").textContent = t("ui.home.need_code"); return; }
   try {
     const data = await api("POST", `/api/rooms/${code}/join`, { deck: deckSpec($("#deck-0").value) });
     SESSION = { code: data.code, tokens: data.player_tokens, mode: "online", seat: data.seat };
@@ -1081,7 +1115,7 @@ async function joinOnline() {
     history.replaceState(null, "", location.pathname);          // 用過的加入連結不留在網址列
     openOnline();
   } catch (err) {
-    $("#home-error").textContent = `${err.message}(${err.code})`;
+    $("#home-error").textContent = errorText(err);
   }
 }
 
@@ -1101,7 +1135,7 @@ function openOnline() {
   SEQ = 0;
   QUEUE = Promise.resolve();
   S = null;
-  showWaiting("連線中…");
+  showWaiting(t("ui.online.connecting"));
   connectOnline();
 }
 
@@ -1118,10 +1152,10 @@ function connectOnline() {
       clearSession(); SESSION = null;
       closeModal(); closeMenu();
       show("home"); $("#resume").hidden = true;
-      $("#home-error").textContent = ev.code === 4404 ? "雙方都沒有回應,房間已關閉" : "對局已不存在";
+      $("#home-error").textContent = t(ev.code === 4404 ? "ui.online.closed" : "ui.online.gone");
       return;
     }
-    if (!$("#game").hidden) $("#presence").textContent = "連線中斷,重新連線中…";
+    if (!$("#game").hidden) $("#presence").textContent = t("ui.online.reconnecting");
     setTimeout(() => { if (SESSION === session && WS === null) connectOnline(); }, 1500);
   };
 }
@@ -1141,7 +1175,7 @@ function onPush(msg) {
 async function handlePush(msg) {
   if (!online()) return;
   const { state, events, seq } = msg;
-  if (state.waiting) { showWaiting("等待對手加入…"); return; }
+  if (state.waiting) { showWaiting(t("ui.online.waiting")); return; }
   if ($("#game").hidden) {                              // 開局,或重新整理後接回
     SEQ = seq;
     enterGame(state, events);
@@ -1169,14 +1203,14 @@ async function handlePush(msg) {
 }
 
 async function forfeit() {
-  if (!window.confirm("確定要投降嗎?對手會獲勝。")) return;
+  if (!window.confirm(t("ui.forfeit_confirm"))) return;
   try {
     const data = await api("POST", `/api/rooms/${SESSION.code}/forfeit`, undefined, SESSION.tokens[0]);
     if (!online() || !WS || WS.readyState !== WebSocket.OPEN) {
       if (online()) onPush({ type: "update", ...data }); else await applyUpdate(data.state, data.events, true);
     }
   } catch (err) {
-    toast(`${err.message}(${err.code})`);
+    toast(errorText(err));
   }
 }
 
@@ -1186,7 +1220,7 @@ async function answerAbsence(action) {
     const data = await api("POST", `/api/rooms/${SESSION.code}/absence`, { action }, SESSION.tokens[0]);
     if (!WS || WS.readyState !== WebSocket.OPEN) onPush({ type: "update", ...data });
   } catch (err) {
-    toast(`${err.message}(${err.code})`);
+    toast(errorText(err));
   }
 }
 
@@ -1236,7 +1270,9 @@ function cancelWaiting() {
 }
 
 async function init() {
-  const [cards, decks] = await Promise.all([api("GET", "/api/cards"), api("GET", "/api/decks")]);
+  const [cards, decks] = await Promise.all([api("GET", "/api/cards"), api("GET", "/api/decks"), loadLanguage()]);
+  loadTerms();
+  $("#home-lang").append(langSelect());
   for (const c of cards) CARDS[c.id] = c;
   PRESETS = decks;
   refreshDeckSelects();
@@ -1249,7 +1285,7 @@ async function init() {
   $("#room-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinOnline(); });
   $("#waiting-cancel").addEventListener("click", cancelWaiting);
   $("#waiting-copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(joinLink()); toast("已複製加入連結"); } catch (_) { $("#waiting-link").select(); }
+    try { await navigator.clipboard.writeText(joinLink()); toast(t("ui.online.copied")); } catch (_) { $("#waiting-link").select(); }
   });
   $("#forfeit").addEventListener("click", forfeit);
   $("#auto-pass-box").addEventListener("change", (e) => {
@@ -1259,17 +1295,17 @@ async function init() {
   $("#absence-end").addEventListener("click", () => answerAbsence("end"));
   $("#absence-wait").addEventListener("click", () => answerAbsence("wait"));
   $("#resume").addEventListener("click", async () => {
-    if (!(await resumeGame(loadSession()))) { $("#resume").hidden = true; $("#home-error").textContent = "對局已不存在"; }
+    if (!(await resumeGame(loadSession()))) { $("#resume").hidden = true; $("#home-error").textContent = t("ui.online.gone"); }
   });
   $("#end-turn").addEventListener("click", () => send({ type: "end_turn", player: S.awaited }));
   $("#leave").addEventListener("click", leave);
   const motionBtn = $("#motion");
-  const MOTION_LABEL = { normal: "演出:標準", fast: "演出:快", off: "演出:關" };
-  motionBtn.textContent = MOTION_LABEL[Anim.mode()];
+  const MOTION_LABEL = (mode) => t(`ui.motion.${mode}`);
+  motionBtn.textContent = MOTION_LABEL(Anim.mode());
   motionBtn.addEventListener("click", () => {
     const order = ["normal", "fast", "off"];
     Anim.setMode(order[(order.indexOf(Anim.mode()) + 1) % order.length]);
-    motionBtn.textContent = MOTION_LABEL[Anim.mode()];
+    motionBtn.textContent = MOTION_LABEL(Anim.mode());
   });
   $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
   window.addEventListener("resize", () => { fitBoard(); positionRing(); });
@@ -1292,5 +1328,5 @@ async function init() {
 }
 
 init().catch((err) => {
-  document.body.prepend(el("p", { class: "error" }, `載入失敗:${err.message}`));
+  document.body.prepend(el("p", { class: "error" }, hasText("ui.load_failed") ? t("ui.load_failed", { message: err.message }) : `Failed to load: ${err.message}`));
 });

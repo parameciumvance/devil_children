@@ -2,7 +2,20 @@
 
 ## 結構
 
-`frontend/index.html`、`style.css`、`app.js`、`anim.js`(事件動畫),vanilla JS,沒有建置步驟。首頁(選雙方預組與先攻)與對戰畫面在同一頁切換。
+`frontend/index.html`、`style.css`、`i18n.js`(介面語言)、`app.js`、`anim.js`(事件動畫),vanilla JS,沒有建置步驟。首頁(選雙方預組與先攻)與對戰畫面在同一頁切換。
+
+## 介面語言(change `i18n-foundation`,2026-12-11)
+
+- 字典 `frontend/i18n/<lang>.json`(扁平的 key → 句型),語言清單 `frontend/i18n/languages.json`(順序即選單順序;目前只有 `zh-TW`)。`t(key, params)` 以 `{name}` 代換,查不到時回 key 本身;句中要放 DOM 節點(粗體卡名)時用 `tNodes()`。
+- key 的區域:`ui.*` 介面、`log.*` 行動記錄(每種事件一個句型,變化用 `log.<type>.<variant>`,可有可無的片段 `log.frag.*`)、`anim.*` 浮動文字與橫幅、`prompt.*` 等待中的選擇(伺服器的 reason 在 `prompt.reason.<reason>`)、`term.<group>.<key>` 列舉(由 `loadTerms()` 填進 `ATTR`、`ZONE` 等物件)、`error.*`(見 battle-api design)、`deck.*`(牌組問題與預組名 `deck.<id>`,沒有時用預組檔的名稱)。
+- `index.html` 的靜態文字以 `data-i18n`(textContent)、`data-i18n-title`、`data-i18n-placeholder`、`data-i18n-aria` 標記,載入字典後填入。
+- 載入順序:`init()` 同時讀 `/api/cards`、`/api/decks` 與 `loadLanguage()`(`languages.json` → `detectLang()` → 字典與 `/api/card-text/<lang>`,失敗時退回 `zh-TW`),之後 `loadTerms()` 再畫首頁。
+- `detectLang()` 照 gash:localStorage `dc-lang` → 瀏覽器偏好(簡中別名 → `zh-CN`,其他依主語言)→ 都對不上時 `FALLBACK_LANG`(目前 `zh-TW`;英文完成後改成 `en`)。語言選單在首頁右上角與構築頁頂列,切換時寫入 localStorage 並重新載入頁面(構築頁有未儲存的變更時先確認)。
+- 卡名 `cardName(def)` 取 `CARD_TEXT[id].name`,沒有時用 `name_ja`;卡片詳細的效果文與種族也讀卡片文字。魔法名目前仍顯示日文(`ability.name`)。
+- 錯誤提示的格式是「說明(錯誤碼)」(`errorText()`;原本錯誤碼會出現兩次)。
+- 驗收:改寫前後以同一批事件比對 `describe()`(測試套件產生的 41,696 個事件 × 本機 / NPC / 線上三種視角,0 差異),並擷取 8 局對戰、首頁、構築頁、放大檢視的畫面文字逐字比對。`tests/test_i18n.py` 檢查前端用到的 key 都在字典、程式碼(註解以外)沒有寫死的中日文字、各語言字典的 key 與參數一致。
+
+新增介面文字時一律加 key 到每個語言的字典,不在程式裡寫中文。
 
 ## 資料流
 

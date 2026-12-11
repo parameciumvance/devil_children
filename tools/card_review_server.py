@@ -8,6 +8,8 @@
 """
 from __future__ import annotations
 
+import json
+
 import sys
 from pathlib import Path
 
@@ -51,12 +53,16 @@ def create_app(cards_path: Path = review.CARDS_PATH, progress_path: Path = revie
         review.save_progress(progress, progress_path)
         review.save_cards_raw(cards, cards_path)
 
+    zh_names = {cid: t["name"] for cid, t in json.loads(
+        (cards_path.parent / "cards.zh-TW.json").read_text(encoding="utf-8")).items()} \
+        if (cards_path.parent / "cards.zh-TW.json").is_file() else {}
+
     def view(cards: list[dict], progress: dict) -> dict:
         issues = {(i["id"], i["stage"]): i["note"] for i in progress["issues"]}
         out = []
         for c in cards:
             todo = review.needs(c)
-            out.append({**c, "needs": todo, "flagged": review.flagged_fields(c), "notes": review.real_notes(c),
+            out.append({**c, "name_zh": zh_names.get(c["id"], ""), "needs": todo, "flagged": review.flagged_fields(c), "notes": review.real_notes(c),
                         "done": {s: c["id"] in progress[s] for s in todo},
                         "issue": {s: issues[(c["id"], s)] for s in review.STAGES if (c["id"], s) in issues}})
         return {"cards": out, "summary": review.summary(cards, progress)}
