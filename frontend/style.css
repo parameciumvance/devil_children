@@ -54,6 +54,8 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #home-emblem { display: block; width: 128px; height: 128px; margin-bottom: 12px; filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
 #home .sub { color: var(--muted); }
 #home .version { color: var(--muted); font-size: 0.75rem; margin-top: -0.5rem; }
+#home .version a { color: inherit; }
+#home-version:not(:empty)::after { content: "·"; margin: 0 6px; }
 #home-lang { position: absolute; top: 12px; right: 16px; }      /* 語言選單:首頁右上角 */
 .deck-pick { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
 .deck-pick label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
