@@ -46,7 +46,7 @@ VPS 上的 watchtower(gash_card_battle 的)每 5 分鐘輪詢 ---+--> 拉新版�
 
 依序完成。標 **(本機)** 的在開發機執行,**(VPS)** 的 ssh 進 VPS 執行。
 
-1. **網域加進 Cloudflare**(最先做,DNS 生效可能要數小時):Cloudflare 後台 → Add a domain → `parameciumvance.com`,到網域註冊商把 nameserver 改成 Cloudflare 給的兩個。狀態變成 Active 後再做第 4 步。
+1. **網域加進 Cloudflare**:`parameciumvance.com` 是在 Cloudflare Registrar 買的,已經在 Cloudflare 上,這步不用做。在其他註冊商買的網域要先在 Cloudflare 後台 Add a domain,到註冊商把 nameserver 改成 Cloudflare 給的兩個(有開 DNSSEC 的先關掉),等狀態變成 Active(可能要數小時)再做第 4 步。
 
 2. **GitHub 倉庫**:建立公開倉庫 `parameciumvance/devil_children`,**(本機)** 推上 `main` 與 `dev`:
    ```bash
@@ -63,7 +63,7 @@ VPS 上的 watchtower(gash_card_battle 的)每 5 分鐘輪詢 ---+--> 拉新版�
 4. **Cloudflare Tunnel**(和 gash 分開,各用一條):
    1. Cloudflare 後台 → Zero Trust → Networks → Tunnels → Create a tunnel,類型選 **Cloudflared**,名稱例如 `devil-children`。
    2. 安裝連接器的頁面會顯示一段含 token 的指令,**只複製 token**(`eyJ` 開頭那一長串)。不用照它的指令安裝,連接器由 compose 的 `cloudflared` 容器執行。
-   3. 新增 Public Hostname:Subdomain 留空、Domain `parameciumvance.com`、Service Type `HTTP`、URL `app:8000`。DNS 裡已有同名的 A 記錄時先刪掉。
+   3. 新增路由:通道的 **Routes** 分頁 → Add route → **Published application**(舊版介面叫 Public Hostname)。Subdomain 與 Path 留空、Domain `parameciumvance.com`、Service URL **`http://app:8000`**(要用 http:Cloudflare 到 VPS 已由通道加密,app 只提供明碼 HTTP,填 https 會 502;`app` 是 compose 的服務名稱,不是 localhost)。DNS 裡已有根網域的 A / AAAA / CNAME 記錄時先刪掉。
    4. `parameciumvance.com` → SSL/TLS → Edge Certificates → 開啟 **Always Use HTTPS**(否則從 `http://` 進來的玩家連 WebSocket 會走明碼的 `ws://`)。
    5. Caching → Configuration → Browser Cache TTL 設為 **Respect Existing Headers**:前端檔案帶 `Cache-Control: no-cache`,但 Cloudflare 預設會改寫成快取 4 小時,玩家要等很久才拿到新版。
 
