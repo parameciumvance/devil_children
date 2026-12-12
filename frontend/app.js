@@ -95,6 +95,10 @@ function errorText(err) {
 function cardOf(uid) { return CARDS[UIDS[uid]]; }
 function cardText(def) { return CARD_TEXT[def.id] || {}; }
 function cardName(def) { return cardText(def).name || def.name_ja; }     // 顯示用:目前語言的卡名
+function cardTitle(def) {     // 卡片的滑鼠提示:目前語言的卡名(與日文原名不同時附上原名)
+  const name = cardName(def);
+  return name === def.name_ja ? name : t("ui.card_title", { name, ja: def.name_ja });
+}
 function nameOfCard(id) { return CARDS[id] ? cardName(CARDS[id]) : id; }
 function nameOf(uid) { const c = cardOf(uid); return c ? cardName(c) : `#${uid}`; }
 
@@ -634,7 +638,7 @@ function closeModal() { $("#modal").hidden = true; $("#modal").classList.remove(
 
 function cardImg(cardId, extraClass = "") {
   const def = CARDS[cardId];
-  const node = el("div", { class: `card ${extraClass}`, title: def ? t("ui.card_title", { name: cardName(def), ja: def.name_ja }) : cardId });
+  const node = el("div", { class: `card ${extraClass}`, title: def ? cardTitle(def) : cardId });
   const img = el("img", { src: `/assets/cards/${cardId}.webp`, alt: def ? cardName(def) : cardId, loading: "lazy" });
   img.addEventListener("error", () => img.replaceWith(el("div", { class: "fallback" }, def ? cardName(def) : cardId)));
   node.append(img);
@@ -923,12 +927,12 @@ function cardInfo(def, extra = null) {
   if (def.source_gain) rows.push([t("ui.info.mana"), costText(def.source_gain)]);
   return {
     head: el("div", { class: "detail-info" },
-      el("div", { class: "name" }, cardName(def), " ", el("span", { class: "zh" }, def.name_ja)),
+      el("div", { class: "name" }, cardName(def), cardName(def) === def.name_ja ? null : [" ", el("span", { class: "zh" }, def.name_ja)]),
       el("div", { class: "muted" }, def.id, def.verified ? "" : t("ui.info.unverified")),
       el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", { class: "muted" }, k), el("td", {}, v))))),
     body: [
       extra,
-      text.effect ? el("div", { class: "effect" }, text.effect) : null,
+      text.effect && text.effect !== def.effect_ja ? el("div", { class: "effect" }, text.effect) : null,   // 日文介面的卡片文字就是原文,不重複
       def.effect_ja ? el("div", { class: "effect ja", title: t("ui.info.original") }, def.effect_ja) : null,
       !def.implemented ? el("p", { class: "muted" }, t("ui.info.unsupported")) : null].filter(Boolean),
   };

@@ -1,8 +1,7 @@
 - 部署(2026-12-09 explore):線上房、計時、封魔自動 pass 都只在本機用兩個分頁驗過;要和朋友對打需要外面連得進來的地方。照 gash_card_battle 的 docker-deployment 做
 - 實機對打一輪(部署後):計時與逾時代打、對手沒有回應的判定、封魔每個時機都問加 3 秒自動 pass 的節奏(蓋著牌時對手每個動作多等 3 秒)、矮螢幕的縮放、觸控
 - 定版(2026-12-09):`dev` 比 `main` 多 60 幾個提交,從來沒有發布過;實機對打沒問題後併入 `main` 並打第一個版號
-- 多語(2026-12-09 使用者決定:和 gash 一樣繁中、簡中、日、英;2026-12-11 決定排在部署之前):基礎與繁中抽出由 `i18n-foundation` 完成(字典 `frontend/i18n/`、卡片文字 `data/cards.<lang>.json`、錯誤依 `error.<code>.<reason>` 查表)。簡中由 `add-zh-cn` 完成(`tools/build_zh_cn.py` 從繁中自動轉換;改了繁中字典或卡片文字要重跑)。剩下兩個 change,依序:
-  - 日文:介面字串翻成日文;卡片文字的卡名、效果文直接用卡面日文;行動記錄的句型要照日文語序重寫
+- 多語(2026-12-09 使用者決定:和 gash 一樣繁中、簡中、日、英;2026-12-11 決定排在部署之前):基礎與繁中抽出由 `i18n-foundation` 完成(字典 `frontend/i18n/`、卡片文字 `data/cards.<lang>.json`、錯誤依 `error.<code>.<reason>` 查表)。簡中由 `add-zh-cn` 完成(`tools/build_zh_cn.py` 從繁中自動轉換;改了繁中字典或卡片文字要重跑)。日文由 `add-ja` 完成(字典 `frontend/i18n/ja.json` 手寫,卡片文字由 `tools/build_ja_card_text.py` 從 `cards.json` 產生)。剩下:
   - 英文:205 張卡的卡名與效果文都要翻,沒有官方英文版,仲魔可參考女神轉生系列的通用英文名,譯文只供閱讀;用語表在這個 change 定;完成後把沒有對上語言時的預設改成英文(`i18n.js` 的 `FALLBACK_LANG`)
   - 魔法名目前顯示日文(`ability.name`),`cards.<lang>.json` 的 `magic` 還沒用到;各語言 change 決定要不要換成譯名
 - FC 42 張(add-fc-cards,資料與效果都已實作;25 張的核對與 N 節的解讀使用者已於 2026-12-10 確認)剩下的事:
