@@ -3,6 +3,7 @@
 簡中檔全部由對應的繁中檔轉換,不手動編輯;改了繁中(含重跑 translate_effects.py)就重跑本工具:
 
 - `frontend/i18n/zh-TW.json` → `frontend/i18n/zh-CN.json`
+- `frontend/i18n/rules.zh-TW.json` → `frontend/i18n/rules.zh-CN.json`(規則頁)
 - `data/cards.zh-TW.json`    → `data/cards.zh-CN.json`
 
 轉換用 OpenCC `tw2sp`(字形 + 大陸用語),再以 `TERMS` 保留遊戲術語、修正不適合的詞語轉換。
@@ -21,6 +22,7 @@ import opencc
 ROOT = Path(__file__).resolve().parent.parent
 FILES = {
     ROOT / "frontend/i18n/zh-TW.json": ROOT / "frontend/i18n/zh-CN.json",
+    ROOT / "frontend/i18n/rules.zh-TW.json": ROOT / "frontend/i18n/rules.zh-CN.json",
     ROOT / "data/cards.zh-TW.json": ROOT / "data/cards.zh-CN.json",
 }
 NAME_KEYS = {"name"}         # 只轉字形的欄位(卡片文字的卡名)

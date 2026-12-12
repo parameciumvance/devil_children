@@ -298,3 +298,9 @@ def test_en_never_inflects_player_names():
     verb = re.compile(r"\{(%s)\} (is|has|does|goes|[a-z]+s)\b" % "|".join(PLAYER_PARAMS))
     bad = {k: v for k, v in dictionary("en").items() if verb.search(v)}
     assert not bad
+
+
+def test_home_links_to_the_repository():
+    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    link = re.search(r'<a [^>]*href="https://github\.com/parameciumvance/devil_children"[^>]*>', html)
+    assert link and 'target="_blank"' in link[0] and 'rel="noopener"' in link[0]

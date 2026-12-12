@@ -2,7 +2,7 @@
 
 台灣代理版「魔力寶貝—黑的傳承卡片遊戲」(Devil Children TCG)的**非官方**對戰網頁:規則全自動裁決,可以對 NPC、同一台電腦兩人輪流,或開線上房和朋友對打。介面有繁中、簡中、日文、英文。
 
-正式站:<https://parameciumvance.com>
+正式站:<https://devil-children.parameciumvance.com>
 
 卡片名稱、卡面文字與卡圖的著作權屬於原權利人(©ATLUS 2000 ©MEDIA FACTORY 2001)。本倉庫與映像檔都不含卡圖。
 
@@ -63,8 +63,8 @@ VPS 上的 watchtower(gash_card_battle 的)每 5 分鐘輪詢 ---+--> 拉新版�
 4. **Cloudflare Tunnel**(和 gash 分開,各用一條):
    1. Cloudflare 後台 → Zero Trust → Networks → Tunnels → Create a tunnel,類型選 **Cloudflared**,名稱例如 `devil-children`。
    2. 安裝連接器的頁面會顯示一段含 token 的指令,**只複製 token**(`eyJ` 開頭那一長串)。不用照它的指令安裝,連接器由 compose 的 `cloudflared` 容器執行。
-   3. 新增路由:通道的 **Routes** 分頁 → Add route → **Published application**(舊版介面叫 Public Hostname)。Subdomain 與 Path 留空、Domain `parameciumvance.com`、Service URL **`http://app:8000`**(要用 http:Cloudflare 到 VPS 已由通道加密,app 只提供明碼 HTTP,填 https 會 502;`app` 是 compose 的服務名稱,不是 localhost)。DNS 裡已有根網域的 A / AAAA / CNAME 記錄時先刪掉。
-   4. `parameciumvance.com` → SSL/TLS → Edge Certificates → 開啟 **Always Use HTTPS**(否則從 `http://` 進來的玩家連 WebSocket 會走明碼的 `ws://`)。
+   3. 新增路由:通道的 **Routes** 分頁 → Add route → **Published application**(舊版介面叫 Public Hostname)。Subdomain `devil-children`、Domain `parameciumvance.com`、Path 留空、Service URL **`http://app:8000`**(要用 http:Cloudflare 到 VPS 已由通道加密,app 只提供明碼 HTTP,填 https 會 502;`app` 是 compose 的服務名稱,不是 localhost)。`parameciumvance.com` 是使用者的品牌網域,根網域與其他子網域留給其他服務,本專案只用這個子網域。
+   4. `parameciumvance.com` → SSL/TLS → Edge Certificates → 開啟 **Always Use HTTPS**(否則從 `http://` 進來的玩家連 WebSocket 會走明碼的 `ws://`)。這是整個網域的設定;之後其他子網域需要明碼 HTTP 時,改用只針對本子網域的 Redirect Rule。
    5. Caching → Configuration → Browser Cache TTL 設為 **Respect Existing Headers**:前端檔案帶 `Cache-Control: no-cache`,但 Cloudflare 預設會改寫成快取 4 小時,玩家要等很久才拿到新版。
 
 5. **(VPS)寫入通道 token**:`read -s` 輸入不會留在 shell history,`umask 077` 讓 `.env` 只有自己能讀。
@@ -91,7 +91,7 @@ VPS 上的 watchtower(gash_card_battle 的)每 5 分鐘輪詢 ---+--> 拉新版�
 
 9. **(本機)上傳卡圖**:見下面「卡圖同步」。
 
-10. **確認**:開 <https://parameciumvance.com/api/meta> 看版本號;首頁副標題下方也會顯示「版本 v0.1.0」。實際開一間線上房兩個瀏覽器對打一局。
+10. **確認**:開 <https://devil-children.parameciumvance.com/api/meta> 看版本號;首頁副標題下方也會顯示「版本 v0.1.0」。實際開一間線上房兩個瀏覽器對打一局。
 
 ### 自動更新
 

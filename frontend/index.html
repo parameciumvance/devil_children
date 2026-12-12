@@ -14,7 +14,7 @@
   <img id="home-emblem" src="/assets/cards/emblem.png" alt="" width="128" height="128" onerror="this.remove()">
   <h1>Devil Children Card Game Online</h1>
   <p class="sub" data-i18n="ui.home.subtitle"></p>
-  <p id="home-version" class="version"></p>
+  <p class="version"><span id="home-version"></span><a href="https://github.com/parameciumvance/devil_children" target="_blank" rel="noopener">GitHub</a></p>
   <div class="deck-pick">
     <label><span data-i18n="ui.home.mode"></span>
       <select id="mode">
@@ -47,6 +47,7 @@
     <button id="host" class="primary only-online" hidden data-i18n="ui.home.host"></button>
     <button id="resume" hidden data-i18n="ui.home.resume"></button>
     <button id="open-builder" data-i18n="ui.home.builder"></button>
+    <button id="home-rules" data-i18n="ui.rules"></button>
   </div>
   <p id="home-error" class="error"></p>
 </section>
@@ -74,6 +75,7 @@
     <span class="spacer"></span>
     <label id="auto-pass" hidden data-i18n-title="ui.auto_pass.title"><input type="checkbox" id="auto-pass-box"> <span data-i18n="ui.auto_pass.label"></span></label>
     <button id="end-turn" class="primary" data-i18n="ui.end_turn"></button>
+    <button id="game-rules" data-i18n="ui.rules"></button>
     <button id="motion"></button>
     <button id="toggle-debug" data-i18n="ui.debug.title"></button>
     <button id="forfeit" hidden data-i18n="ui.forfeit"></button>
@@ -105,6 +107,13 @@
 
 <div id="toast" hidden></div>
 <div id="modal" hidden><div id="modal-body"></div></div>
+<!-- 規則頁:蓋在畫面上,對局照常進行(不用 #modal:它開著時會暫停封魔的自動 pass) -->
+<div id="rules" hidden>
+  <div id="rules-dialog" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <header><h2 id="rules-title"></h2><button id="rules-close"></button></header>
+    <div id="rules-main"><nav id="rules-toc"></nav><div id="rules-body" tabindex="-1"></div></div>
+  </div>
+</div>
 <div id="fx-layer"></div>
 <div id="anim-shield" hidden></div>
 

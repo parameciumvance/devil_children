@@ -156,6 +156,8 @@
  "ui.home.host": "创建房间",
  "ui.home.resume": "返回进行中的对局",
  "ui.home.builder": "牌组构筑",
+ "ui.rules": "规则",
+ "ui.rules.load_failed": "无法加载规则,请稍后再试。",
  "ui.home.need_code": "请输入房号",
  "ui.deck_option": "{name}({count} 张)",
  "ui.deck_option_saved": "★ {name}({count} 张)",

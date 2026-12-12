@@ -156,6 +156,8 @@
  "ui.home.host": "Create room",
  "ui.home.resume": "Return to the current game",
  "ui.home.builder": "Deck Builder",
+ "ui.rules": "Rules",
+ "ui.rules.load_failed": "Could not load the rules. Please try again later.",
  "ui.home.need_code": "Enter a room code",
  "ui.deck_option": "{name} ({count} cards)",
  "ui.deck_option_saved": "★ {name} ({count} cards)",
