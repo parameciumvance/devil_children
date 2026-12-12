@@ -391,6 +391,33 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
 #rules-body th, #rules-body td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
 #rules-body .note { color: var(--muted); font-size: 14px; }
 #rules-body .note strong { color: var(--text); }
+.rule-figure { --fig-w: 104px; display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.rule-figure figure { margin: 0; width: var(--fig-w); }
+.rule-figure figcaption { margin-top: 4px; font-size: 13px; line-height: 1.4; text-align: center; }
+.rule-figure .card { width: var(--fig-w); height: calc(var(--fig-w) * 1.455); cursor: default; }
+.rule-figure.anatomy { --fig-w: 260px; padding-left: 8px; align-items: flex-start; gap: 20px; }
+.rule-figure.anatomy .art { position: relative; width: var(--fig-w); }
+.rule-figure.anatomy .mark { position: absolute; border: 2px solid var(--accent); border-radius: 4px; }
+.rule-figure.anatomy .mark b { position: absolute; right: 100%; top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #16141c; font-size: 12px; line-height: 18px; text-align: center; }
+.rule-figure.anatomy .mark b.right { right: -9px; top: -9px; }
+.rule-figure.anatomy ol { flex: 1 1 220px; margin: 0; padding-left: 24px; }
+.rule-figure.field { display: grid; gap: 6px; max-width: 620px; padding: 8px; border-radius: 8px; background: #dcecf0; color: #2b5d82;
+  grid-template: "up seal battle deck score" 84px "down bench bench trash score" 84px / 2fr 1fr 1.3fr 1fr 1fr; }
+.rule-figure.field .zone { display: flex; align-items: center; justify-content: center; padding: 4px; text-align: center; font-size: 13px; line-height: 1.3; background: #f7fbfd; border: 2px solid #7dbdf0; border-radius: 8px; }
+.rule-figure.field .up { grid-area: up; } .rule-figure.field .down { grid-area: down; } .rule-figure.field .seal { grid-area: seal; } .rule-figure.field .battle { grid-area: battle; }
+.rule-figure.field .bench { grid-area: bench; } .rule-figure.field .deck { grid-area: deck; } .rule-figure.field .trash { grid-area: trash; } .rule-figure.field .score { grid-area: score; }
+.rule-figure.field .battle { border-color: var(--accent); font-weight: bold; }
+.rule-figure.field .score { background: none; border-color: transparent; color: #8a5b00; font-weight: bold; }
+.rule-figure.states figure { width: 152px; }
+.rule-figure.states .art { height: 152px; display: flex; align-items: center; justify-content: center; }
+.rule-figure.states .tapped .card { transform: rotate(90deg); }
+.rule-figure.states .asleep .card { transform: rotate(180deg); }
+.rule-figure.harmonize { align-items: center; }
+.rule-figure.harmonize figure { width: 124px; }
+.rule-figure.harmonize .art { position: relative; height: 166px; }
+.rule-figure.harmonize .card { position: absolute; left: 10px; top: 0; }
+.rule-figure.harmonize .stack-2 .card:last-child { left: 20px; top: 14px; }
+.rule-figure.harmonize .sign { font-size: 24px; color: var(--accent); }
 @media (max-width: 700px) {
   #rules { padding: 0; }
   #rules-dialog { max-height: none; border: none; border-radius: 0; }

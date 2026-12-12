@@ -1282,7 +1282,49 @@ function cancelWaiting() {
 let RULES = null;              // 目前語言的規則內容;第一次開啟時才載入
 let rulesOpener = null;        // 開啟規則頁的按鈕,關閉後把焦點還給它
 
+// 圖例的構成;說明文字是規則內容檔的 items,依序對應
+const RULE_FIGURES = {
+  types: ["FD-053", "FC-025", "FC-036", "FC-041", "FD-162"],
+  // 標示框 [left, top, width, height] 是卡圖的百分比;換這張卡圖時要重新確認位置
+  anatomy: { card: "FD-038", boxes: [
+    [5, 3.5, 60, 7],
+    [70.8, 7, 13.5, 4],
+    [87, 2.5, 9, 6.5],
+    [5.5, 10.5, 7, 9],
+    [7, 74.5, 13, 6.8],
+    [7, 81.6, 13, 7],
+    [8.5, 88.8, 9.5, 8],
+    [21.5, 77, 74, 18.5],
+  ], right: [2, 7] },              // 編號放右上角的框(放左邊會蓋住字或費用的圓點)
+  field: ["up", "down", "seal", "battle", "bench", "deck", "trash", "score"],
+  sources: ["FD-162", "FD-163", "FD-161"],
+  states: { card: "FD-038", classes: ["ready", "tapped", "asleep"] },
+  harmonize: { card: "FD-053", stacks: [1, 1, 2], signs: ["", "+", "="] },
+};
+
+function rulesFigure({ figure, items }) {
+  const spec = RULE_FIGURES[figure];
+  const cap = (s) => el("figcaption", {}, s);
+  const box = (...children) => el("div", { class: `rule-figure ${figure}` }, ...children);
+  if (figure === "field") return box(items.map((s, i) => el("div", { class: `zone ${spec[i]}` }, s)));
+  if (figure === "anatomy") {
+    const marks = spec.boxes.map(([x, y, w, h], i) =>
+      el("span", { class: "mark", style: `left:${x}%;top:${y}%;width:${w}%;height:${h}%`, "aria-hidden": "true" },
+        el("b", { class: spec.right.includes(i) ? "right" : null }, i + 1)));
+    return box(el("div", { class: "art" }, cardImg(spec.card), marks), el("ol", {}, items.map((s) => el("li", {}, s))));
+  }
+  if (figure === "states") return box(items.map((s, i) => el("figure", {}, el("div", { class: `art ${spec.classes[i]}` }, cardImg(spec.card)), cap(s))));
+  if (figure === "harmonize") {
+    return box(items.map((s, i) => [
+      spec.signs[i] && el("span", { class: "sign" }, spec.signs[i]),
+      el("figure", {}, el("div", { class: `art stack-${spec.stacks[i]}` }, Array.from({ length: spec.stacks[i] }, () => cardImg(spec.card))), cap(s)),
+    ]).flat());
+  }
+  return box(items.map((s, i) => el("figure", {}, cardImg(spec[i]), cap(s))));        // types、sources
+}
+
 function rulesBlock(block) {
+  if (block.figure) return rulesFigure(block);
   if (block.list) return el("ul", {}, block.list.map((s) => el("li", {}, s)));
   if (block.table) {
     return el("table", {},
