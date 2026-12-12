@@ -14,6 +14,7 @@
    {"note": "Nobody scores when your own card effect makes your own Demon faint. Points from a battle only decide the game after the Seal timing that follows the battle. If both players reach 20 points at the same time, the player whose turn it is wins. Failing to draw for a card effect does not make you lose."}
   ]},
   {"id": "cards", "title": "The five card types", "blocks": [
+   {"figure": "types", "items": ["Demon", "Spell", "Equip", "Seal", "Source"]},
    {"table": {"head": ["Type", "What it does", "When to use it"], "rows": [
     ["Demon", "Summoned to the field to battle", "Your turn"],
     ["Spell", "A one-time effect, then put into the Trash", "Your turn"],
@@ -21,9 +22,11 @@
     ["Seal", "Set face-down, then revealed later to disrupt the opponent", "Set on your turn, reveal on the opponent's turn"],
     ["Source", "Pays the cost of other cards", "Your turn, 1 per turn"]
    ]}},
-   {"p": "A Demon has three values: Attack is the damage it deals, HP is the damage it can take, and its points are what the opponent scores for defeating it."}
+   {"p": "A Demon has three values: Attack is the damage it deals, HP is the damage it can take, and its points are what the opponent scores for defeating it."},
+   {"figure": "anatomy", "items": ["Name", "Race", "Attribute", "Summoning cost (white dots are White, red gems are Red)", "Attack", "HP", "Points: what the opponent scores for defeating it", "Ability; the dots on its left are the cost of its Magic"]}
   ]},
   {"id": "field", "title": "The field", "blocks": [
+   {"figure": "field", "items": ["Upper Mana Field", "Lower Mana Field", "Seal", "Battle Circle", "Bench", "Deck", "Trash", "Points"]},
    {"list": [
     "Battle Circle: holds 1 Demon, the only one that can attack.",
     "Bench: holds up to 2 Demons. They cannot attack, but they can use Magic.",
@@ -36,6 +39,7 @@
   ]},
   {"id": "mana", "title": "Sources and costs", "blocks": [
    {"p": "Costs come in Red, Blue and White. To pay, move Sources from the Upper Mana Field to the Lower Mana Field. At the start of your next turn they return to the Upper Mana Field and can be used again."},
+   {"figure": "sources", "items": ["Magnetite", "Magic Stone", "Macca"]},
    {"table": {"head": ["Source", "Can pay"], "rows": [
     ["Magnetite", "1 Red or 1 White"],
     ["Magic Stone", "1 Blue or 1 White"],
@@ -108,6 +112,7 @@
   ]},
   {"id": "status", "title": "Tapped and Asleep", "blocks": [
    {"p": "A Tapped or Asleep Demon cannot attack, counterattack or use Magic, but it can still be swapped."},
+   {"figure": "states", "items": ["Untapped", "Tapped", "Asleep (upside down)"]},
    {"table": {"head": ["State", "Cause", "Recovery"], "rows": [
     ["Tapped", "After using Magic, or from a card effect", "Becomes Untapped at the start of its controller's next turn"],
     ["Asleep", "From a card effect", "Becomes Tapped at the start of its controller's next turn, then Untapped at the start of the turn after that"]
@@ -115,6 +120,7 @@
   ]},
   {"id": "special", "title": "Harmonize, Fusion and Negotiation", "blocks": [
    {"p": "Harmonize: stack a Demon from your hand onto a Demon with the same name on your field, up to 3 cards in total. The cost is the summoning cost of the card from your hand plus 1 White. Attack, HP and points are all added together, and damage, state and Equips stay."},
+   {"figure": "harmonize", "items": ["Attack 20, HP 20, Points 2", "Attack 20, HP 20, Points 2", "Attack 40, HP 40, Points 4"]},
    {"p": "Fusion: use “Mysterious Mansion” or “Mysterious Laboratory” to put 2 or 3 of your Demons into the Trash, then put a stronger Demon from your hand onto the field for free. Its summoning cost can be at most the total summoning cost of the Demons you gave up, plus the number of them. For example, giving up Demons that cost 2 and 3 lets you bring out one that costs 7 or less."},
    {"p": "Negotiation: cast a Negotiation Spell and roll the die. If it succeeds, choose an opposing Demon and move it to your field. Its state, damage and Equips stay. You cannot use it while you already have 3 Demons."},
    {"note": "A harmonized Demon uses only the top card for its attribute, summoning cost and abilities. Fusion ignores cost colors and counts a harmonized Demon as 1; the opponent does not score for Demons given up this way. A Demon gained by Negotiation is not returned at the end of the turn. When it leaves the field, it goes to its original owner's Trash or hand."}
