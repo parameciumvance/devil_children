@@ -1,0 +1,141 @@
+"""npc-opponent:NPC 的決策(合法、不改動對局、不偷看)與幾個明顯的戰術。"""
+import copy
+import random
+
+import pytest
+
+from conftest import BLUE, RED
+
+from devil.cards import load_cards
+from devil.engine import awaited_player, legal_commands, new_game, submit
+from devil.engine.state import TAPPED
+from devil.npc import choose_command
+from devil.npc.evaluate import WIN, evaluate
+
+MIZUCHI = "FD-053"      # 水 20/20 得點 2
+GINGITSUNE = "FD-054"   # 風 40/40 得點 3
+SEKIRYU = "FD-064"      # 熱 40/50 得點 4
+VETALA = "FD-050"       # 熱 20/10 得點 2 費用 紅 1
+ANGEL, MERKABAH = "FD-044", "FD-023"
+AGI, MAKAFUJI, GUARD, MARIN = "FD-135", "FD-155", "FD-159", "FD-115"
+
+
+def npc(board, player=None, seed=0):
+    return choose_command(board.g, board.st.turn_player if player is None else player, random.Random(seed))
+
+
+def test_returns_legal_command_and_leaves_game_untouched(board):
+    board.mana(0, RED, RED, BLUE)
+    board.hand(0, MIZUCHI), board.hand(0, AGI)
+    board.demon(0, GINGITSUNE), board.demon(1, SEKIRYU)
+    before, rng = copy.deepcopy(board.g.state), board.g.rng.getstate()
+    log = len(board.g.log)
+    cmd = npc(board)
+    assert cmd in legal_commands(board.g)
+    assert board.g.state == before and board.g.rng.getstate() == rng and len(board.g.log) == log
+
+
+def test_takes_direct_attack_when_opponent_has_no_demons(board):
+    board.demon(0, GINGITSUNE)
+    assert npc(board)["type"] == "attack"
+
+
+def test_takes_winning_attack(board):
+    board.p(0).score = 17
+    board.demon(0, GINGITSUNE)
+    board.demon(1, MIZUCHI, extra=1, damage=10)             # 40/40、傷害 10、得點 4:打得倒
+    assert npc(board)["type"] == "attack"
+
+
+def test_places_source_and_summons_blocker(board):
+    board.demon(1, GINGITSUNE)
+    src = board.hand(0, RED)
+    demon = board.hand(0, VETALA)
+    assert npc(board) == {"type": "place_source", "card": src, "player": 0}
+    board.do(type="place_source", card=src)
+    cmd = npc(board)                                        # 場上空著會被直接攻擊:叫出仲魔擋
+    assert cmd["type"] == "summon" and cmd["card"] == demon
+
+
+def test_does_not_attack_into_certain_loss(board):
+    board.demon(0, MIZUCHI)                                 # 20/20,打不倒セキリュウ,會被反擊打倒
+    board.demon(1, SEKIRYU)
+    board.demon(1, SEKIRYU, "bench")
+    assert npc(board)["type"] != "attack"
+
+
+def test_flips_guard_capsule_to_save_demon(board):
+    board.seal(1, GUARD)
+    d = board.demon(1, MIZUCHI)
+    board.mana(0, BLUE, BLUE, BLUE)
+    board.do(type="cast_spell", card=board.hand(0, "FD-134"), target=d.uid)       # ブフーラ 30 ≥ HP 20
+    assert board.pending["player"] == 1
+    cmd = npc(board, player=1)
+    assert cmd["use"] is True and cmd["target"] == d.uid
+
+
+def test_answers_forced_discard(board):
+    board.hand(1, MIZUCHI), board.hand(1, RED)
+    board.mana(0, BLUE)
+    board.do(type="cast_spell", card=board.hand(0, MARIN), target_player=1)
+    cmd = npc(board, player=1)
+    assert cmd in legal_commands(board.g)
+    submit(board.g, cmd)
+    assert len(board.p(1).hand) == 1 and board.pending is None
+
+
+def test_evaluate_is_antisymmetric_and_sees_win(board):
+    board.demon(0, GINGITSUNE), board.demon(1, MIZUCHI)
+    board.p(0).score = 3
+    assert evaluate(board.g, 0) == -evaluate(board.g, 1) > 0
+    board.st.phase, board.st.winner = "game_over", 1
+    assert evaluate(board.g, 0) == -WIN and evaluate(board.g, 1) == WIN
+
+
+def test_evaluate_ignores_hidden_information(board):
+    """對手手牌的內容、雙方牌堆的順序不影響評估與決策。"""
+    board.demon(0, GINGITSUNE), board.demon(1, SEKIRYU)
+    board.mana(0, RED, RED)
+    board.hand(0, MIZUCHI)
+    board.hand(1, MIZUCHI), board.hand(1, AGI)
+    value, cmd = evaluate(board.g, 0), npc(board)
+    hand = board.p(1).hand
+    hand[0], hand[1] = board.new(1, SEKIRYU), board.new(1, "FD-091")
+    board.p(0).deck.reverse(), board.p(1).deck.reverse()
+    assert evaluate(board.g, 0) == value and npc(board) == cmd
+
+
+@pytest.mark.slow
+def test_npc_self_play_with_all_cards_finishes():
+    pool = [c.id for c in load_cards().values() if c.type != "source"]
+    for seed in range(25):
+        r = random.Random(seed)
+        decks = tuple(r.sample(pool, 26) + ["FD-162"] * 8 + ["FD-163"] * 8 + ["FD-161"] * 2 for _ in range(2))
+        g = new_game(decks, seed=seed)
+        for _ in range(1500):
+            if g.state.phase == "game_over":
+                break
+            submit(g, choose_command(g, awaited_player(g), r))
+        assert g.state.phase == "game_over", seed
+
+
+@pytest.mark.slow
+def test_npc_beats_random_player(decks):
+    """同一副牌對隨機出牌的對手,NPC 的勝率要明顯高於一半。"""
+    wins = 0
+    for seed in range(20):
+        g = new_game((decks[1], decks[1]), seed=seed)
+        r = random.Random(seed)
+        for _ in range(3000):
+            if g.state.phase == "game_over":
+                break
+            p = awaited_player(g)
+            if p == 0:
+                cmd = choose_command(g, 0, r)
+            else:
+                cmds = legal_commands(g)
+                non_end = [c for c in cmds if c["type"] != "end_turn"]
+                cmd = r.choice(non_end if non_end and r.random() > 0.15 else cmds)
+            submit(g, cmd)
+        wins += g.state.winner == 0
+    assert wins >= 14

@@ -1,0 +1,19 @@
+- 部署(docker-deployment):Dockerfile、compose、CI、`tools/vps.py cards` 已完成;剩下使用者操作的上線步驟(GitHub 公開倉庫、parameciumvance.com 加進 Cloudflare 與建立通道、VPS 部署目錄與 `.env`、上傳卡圖,README「一次性設置」)。自動更新依賴 gash 的 watchtower,gash 那邊改設定時要在本專案加一個
+- 實機對打一輪(部署後):計時與逾時代打、對手沒有回應的判定、封魔每個時機都問加 3 秒自動 pass 的節奏(蓋著牌時對手每個動作多等 3 秒)、矮螢幕的縮放、觸控
+- 定版(2026-12-09):`dev` 比 `main` 多 60 幾個提交,從來沒有發布過;實機對打沒問題後併入 `main` 並打第一個版號
+- 多語(2026-12-09 使用者決定:和 gash 一樣繁中、簡中、日、英;2026-12-11 決定排在部署之前):基礎與繁中抽出由 `i18n-foundation` 完成(字典 `frontend/i18n/`、卡片文字 `data/cards.<lang>.json`、錯誤依 `error.<code>.<reason>` 查表)。簡中由 `add-zh-cn` 完成(`tools/build_zh_cn.py` 從繁中自動轉換;改了繁中字典或卡片文字要重跑)。日文由 `add-ja` 完成(字典 `frontend/i18n/ja.json` 手寫,卡片文字由 `tools/build_ja_card_text.py` 從 `cards.json` 產生)。英文由 `add-en` 完成(字典 `en.json` 手寫,卡名 `data/names_en.json`,效果文由 `tools/translate_effects_en.py` 規則式產生;語言對不上時預設英文;魔法名依語言顯示)。剩下:
+  - 日文與英文都是 agent 翻譯,沒有母語者校對;使用者抽看後回報的問題改字典、`names_en.json` 或英文工具的規則
+  - 英文的版面:上魔力場的標籤會換兩行,對手手牌旁的直排小標(「Opponent · Hand 4」)會被截斷;日文的「NPC 手札」也會換行。部署前實機看一次再決定要不要改短或改版面
+- FC 42 張(add-fc-cards,資料與效果都已實作;25 張的核對與 N 節的解讀使用者已於 2026-12-10 確認)剩下的事:
+  - FC-041、042 沒有和官方卡表比對(Wayback 的 `cardlist/fuu_maden.html` 回 429,之後再抓)
+  - 等待提示在動畫播完前還留在畫面上、按鈕還能按(オニ的次數提示最明顯,約 3 秒;既有的數量提示也一樣)
+  - 官方 2003 年新站的 FAQ 與規則頁有 FC 之後的卡的裁定:Wayback 的 `megatencard.com/d/game/faq/` 與 `/d/game/desc01`–`desc11.html`;2001–2002 的 Q&A 在 `/qa/`
+  - 在瀏覽器驗調和仲魔的卡圖與右側資料是不是最上面那張(FD-001 與 FC-001 クール混疊;harmonize-top-card 沒有實測)
+  - 之後有卡讀場上仲魔的種族時,以 `Game.face` 讀(目前沒有任何地方讀)
+- 還沒看過的待確認項(`docs/pending-decisions.md`;FC 以外的規則類已於 2026-12-09 全部結案):J1–J4(引擎與介面)、K1、K2、K4–K6(牌組構築)、L1–L8(NPC)、A2(流程)
+- 預組(K6):兩副入門組 + 五副屬性組(2026-12-10);官方的兩款構築濟起始包找不到卡表,取得實際內容時可以再加
+- NPC 強度(L3、L4):只有一步前瞻、沒有難度分級,而且把對手的封魔當作不會翻開
+- 瀏覽器測試的基礎設施:目前畫面只用臨時的 Playwright 腳本手動驗(計時、縮放、封魔自動 pass),沒有進測試套件;gash 有 `conftest` 啟動伺服器與 `@pytest.mark.slow` 的做法可以照搬
+- 盤面縮放的下限 0.75(fit-board-to-viewport):agent 的判斷,使用者沒有明確確認
+- 計時房可以用反覆換位拖時間(turn-timer-and-absence 選項 A 的已知取捨:每個被接受的指令都重設期限);自動 pass 也算被接受的指令
+- 卡片核對的依據:109 張標 `verified_basis: image`,其中 27 張效果文讀不準的卡,使用者是對照卡圖、實體卡還是官方卡表確認的,沒有記錄;交涉 / 合體圖示卡與魔裝記為「確認沒有屬性」是依使用者全部標為正確推定的

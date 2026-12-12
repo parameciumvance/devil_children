@@ -1,0 +1,5624 @@
+[
+ {
+  "id": "FC-001",
+  "name_ja": "クール",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギラオ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】アギラオ\n好きな仲魔1体に熱のダメージ30点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致"
+  ]
+ },
+ {
+  "id": "FC-002",
+  "name_ja": "フロストエース",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブフーラ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブフーラ\n好きな仲魔1体に水のダメージ30点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致"
+  ]
+ },
+ {
+  "id": "FC-003",
+  "name_ja": "オニ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダメージカウンターを１つ乗せて、アタックを＋１０する。\n攻撃にしか使えない。１つのターンに何度でも使える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致"
+  ]
+ },
+ {
+  "id": "FC-004",
+  "name_ja": "セイレーン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ターンの初めにダイスを振り1、2、3が出たら、ダメージカウンターを２つ取る。\n取る数は1つでも良い。\nこのセイレーンにしか使えない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 燙金卡,數值框反光;讀值與官方卡表一致",
+   "cost: 掃圖上看到紅 4;最上面的白 1 被卡名的底色蓋住看不清,依官方卡表(◇●●●●)",
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」"
+  ]
+ },
+ {
+  "id": "FC-005",
+  "name_ja": "ベール",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディアラハン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ディアラハン\n好きな仲魔1体のダメージカウンターを全部取る。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-006",
+  "name_ja": "とけいウサギ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "マジッククロック",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】マジッククロック\n魔力〔青〕を手に入れる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 文中的魔力圖示(藍色寶石 1 個)轉錄為〔青〕"
+  ]
+ },
+ {
+  "id": "FC-007",
+  "name_ja": "バハン",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ニョロニャーン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ニョロニャーン\n魔力〔赤〕を手に入れる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 文中的魔力圖示(紅色寶石 1 個)轉錄為〔赤〕"
+  ]
+ },
+ {
+  "id": "FC-008",
+  "name_ja": "ケツアルカトル",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-009",
+  "name_ja": "シーサー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "スクカジャ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】スクカジャ\n好きな仲魔１体のアタックを＋２０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-010",
+  "name_ja": "プチフロスト",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブフ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 1
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: 掃圖上白 1 的位置緊貼卡名底色,讀為白 1 紅 1,與官方卡表(◇●)一致"
+  ]
+ },
+ {
+  "id": "FC-011",
+  "name_ja": "サラマンダー",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】アギ\n好きな仲魔1体に熱のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-012",
+  "name_ja": "ドワーフ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-013",
+  "name_ja": "テング",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 50,
+  "hp": 60,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-014",
+  "name_ja": "グール",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-015",
+  "name_ja": "カマイタチ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-016",
+  "name_ja": "ファントム",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-017",
+  "name_ja": "ピクシー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-018",
+  "name_ja": "ヒポグリフ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-019",
+  "name_ja": "ノーム",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-020",
+  "name_ja": "イエティ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-021",
+  "name_ja": "ゾウリムシ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-022",
+  "name_ja": "シュラ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-023",
+  "name_ja": "ペガサス",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-024",
+  "name_ja": "タタリモッケ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FC-025",
+  "name_ja": "ハンマ",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を聖のダメージで気絶させる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-026",
+  "name_ja": "マハンマ",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の仲魔全部を聖のダメージで気絶させる。\nただし得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-027",
+  "name_ja": "ジバク",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の仲魔１体をトラッシュして好きな仲魔１体を気絶させる。\n両方とも得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-028",
+  "name_ja": "バトルジャンキーズ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマッカ１つをトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-029",
+  "name_ja": "ワラ人形",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の魔石をトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-030",
+  "name_ja": "地返しの玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を縦にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-031",
+  "name_ja": "ジオ",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に風のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-032",
+  "name_ja": "タルンダ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のアタックを－３０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-033",
+  "name_ja": "スクンダ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体のアタックを－２０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-034",
+  "name_ja": "ハマ",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り4、5、6が出たら好きな仲魔１体を聖のダメージで気絶させる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "骰目分隔符號卡面為逗號狀(4, 5, 6),轉錄為「、」"
+  ]
+ },
+ {
+  "id": "FC-035",
+  "name_ja": "ジオンガ",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に風のダメージ30点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-036",
+  "name_ja": "マジックの御香",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "魔装した仲魔を横にして好きな仲魔１体に水のダメージ１０点を与える。\nこれは魔装した仲魔のマスターが使える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-037",
+  "name_ja": "クチナワの剣",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋３０、ＨＰを－１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-038",
+  "name_ja": "銅のナイフ",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 10,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-039",
+  "name_ja": "妖刀ニヒル",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 0,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ＨＰを－１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-040",
+  "name_ja": "ノックアウト帽",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 0,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ＨＰを＋１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FC-041",
+  "name_ja": "コールドスリープ",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "括號註記卡面字形為( ),轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FC-042",
+  "name_ja": "アタックカプセル",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のアタックを＋６０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-001",
+  "name_ja": "クール",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギラオ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】アギラオ\n好きな仲魔1体に熱のダメージ30点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: foil 反光,數值框數字難辨;與再版 FC-001(10/10)一致"
+  ]
+ },
+ {
+  "id": "FD-002",
+  "name_ja": "ルシファー",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 70,
+  "hp": 40,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ジゴクノゴウカ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 5
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ジゴクノゴウカ\n好きなマスター１人の手札を全部捨てさせる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: foil 反光,讀作 70/40",
+   "ability.cost: 魔法框左側小圓點讀作白 5"
+  ]
+ },
+ {
+  "id": "FD-003",
+  "name_ja": "ゼブル",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 70,
+  "hp": 80,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "メガサイクロン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 8
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】メガサイクロン\n自分を含め全部の魔源をトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp 70/80、魔法費用白 8 與官方卡表(megatencard.com 存檔)一致",
+   "race: 卡圖上看不到種族字樣,依官方卡表(megatencard.com 存檔)為ボス"
+  ]
+ },
+ {
+  "id": "FD-004",
+  "name_ja": "オーディン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 80,
+  "hp": 80,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "race: 掃圖 foil 反光無法辨識,使用者 2026-11-18 提供(ミュート)"
+  ]
+ },
+ {
+  "id": "FD-005",
+  "name_ja": "ミカエル",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 60,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "グロリアスホーリネス",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】グロリアスホーリネス\n自分のトラッシュから『テンシ』の仲魔1体を選び手札に戻す。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 全息箔反光,讀為 10 / 60,HP 首位 6 略不清",
+   "effect_ja: テンシ 的括號卡面為『』(二重鉤括弧),非「」"
+  ]
+ },
+ {
+  "id": "FD-006",
+  "name_ja": "アンクー",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 9
+  },
+  "attack": 100,
+  "hp": 100,
+  "score": 6,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ターンの初めにダイスを振り1、2、3、4、5が出たら眠る。\n（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack: 箔面反光,看得出是三位數、末位 0,讀為 100 但中間位不確定",
+   "hp: 箔面反光,三位數,讀為 100,可能是 110 等,不確定",
+   "cost: 白 9 紅 1;其中一顆白圈被卡圖鐮刀柄壓住,數量請覆核",
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」",
+   "括號註記卡面字形為（ ）或〈 〉,轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FD-007",
+  "name_ja": "スサノオ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 70,
+  "hp": 20,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 掃圖 foil 反光無法辨識,使用者 2026-11-18 提供"
+  ]
+ },
+ {
+  "id": "FD-008",
+  "name_ja": "ウリエル",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 30,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "エルプトサン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】エルプトサン\n好きな仲魔1体に熱のダメージ40点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: 仲魔本身是聖屬性,魔法的傷害寫熱"
+  ]
+ },
+ {
+  "id": "FD-009",
+  "name_ja": "フェンリル",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 0,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り、出た目×10がアタックになる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack: 金箔幾乎不可辨,只見一個置中的單一數字,讀為 0(與效果文相符),不確定",
+   "hp: 讀為 40,金箔略模糊",
+   "name_zh: OCR 提示為「芬裡爾」,改用台灣慣用字「芬里爾」,請確認"
+  ]
+ },
+ {
+  "id": "FD-010",
+  "name_ja": "ジャックフロスト",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブフ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 掃圖 foil 反光無法辨識,使用者 2026-11-18 提供"
+  ]
+ },
+ {
+  "id": "FD-011",
+  "name_ja": "ドッペルゲンガー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 0,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手のアタックで攻撃できる。\n反撃には使えない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack: 讀為單一數字 0(置中),金箔略模糊"
+  ]
+ },
+ {
+  "id": "FD-012",
+  "name_ja": "ザントマン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ドルミナー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ドルミナー\nダイスを振り1、2、3が出たら、好きな仲魔1体を眠らせる。\n（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack: 金箔反光,只確定末位 0 且為兩位數,首位推測 1,不確定",
+   "hp: 金箔反光,末位 0,首位像 2(也可能 3),不確定",
+   "race: 白字在亮金底上極淡,字形像「レイ」,不確定",
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」",
+   "括號註記卡面字形為（ ）或〈 〉,轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FD-013",
+  "name_ja": "セイギュウカイ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "カミ",
+  "cost": {
+   "red": 5,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 50,
+  "hp": 70,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "セイスイゲキ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】セイスイゲキ\n好きな仲魔1体に水のダメージ50点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "hp: foil 反光,數值框數字難辨,只看得到 7 的橫筆,記 70",
+   "race: 被插圖遮住一半,讀作カミ"
+  ]
+ },
+ {
+  "id": "FD-014",
+  "name_ja": "ヘル",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 10,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "デスブリザード",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】デスブリザード\n自分の手札から好きなだけ捨てて、その枚数×10のダメージを好きな仲魔1体に与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "race: 白字在亮金底上極淡,字形像「ボス」,不確定",
+   "ability.cost: 效果文框左側看不到任何費用圖示,填 0;請確認是否真的無費用(或圖示因反光消失)"
+  ]
+ },
+ {
+  "id": "FD-015",
+  "name_ja": "ベール",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディアラハン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ディアラハン\n好きな仲魔1体のダメージカウンターを全部取る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: foil 反光,數值框數字難辨;採再版 FC-005、FS-012 的 10/10"
+  ]
+ },
+ {
+  "id": "FD-016",
+  "name_ja": "ナイトメア",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 30,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、2、3が出たら攻撃された仲魔は眠る。\n攻撃にしか使えない。（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 金字模糊,讀為 30 / 50,末位 0 不清",
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」",
+   "括號註記卡面字形為（ ）或〈 〉,轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FD-017",
+  "name_ja": "キングフロスト",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "コールドブレス",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】コールドブレス\n好きな仲魔1体に水のダメージ20点を与える。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-018",
+  "name_ja": "メッチー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n反撃されない。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-019",
+  "name_ja": "アークエンゼル",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 60,
+  "hp": 70,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-020",
+  "name_ja": "アバドン",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n反撃されない。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-021",
+  "name_ja": "スフィンクス",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "デザートリドー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】デザートリドー\n自分の山札の上から１枚引く。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "hp: 卡圖 foil 反光難辨,依官方卡表(megatencard.com 存檔)為 30(原讀作 20)"
+  ]
+ },
+ {
+  "id": "FD-022",
+  "name_ja": "ロボット",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 0,
+  "hp": 70,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-023",
+  "name_ja": "メルカバ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 50,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack/hp: 金字,讀為 50 / 50,末位 0 略模糊",
+   "effect_ja: 卡面沒有效果文框(香草卡)"
+  ]
+ },
+ {
+  "id": "FD-024",
+  "name_ja": "ニスロク",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ロスディッシャー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 1
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ロスディッシャー\n好きな仲魔1体のアタックを－10する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-025",
+  "name_ja": "ネコマタ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "マリンカリン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】マリンカリン\n好きなマスター1人の手札を1枚捨てさせる。\n（捨てるカードは相手が選ぶ）",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": [
+   "括號註記卡面字形為（ ）或〈 〉,轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FD-026",
+  "name_ja": "ジャックランタン",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】アギ\nダイスを振り1、3、5が出たら、好きな仲魔1体に熱のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "ability.cost: 效果文框左側看不到任何費用圖示,填 0;請確認是否真的無費用",
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」"
+  ]
+ },
+ {
+  "id": "FD-027",
+  "name_ja": "ゲンブ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-028",
+  "name_ja": "ミイラ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、2、3が出たら攻撃された仲魔は眠る。\n攻撃にしか使えない。（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": [
+   "骰目分隔符號卡面為逗號狀(1, 2, 3),轉錄為「、」",
+   "括號註記卡面字形為（ ）或〈 〉,轉錄為全形（）"
+  ]
+ },
+ {
+  "id": "FD-029",
+  "name_ja": "かぞえヒツジ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "サイミンハ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】サイミンハ\nダイスを振り1、2、3が出たら、好きなマスター1人の仲魔を全部眠らせる。\n(眠りはカードを逆さにする)",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-030",
+  "name_ja": "モコイ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: red icons are small bars; counted 3 red under 2 white"
+  ]
+ },
+ {
+  "id": "FD-031",
+  "name_ja": "いっかくドラゴン",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 30,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-032",
+  "name_ja": "ネクベト",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 0,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-033",
+  "name_ja": "アルケニー",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ドルミナー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ドルミナー\n好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-034",
+  "name_ja": "プリンス",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 0,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ワンドランサー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 1
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ワンドランサー\n好きな仲魔1体のダメージカウンターをいくつでもこのプリンスに移す。\n気絶させてはいけない。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-035",
+  "name_ja": "フンババ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 30,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-036",
+  "name_ja": "イチゴフロスト",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブフ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-037",
+  "name_ja": "ガルーダ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-038",
+  "name_ja": "ウィンディーネ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ウォーターダンス",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ウォーターダンス\nダメージカウンターを全部取る。\nこのウィンディーネにしか使えない。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-039",
+  "name_ja": "トロール",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 50,
+  "hp": 30,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-040",
+  "name_ja": "フランケン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋２０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-041",
+  "name_ja": "ネコショウグン",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-042",
+  "name_ja": "マカラ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-043",
+  "name_ja": "クダキツネ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-044",
+  "name_ja": "エンゼル",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-045",
+  "name_ja": "ニケー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ウィナーズソング",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ウィナーズソング\n好きな仲魔１体を縦にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-046",
+  "name_ja": "いっすんぼうし",
+  "type": "demon",
+  "attribute": "water",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋１０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-047",
+  "name_ja": "バク",
+  "type": "demon",
+  "attribute": "water",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: blue badge kanji looks like 氷 rather than 水; mapped to water"
+  ]
+ },
+ {
+  "id": "FD-048",
+  "name_ja": "コカトリス",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: the red cost icons are faint against the red border; read as 2 red, no white"
+  ]
+ },
+ {
+  "id": "FD-049",
+  "name_ja": "サンドドラゴン",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: red gems sit on a red border and are faint; read as 2 red, could be 1"
+  ]
+ },
+ {
+  "id": "FD-050",
+  "name_ja": "ヴェータラ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-051",
+  "name_ja": "コアクマ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-052",
+  "name_ja": "ハーピー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ケライノ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 1
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ケライノ\n好きな仲魔１体を横にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-053",
+  "name_ja": "ミズチ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-054",
+  "name_ja": "ギンギツネ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 40,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-055",
+  "name_ja": "クイックシルバー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: 使用者 2026-11-17 確認為白 2 + 紅 2"
+  ]
+ },
+ {
+  "id": "FD-056",
+  "name_ja": "ユニコーン",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 40,
+  "hp": 10,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-057",
+  "name_ja": "フェアリー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディア",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ディア\n好きな仲魔１体のダメージカウンターを１つ取る。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-058",
+  "name_ja": "ケットシー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "キャッツプライド",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】キャッツプライド\n好きな仲魔1体のアタックを＋１０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-059",
+  "name_ja": "キジムナー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 20,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-060",
+  "name_ja": "デュナミス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-061",
+  "name_ja": "ユキンコ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: blue badge kanji looks like 氷 rather than 水; mapped to water"
+  ]
+ },
+ {
+  "id": "FD-062",
+  "name_ja": "シルフ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-063",
+  "name_ja": "ヒッポウ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-064",
+  "name_ja": "セキリュウ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-065",
+  "name_ja": "ビャッコ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 40,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-066",
+  "name_ja": "スザク",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: 1 white clear; the red gems sit on a red border and are faint; read as 3 red"
+  ]
+ },
+ {
+  "id": "FD-067",
+  "name_ja": "イフリート",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-068",
+  "name_ja": "デュラハン",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 60,
+  "hp": 50,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: long column; counted 6 white + 1 red, white count could be off by one"
+  ]
+ },
+ {
+  "id": "FD-069",
+  "name_ja": "コロポックル",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-070",
+  "name_ja": "ホウオウ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-071",
+  "name_ja": "ウオッチャー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディアラマ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ディアラマ\n好きな仲魔1体のダメージカウンターを2つ取る。\n取る数は1つでも良い。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "name_ja: 第二字為大寫オ(ウオッチャー),依卡面"
+  ]
+ },
+ {
+  "id": "FD-072",
+  "name_ja": "ショック",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-073",
+  "name_ja": "ヴァーチャー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "name_ja: 名稱列與卡圖重疊略糊,依 OCR 提示與字形判為ヴァーチャー"
+  ]
+ },
+ {
+  "id": "FD-074",
+  "name_ja": "スナッピー",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-075",
+  "name_ja": "バンパイア",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-076",
+  "name_ja": "アガシオン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-077",
+  "name_ja": "バステト",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-078",
+  "name_ja": "コマイヌ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-079",
+  "name_ja": "ソンゴクウ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-080",
+  "name_ja": "アヌビス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-081",
+  "name_ja": "オロチ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-082",
+  "name_ja": "ワイバーン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 30,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-083",
+  "name_ja": "マンドレイク",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋１０する。",
+  "verified": true,
+  "verified_basis": "official",
+  "review_notes": []
+ },
+ {
+  "id": "FD-084",
+  "name_ja": "天使のワッカ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の魔源をトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-085",
+  "name_ja": "イニシエの言葉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、３、５が出たら好きなマスター１人の仲魔全部を気絶させる。\n２、４、６なら自分の仲魔全部を気絶させる。\nただし得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）",
+   "外框為金色 foil 版面，名稱與類型字樣反光但可辨（降魔）"
+  ]
+ },
+ {
+  "id": "FD-086",
+  "name_ja": "ムドオン",
+  "type": "spell",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２、３が出たら好きなマスター１人の仲魔全部を闇のダメージで気絶させる。\nただし得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）",
+   "type: 右上類型字樣 foil 反光，依紅色降魔版面判為降魔"
+  ]
+ },
+ {
+  "id": "FD-087",
+  "name_ja": "ナマズのヒゲ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部のマグネタイトをトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-088",
+  "name_ja": "裁きの勾玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔源１つを破壊する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-089",
+  "name_ja": "ガイアの勾玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマグネタイト１つをトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-090",
+  "name_ja": "恨みの勾玉",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔石１つをトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: 卡圖與官方卡表(megatencard.com 存檔)都是白 2 + 藍 1(原讀作白 1 + 藍 2)"
+  ]
+ },
+ {
+  "id": "FD-091",
+  "name_ja": "ムドラ",
+  "type": "spell",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を闇のダメージで気絶させる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "cost: 卡圖與官方卡表(megatencard.com 存檔)都是白 2 + 藍 3(原讀作白 1 + 藍 4)"
+  ]
+ },
+ {
+  "id": "FD-092",
+  "name_ja": "ヴィネコン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の手札を全部捨てて山札の上から５枚引く。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "type: 右上類型字樣 foil 反光，依紅色降魔版面判為降魔"
+  ]
+ },
+ {
+  "id": "FD-093",
+  "name_ja": "甲斐 刹那",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り、出た目の数×１０のダメージを好きな仲魔１体に与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "文框右下有骰子圖示（未錄入文字）",
+   "name_ja: 名稱 foil 反光，姓與名之間是否有空白看不清，沿用 OCR 提示的「甲斐 刹那」",
+   "effect_ja: 傷害沒有寫屬性（左下為六芒星）"
+  ]
+ },
+ {
+  "id": "FD-094",
+  "name_ja": "タカジョー・ゼット",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の山札の上から２枚引く。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "type: top-right label is faded/foil; read as 降魔 (red spell frame matches FD-111/FD-134)",
+   "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
+  ]
+ },
+ {
+  "id": "FD-095",
+  "name_ja": "要 未来",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り、出た目のダメージカウンターを好きな仲魔１体から取る。\n取る数はダイスの目より少なくても良い。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-096",
+  "name_ja": "フォレストランド",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔 風のアタックを＋２０して、全部の【結界風】を無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 卡面「仲魔」與屬性字之間、【結界 與屬性字之間各有一個空隙（疑為強調屬性字）；前者照錄半形空白，後者依既有資料慣例寫成【結界風】",
+   "attribute: 左下是六芒星，記 null（注意同系列 FD-099 ファイヤーランド左下卻是火焰圖示）"
+  ]
+ },
+ {
+  "id": "FD-097",
+  "name_ja": "ドルミナー",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: 左下是六芒星,記 null"
+  ]
+ },
+ {
+  "id": "FD-098",
+  "name_ja": "アイスランド",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔 水のアタックを＋２０して、全部の【結界水】を無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 卡面「仲魔」與屬性字之間、【結界 與屬性字之間各有一個空隙（疑為強調屬性字）；前者照錄半形空白，後者依既有資料慣例寫成【結界水】",
+   "attribute: 左下是六芒星，記 null（注意同系列 FD-099 ファイヤーランド左下卻是火焰圖示）"
+  ]
+ },
+ {
+  "id": "FD-099",
+  "name_ja": "ファイヤーランド",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔 熱のアタックを＋２０して、全部の【結界熱】を無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 卡面「仲魔」與屬性字之間、【結界 與屬性字之間各有一個空隙（疑為強調屬性字）；前者照錄半形空白，後者依既有資料慣例寫成【結界熱】",
+   "attribute: 左下是火焰圖示，依規則記 heat；但同系列 FD-096 / FD-098 左下是六芒星（null），三張不一致，請確認"
+  ]
+ },
+ {
+  "id": "FD-100",
+  "name_ja": "タルカジャ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体のアタックを＋３０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: bottom-left icon is a blue six-pointed star (hexagram) in a circle, not a gear or element icon; set null pending a rule for this icon",
+   "effect_ja: digit width (1 vs １, ３０ vs 30) not certain at this resolution"
+  ]
+ },
+ {
+  "id": "FD-101",
+  "name_ja": "マハラギオン",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に熱のダメージ４０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-102",
+  "name_ja": "ザンマ",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２、３が出たら好きな仲魔１体に風のダメージ５０点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-103",
+  "name_ja": "キャッシュバンク",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のトラッシュから好きな魔源を２つ選び手札に加える。\n１つでもかまわない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-104",
+  "name_ja": "俺と来ないか！",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３、４が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【交渉】印在文框外左下（彩虹雙向箭頭圖示上方），依指示錄在效果文開頭",
+   "attribute: 左下是【交渉】彩虹箭頭圖示而非六芒星 / 屬性圖示，記 null",
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-105",
+  "name_ja": "ダークパレス",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の手札から２枚捨てて山札の上から３枚引く。\n捨てるカードは２枚必要。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-106",
+  "name_ja": "リカーム",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のトラッシュから好きな仲魔１体を手札に戻す。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-107",
+  "name_ja": "マカイゲート",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体をカード所有者の手札に戻す。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-108",
+  "name_ja": "コンゴトモヨロシク",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 4,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３、４、５が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【交渉】印在文框外左下（彩虹雙向箭頭圖示上方），依指示錄在效果文開頭",
+   "attribute: 左下是【交渉】彩虹箭頭圖示而非六芒星 / 屬性圖示，記 null",
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-109",
+  "name_ja": "ジアイ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のダメージカウンターを自分の仲魔１体に好きなだけ移す。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-110",
+  "name_ja": "ディアラハン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のダメージカウンターを全部取る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: icon at bottom-left is a hexagram (six-pointed star in a circle), not a gear or element icon; set null pending confirmation of what the hexagram means"
+  ]
+ },
+ {
+  "id": "FD-111",
+  "name_ja": "スクカジャ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のアタックを＋２０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
+  ]
+ },
+ {
+  "id": "FD-112",
+  "name_ja": "パトラ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔装１つをトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-113",
+  "name_ja": "オルゴールルーム",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体を横にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: 左下是六芒星,記 null"
+  ]
+ },
+ {
+  "id": "FD-114",
+  "name_ja": "デビダス",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の手札を見ることができる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-115",
+  "name_ja": "マリンカリン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の手札を１枚捨てさせる。\n（捨てるカードは相手が選ぶ）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-116",
+  "name_ja": "アギラオ",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体に熱のダメージ３０点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: digit width (1 vs １, ３０ vs 30) not certain at this resolution"
+  ]
+ },
+ {
+  "id": "FD-117",
+  "name_ja": "デカジャ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな魔装１つをカード所有者の手札に戻す。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-118",
+  "name_ja": "サークルストーン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の、ベンチとバトルサークルの仲魔を入れ替える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-119",
+  "name_ja": "ローアタック",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "相手ベンチの仲魔１体に攻撃できる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-120",
+  "name_ja": "カオスブレイク",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のベンチの仲魔１体が攻撃できる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-121",
+  "name_ja": "アヤシイ館",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【合体】\n自分の場の仲魔２、３体をトラッシュして手札から仲魔１体を場に出せる。\nトラッシュした仲魔の「召喚コストの合計」と「数」を足し、それ以下の召喚コストの仲魔を選ぶ。魔力の種類は何でも良い。ハーモナイズされた仲魔の召喚コストは１体だけ数える。トラッシュした仲魔は得点にならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【合体】印在文框外左下（兩張重疊卡片圖示上方），錄在效果文開頭",
+   "attribute: 左下是【合体】圖示而非六芒星 / 屬性圖示，記 null",
+   "cost: 左上費用欄沒有任何圖示，記全 0，請確認",
+   "effect_ja: 第 3 行起是小字且模糊；「召喚コストの合計」「数」「選ぶ」「魔力の種類」「得点」等字係放大後配合文意判讀，請對照實卡"
+  ]
+ },
+ {
+  "id": "FD-122",
+  "name_ja": "アヤシイ研究所",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【合体】\n自分の場の仲魔２、３体をトラッシュして手札から仲魔１体を場に出せる。\nトラッシュした仲魔の「召喚コストの合計」と「数」を足し、それ以下の召喚コストの仲魔を選ぶ。魔力の種類は何でも良い。ハーモナイズされた仲魔の召喚コストは１体だけ数える。トラッシュした仲魔は得点にならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【合体】印在文框外左下（兩張重疊卡片圖示上方），錄在效果文開頭",
+   "attribute: 左下是【合体】圖示而非六芒星 / 屬性圖示，記 null",
+   "cost: 左上費用欄沒有任何圖示，記全 0，請確認",
+   "effect_ja: 第 3 行起是小字且模糊；「召喚コストの合計」「数」「選ぶ」「魔力の種類」「得点」等字係放大後配合文意判讀，請對照實卡",
+   "effect_ja: 本張圖比 FD-121 更糊，小字部分看起來與 FD-121 同文，無法逐字確認"
+  ]
+ },
+ {
+  "id": "FD-123",
+  "name_ja": "これでお前も仲魔だぜ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【交渉】印在文框外左下（彩虹雙向箭頭圖示上方），依指示錄在效果文開頭",
+   "attribute: 左下是【交渉】彩虹箭頭圖示而非六芒星 / 屬性圖示，記 null",
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-124",
+  "name_ja": "俺達仲魔じゃないか",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【交渉】印在文框外左下（彩虹雙向箭頭圖示上方），依指示錄在效果文開頭",
+   "attribute: 左下是【交渉】彩虹箭頭圖示而非六芒星 / 屬性圖示，記 null",
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-125",
+  "name_ja": "仲魔になってくれよ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 【交渉】印在文框外左下（彩虹雙向箭頭圖示上方），依指示錄在效果文開頭",
+   "attribute: 左下是【交渉】彩虹箭頭圖示而非六芒星 / 屬性圖示，記 null",
+   "文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-126",
+  "name_ja": "マハジオ",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に風のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-127",
+  "name_ja": "ムド",
+  "type": "spell",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２、３が出たら好きな仲魔１体を闇のダメージで気絶させる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-128",
+  "name_ja": "ザン",
+  "type": "spell",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２、３が出たら好きな仲魔１体に風のダメージ２０点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: 骰目列舉的分隔符卡面像半形逗號（1, 2, 3），轉錄為全形「，」；文框右下有骰子圖示（未錄入文字）"
+  ]
+ },
+ {
+  "id": "FD-129",
+  "name_ja": "ブフ",
+  "type": "spell",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に水のダメージ１０点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-130",
+  "name_ja": "メパトラ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の魔装をトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-131",
+  "name_ja": "マハブフ",
+  "type": "spell",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に水のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-132",
+  "name_ja": "デビホン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の仲魔１体をカード所有者の手札に戻す。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-133",
+  "name_ja": "マハラギ",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分を含め全部の仲魔に熱のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-134",
+  "name_ja": "ブフーラ",
+  "type": "spell",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に水のダメージ３０点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-135",
+  "name_ja": "アギ",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体に熱のダメージ10点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-136",
+  "name_ja": "ディア",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のダメージカウンターを１つ取る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: icon at bottom-left is a hexagram (six-pointed star in a circle), not a gear or element icon; set null pending confirmation of what the hexagram means"
+  ]
+ },
+ {
+  "id": "FD-137",
+  "name_ja": "草薙の剣",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 5
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 50,
+  "hp_mod": 50,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋５０、ＨＰを＋５０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-138",
+  "name_ja": "ニャン２クロー",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋３０、ＨＰを＋１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-139",
+  "name_ja": "レーヴァテイン",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": 40,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋４０、ＨＰを＋４０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-140",
+  "name_ja": "ネクロマ",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のトラッシュにある、好きな仲魔1体に魔装して場に出す。\n魔装を外された時は仲魔をトラッシュに戻すが、得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-141",
+  "name_ja": "ミズチウィップ",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 30,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋３０、ＨＰを＋３０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-142",
+  "name_ja": "パララマ",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ターンの初めに縦にできない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-143",
+  "name_ja": "死神の鎌",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": -20,
+  "hp_mod": -20,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを－２０、HPを－２０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-144",
+  "name_ja": "グングニル",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 50,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋５０、ＨＰを＋１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: separator between clauses looks like '.' or '、' at this resolution; transcribed as '、'"
+  ]
+ },
+ {
+  "id": "FD-145",
+  "name_ja": "ジバブー",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃に参加できない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-146",
+  "name_ja": "シュラの剣",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを+20する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "hp_mod: box is printed '+0', not blank; recorded 0",
+   "effect_ja: '+20' appears half-width on this card unlike other cards' full-width digits"
+  ]
+ },
+ {
+  "id": "FD-147",
+  "name_ja": "ハイドアーマー",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 10,
+  "hp_mod": 30,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋１０、HPを＋３０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-148",
+  "name_ja": "神箭弓",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋２０、ＨＰを＋１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: separator between clauses looks like '.' or '、' at this resolution; transcribed as '、'"
+  ]
+ },
+ {
+  "id": "FD-149",
+  "name_ja": "ゲンブの甲羅",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 0,
+  "hp_mod": 20,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ＨＰを＋２０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attack_mod: box is printed '+0', not blank; recorded 0"
+  ]
+ },
+ {
+  "id": "FD-150",
+  "name_ja": "ソマイ",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": -10,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを－１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "hp_mod: 印「+0」,記 0"
+  ]
+ },
+ {
+  "id": "FD-151",
+  "name_ja": "如意棒",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 10,
+  "hp_mod": 10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋１０、HPを＋１０する。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-152",
+  "name_ja": "デビライザー",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃に対し自分の手札からＨＰを＋３０した仲魔1体を出して応戦する。\n出した仲魔が気絶しなくてもターンの終わりにトラッシュに送る。この場合は得点にはならない。\n自分の場に仲魔が3体出ていてもこの封魔は使える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "type: foil 卡,右上類型字樣反光但可辨為「封魔」(綠底、左下六芒星、無費用圖示)",
+   "effect_ja: foil 反光,第二行「応戦」的振假名看不清,漢字依字形判讀"
+  ]
+ },
+ {
+  "id": "FD-153",
+  "name_ja": "ディープホール",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今出された魔源をトラッシュに送る。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "type: foil 卡,右上「封魔」可辨;名稱列反光,名稱依 OCR 提示與字形"
+  ]
+ },
+ {
+  "id": "FD-154",
+  "name_ja": "魔除けのお札",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今出された仲魔1体をトラッシュに送る。\n得点にはならない。\n召喚かハーモナイズに使う。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-155",
+  "name_ja": "マカフージ",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今出された降魔を無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-156",
+  "name_ja": "スパルタハウス",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔1体のアタックを＋３０、ＨＰを＋２０する。\nターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-157",
+  "name_ja": "天誅殺",
+  "type": "seal",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って1、2、3、4が出たら、好きな仲魔1体を聖のダメージで気絶させる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: 左下為金色十字圖示(非六芒星),對照聖屬性章的十字底紋判為 holy,請確認"
+  ]
+ },
+ {
+  "id": "FD-158",
+  "name_ja": "氷の勾玉",
+  "type": "seal",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体に水のダメージ３０点を与える。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-159",
+  "name_ja": "ガードカプセル",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体のＨＰを＋４０する。ターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "attribute: bottom-left icon is a hexagram (six-pointed star), not gear or drop; set null"
+  ]
+ },
+ {
+  "id": "FD-160",
+  "name_ja": "スモークボム",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "この戦闘中に起こったダメージ、得点、必殺を全部無効にする。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": []
+ },
+ {
+  "id": "FD-161",
+  "name_ja": "マッカ",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 0,
+   "white": 3
+  },
+  "effect_ja": "魔力場からトラッシュに送って魔力〔白〕〔白〕〔白〕を手に入れる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: the three white mana icons inside the text are written as ○○○"
+  ]
+ },
+ {
+  "id": "FD-162",
+  "name_ja": "マグネタイト",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "effect_ja": "魔力場の上から下に移動して魔力〔赤〕を手に入れる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: the inline mana icon (one red gem) is written as ［赤］ placeholder"
+  ]
+ },
+ {
+  "id": "FD-163",
+  "name_ja": "魔石",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "effect_ja": "魔力場の上から下に移動して魔力〔青〕を手に入れる。",
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "effect_ja: inline blue-drop icon after 魔力 rendered as 〔青〕 placeholder",
+   "name hint said Life Stone in filename; printed name is 魔石"
+  ]
+ }
+]

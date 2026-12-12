@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devil Children Card Game Online</title>
+<link rel="icon" type="image/png" href="/assets/cards/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="home" hidden>
+  <div id="home-lang"></div>
+  <img id="home-emblem" src="/assets/cards/emblem.png" alt="" width="128" height="128" onerror="this.remove()">
+  <h1>Devil Children Card Game Online</h1>
+  <p class="sub" data-i18n="ui.home.subtitle"></p>
+  <p id="home-version" class="version"></p>
+  <div class="deck-pick">
+    <label><span data-i18n="ui.home.mode"></span>
+      <select id="mode">
+        <option value="npc" data-i18n="ui.home.mode_npc"></option>
+        <option value="local" data-i18n="ui.home.mode_local"></option>
+        <option value="online" data-i18n="ui.home.mode_online"></option>
+      </select>
+    </label>
+    <label><span id="deck-label-0"></span> <select id="deck-0"></select></label>
+    <label class="not-online"><span id="deck-label-1"></span> <select id="deck-1"></select></label>
+    <label class="only-online" hidden><span data-i18n="ui.home.join_room"></span> <span class="join-row"><input id="room-code" maxlength="6" data-i18n-placeholder="ui.home.room_code" autocomplete="off" spellcheck="false"><button id="join" data-i18n="ui.home.join"></button></span></label>
+    <label class="only-online" hidden><span data-i18n="ui.home.timer"></span>
+      <select id="timer-choice">
+        <option value="" data-i18n="ui.home.timer_none"></option>
+        <option value="30" data-i18n="ui.home.timer_30"></option>
+        <option value="60" selected data-i18n="ui.home.timer_60"></option>
+        <option value="120" data-i18n="ui.home.timer_120"></option>
+      </select>
+    </label>
+    <label class="not-online"><span data-i18n="ui.home.first"></span>
+      <select id="first">
+        <option value="" data-i18n="ui.home.first_random"></option>
+        <option value="0" data-i18n="ui.home.player_1"></option>
+        <option value="1" data-i18n="ui.home.player_2"></option>
+      </select>
+    </label>
+  </div>
+  <div class="home-buttons">
+    <button id="start" class="primary not-online" data-i18n="ui.home.start"></button>
+    <button id="host" class="primary only-online" hidden data-i18n="ui.home.host"></button>
+    <button id="resume" hidden data-i18n="ui.home.resume"></button>
+    <button id="open-builder" data-i18n="ui.home.builder"></button>
+  </div>
+  <p id="home-error" class="error"></p>
+</section>
+
+<section id="waiting" hidden>
+  <h2 data-i18n="ui.waiting.title"></h2>
+  <p><span data-i18n="ui.waiting.code"></span> <strong id="waiting-code"></strong></p>
+  <p class="muted" data-i18n="ui.waiting.help"></p>
+  <p class="join-row"><input id="waiting-link" readonly><button id="waiting-copy" data-i18n="ui.waiting.copy"></button></p>
+  <p id="waiting-status" class="muted"></p>
+  <p><button id="waiting-cancel" data-i18n="ui.cancel"></button></p>
+</section>
+
+<section id="game" hidden>
+  <header id="topbar">
+    <button id="leave" class="icon-button" data-i18n-title="ui.home" data-i18n-aria="ui.home"><img src="/assets/cards/icon.png" alt="" width="28" height="28" onerror="this.replaceWith('⌂')"></button>
+    <span id="turn-info"></span>
+    <span id="hint"></span>
+    <span id="timer" hidden></span>
+    <span id="presence"></span>
+    <span id="absence" hidden>
+      <button id="absence-end" class="primary" data-i18n="ui.absence.end"></button>
+      <button id="absence-wait" data-i18n="ui.absence.wait"></button>
+    </span>
+    <span class="spacer"></span>
+    <label id="auto-pass" hidden data-i18n-title="ui.auto_pass.title"><input type="checkbox" id="auto-pass-box"> <span data-i18n="ui.auto_pass.label"></span></label>
+    <button id="end-turn" class="primary" data-i18n="ui.end_turn"></button>
+    <button id="motion"></button>
+    <button id="toggle-debug" data-i18n="ui.debug.title"></button>
+    <button id="forfeit" hidden data-i18n="ui.forfeit"></button>
+  </header>
+  <div id="layout">
+    <main id="board">
+      <div class="hand-row top" id="hand-row-1"></div>
+      <div class="table">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="mat top" id="side-1"></div>
+        <div class="mat bottom" id="side-0"></div>
+      </div>
+      <div class="hand-row bottom" id="hand-row-0"></div>
+    </main>
+    <aside id="panel">
+      <div id="detail" class="box"><p class="muted" data-i18n="ui.detail.empty"></p></div>
+      <div id="debug" class="box" hidden></div>
+      <div class="box log-box">
+        <h3 data-i18n="ui.log_title"></h3>
+        <ol id="log"></ol>
+      </div>
+    </aside>
+  </div>
+  <div id="prompt" hidden></div>
+  <div id="menu" hidden></div>
+</section>
+
+<section id="builder" hidden></section>
+
+<div id="toast" hidden></div>
+<div id="modal" hidden><div id="modal-body"></div></div>
+<div id="fx-layer"></div>
+<div id="anim-shield" hidden></div>
+
+<script src="i18n.js"></script>
+<script src="anim.js"></script>
+<script src="decks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

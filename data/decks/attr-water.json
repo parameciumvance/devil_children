@@ -1,0 +1,79 @@
+{
+ "id": "attr-water",
+ "name": "水之魔道",
+ "order": 40,
+ "cards": [
+  {
+   "id": "FD-042",
+   "count": 1
+  },
+  {
+   "id": "FD-053",
+   "count": 3
+  },
+  {
+   "id": "FD-078",
+   "count": 2
+  },
+  {
+   "id": "FC-010",
+   "count": 2
+  },
+  {
+   "id": "FC-002",
+   "count": 2
+  },
+  {
+   "id": "FD-017",
+   "count": 2
+  },
+  {
+   "id": "FD-020",
+   "count": 2
+  },
+  {
+   "id": "FD-027",
+   "count": 1
+  },
+  {
+   "id": "FD-013",
+   "count": 1
+  },
+  {
+   "id": "FD-134",
+   "count": 2
+  },
+  {
+   "id": "FC-036",
+   "count": 2
+  },
+  {
+   "id": "FD-123",
+   "count": 2
+  },
+  {
+   "id": "FD-098",
+   "count": 1
+  },
+  {
+   "id": "FD-136",
+   "count": 1
+  },
+  {
+   "id": "FD-158",
+   "count": 2
+  },
+  {
+   "id": "FD-162",
+   "count": 8
+  },
+  {
+   "id": "FD-163",
+   "count": 5
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}

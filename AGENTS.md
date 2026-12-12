@@ -38,7 +38,7 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 ## 權威來源
 
 - **規則**:台灣代理版說明書《魔導指南書》與場地墊(照片在 `docs/rule/`,整理稿 `docs/Devil Children TCG 規則整理.md`)。說明書沒寫清楚的地方,不可自行補完後默默實作:寫進 `game-engine` 的 `design.md`「行為決定與理由」標 `Pending Confirmation`,並告知使用者。
-- **卡片**:卡圖上的日文卡面(數值、費用圖示、屬性、種族、效果文)。`data/cards.json` 由卡圖轉錄,OCR 結果(`tools/card_ocr/` 產生的 `cards_bilingual.json`)只是起點,不是權威;每張卡的 `verified` 欄位標示是否已由人對照卡圖確認。中譯只供閱讀,不可作為實作依據。
+- **卡片**:卡圖上的日文卡面(數值、費用圖示、屬性、種族、效果文)。`data/cards.json` 由卡圖轉錄,OCR 結果(`tools/card_ocr/` 產生的 `cards_bilingual.json`)只是起點,不是權威;每張卡的 `verified` 與 `verified_basis` 標示核對狀態:`image` 是讀不準的欄位與官方卡表沒有的欄位已由人對照卡圖確認,`official` 是沒有讀不準的欄位、依據是轉錄與官方卡表一致(沒有人看過卡圖;使用者 2026-12-08 決定接受)。核對用 `tools/card_review_server.py`。中譯只供閱讀,不可作為實作依據。
 - 卡圖與 OCR 資料在 Google Drive(`card` 連結指向的資料夾的上一層 `DevilChildrenTCG/`),不進 git。
 
 ## 分支
@@ -61,6 +61,18 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 - 效果文沒有明說的部分要做解讀時,記錄在對應 change 的 `design.md` 並告知使用者;自己的解讀只能標 `Inferred` 或 `Pending Confirmation`。
 - **不可悄悄簡化**:因引擎限制暫時簡化或無法實作的效果,必須寫進 `design.md` / `tasks.md` 並告知使用者;程式碼註解不可宣稱尚未實作的功能。
 - 發現既有實作與效果文不一致時,不要默默修正:列出差異請使用者決定,修正時先寫「依效果文應該如何」的失敗測試。
+
+## 多語
+
+- 介面字串放 `frontend/i18n/<lang>.json`,新增或修改時 `zh-TW.json`、`ja.json`、`en.json` 都要改(placeholder 一致,`tests/test_i18n.py` 會檢查),再跑 `tools/build_zh_cn.py` 產生簡中。
+- 英文句型的 `{player}` 會代入 You / Opponent / NPC / Player N:行動記錄用過去式,不寫 `{player}'s`、`of {player}`、`{player} has` 之類會隨人稱變化的寫法(測試會擋)。
+- 改了 `data/cards.json` 的卡名、效果文、種族、魔法名,要重跑 `tools/build_ja_card_text.py` 與 `tools/translate_effects_en.py`(新卡要先在 `data/names_en.json` 加英文名,效果文句型沒有規則時工具會報錯,補 `RULES`);改了繁中卡片文字要重跑 `tools/build_zh_cn.py`。
+
+## 部署
+
+- 正式站 https://parameciumvance.com,步驟見 `README.md`「部署」。推 `v*` tag 才發布(CI 測試後建置映像檔推上 GHCR,VPS 上 gash 的 watchtower 自動更新);發布會讓進行中的對局消失,版號與推送都等使用者指示。
+- 卡圖不進 git、不進映像檔;VPS 上的卡圖用 `tools/vps.py cards` 補上(換圖用 `--force 卡號`)。
+- 改了 `pyproject.toml` 的相依要重新產生 `requirements.lock`、`requirements-dev.lock`(指令在 README「更新相依套件」)。
 
 ## 測試
 
