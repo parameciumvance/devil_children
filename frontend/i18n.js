@@ -5,7 +5,7 @@
 "use strict";
 
 const LANG_KEY = "dc-lang";
-const FALLBACK_LANG = "zh-TW";       // 都對不上時的語言(英文完成後改成 en)
+const FALLBACK_LANG = "en";          // 都對不上時的語言
 let LANGS = [{ code: FALLBACK_LANG, name: FALLBACK_LANG }];
 let LANG = FALLBACK_LANG;
 let DICT = {};           // 目前語言的字典

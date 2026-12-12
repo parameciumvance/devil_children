@@ -95,6 +95,10 @@ function errorText(err) {
 function cardOf(uid) { return CARDS[UIDS[uid]]; }
 function cardText(def) { return CARD_TEXT[def.id] || {}; }
 function cardName(def) { return cardText(def).name || def.name_ja; }     // 顯示用:目前語言的卡名
+function magicText(nameJa) {     // 魔法名(卡面日文)→ 目前語言的魔法名;沒有譯名時用日文
+  const def = nameJa ? Object.values(CARDS).find((d) => d.ability && d.ability.name === nameJa) : null;
+  return (def && cardText(def).magic) || nameJa || "";
+}
 function cardTitle(def) {     // 卡片的滑鼠提示:目前語言的卡名(與日文原名不同時附上原名)
   const name = cardName(def);
   return name === def.name_ja ? name : t("ui.card_title", { name, ja: def.name_ja });
@@ -156,7 +160,7 @@ function describe(e) {
       const target = (e.target !== null && e.target !== undefined && e.target !== e.demon ? toCard(e.target) : "")
         + (e.target_player !== undefined ? t("log.frag.on_player", { target: P(e.target_player) }) : "");
       return e.equip !== undefined ? L("log.magic_used.equip", { demon: nameOf(e.demon), equip: nameOf(e.equip), target })
-        : L("log.magic_used", { demon: nameOf(e.demon), magic: e.magic, target });
+        : L("log.magic_used", { demon: nameOf(e.demon), magic: magicText(e.magic), target });
     }
     case "magic_nullified": return L("log.magic_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
     case "card_drawn": return e.card !== undefined ? L("log.card_drawn", { card: nameOf(e.card) }) : L("log.card_drawn.hidden");
@@ -296,7 +300,7 @@ function cmdLabel(c) {
     case "use_magic": {
       const def = faceOf(c.demon);
       const name = c.equip !== undefined ? t("ui.cmd.equip_effect", { equip: nameOf(c.equip) })
-        : t("ui.cmd.magic", { magic: def && def.ability ? def.ability.name : "" });
+        : t("ui.cmd.magic", { magic: magicText(def && def.ability ? def.ability.name : "") });
       if (!target) return name;
       if (c.target === c.demon) return t("ui.cmd.magic_self", { name });
       return t("ui.cmd.magic_on", { name, use: t("ui.cmd.use_on", { player: P(target.player), zone: ZONE[target.zone], target: nameOf(c.target) }) });
@@ -354,7 +358,7 @@ function pickLabel(c) {
   if (c.type === "use_magic") {
     const def = faceOf(c.demon);
     if (c.equip !== undefined) return t("ui.pick.equip_effect", { equip: nameOf(c.equip) });
-    return t("ui.pick.magic", { magic: def && def.ability ? def.ability.name : "" });
+    return t("ui.pick.magic", { magic: magicText(def && def.ability ? def.ability.name : "") });
   }
   return t("ui.cmd.use");
 }
@@ -922,7 +926,7 @@ function cardInfo(def, extra = null) {
   if (def.ability) {
     const a = def.ability;
     rows.push([t("ui.info.ability"), a.kind === "barrier" ? t("ui.badge.barrier", { attr: ATTR[a.barrier_attribute] })
-      : t(a.kind === "magic" ? "ui.info.magic" : "ui.info.finisher", { name: a.name || "" })]);
+      : t(a.kind === "magic" ? "ui.info.magic" : "ui.info.finisher", { name: a.kind === "magic" ? magicText(a.name) : a.name || "" })]);
   }
   if (def.source_gain) rows.push([t("ui.info.mana"), costText(def.source_gain)]);
   return {

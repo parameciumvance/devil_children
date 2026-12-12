@@ -208,3 +208,93 @@ def test_ja_uses_card_face_terms():
     assert "気絶" in ja["log.demon_fainted"] and "応戦" in ja["log.demon_summoned.temp"]
     assert "ハーモナイズ" in ja["log.demon_harmonized"] and "マスター" in ja["prompt.default.player"]
     assert ja["term.color.red"] == "赤" and ja["term.color.blue"] == "青"
+
+
+# ---- 英文(change add-en) ----
+
+NON_LATIN = re.compile(r"[　-〿぀-ヿ㐀-䶿一-鿿＀-￯]")     # 假名、漢字、全形標點
+PLAYER_PARAMS = ("player", "to", "from", "controller", "owner", "winner")
+
+
+def translate_effects_en():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("translate_effects_en", ROOT / "tools" / "translate_effects_en.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_en_is_listed_and_is_fallback():
+    langs = json.loads((I18N / "languages.json").read_text(encoding="utf-8"))
+    assert {"code": "en", "name": "English"} in langs
+    assert 'const FALLBACK_LANG = "en";' in (FRONTEND / "i18n.js").read_text(encoding="utf-8")
+
+
+def test_en_names_cover_every_card():
+    names = json.loads((ROOT / "data" / "names_en.json").read_text(encoding="utf-8"))
+    cards = load_cards()
+    assert set(names) == set(cards)
+    by_name: dict[str, set[str]] = {}
+    for cid, card in cards.items():
+        by_name.setdefault(card.name_ja, set()).add(names[cid])
+    assert all(len(v) == 1 for v in by_name.values())      # 同名卡的英文名相同
+
+
+def test_en_card_text_matches_tool():
+    path, data = translate_effects_en().build()
+    assert json.loads(path.read_text(encoding="utf-8")) == data      # cards.json 或規則改了要重跑工具
+    names = json.loads((ROOT / "data" / "names_en.json").read_text(encoding="utf-8"))
+    assert all(data[cid]["name"] == names[cid] for cid in data)
+
+
+def test_en_card_text_fd_001():
+    text = load_card_text("en")["FD-001"]
+    assert text["name"] == "Cool" and text["magic"] == "Agilao" and text["race"] == "Fiend"
+    assert text["effect"] == "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon."
+
+
+def test_en_card_text_has_no_japanese():
+    for cid, entry in load_card_text("en").items():
+        for field, value in entry.items():
+            assert not (value and NON_LATIN.search(value)), (cid, field, value)
+
+
+def test_en_tool_rejects_untranslated_text():
+    module = translate_effects_en()
+    try:
+        module.translate("好きな仲魔1体を踊らせる。", None)
+    except ValueError as e:
+        assert "踊らせる" in str(e)
+    else:
+        raise AssertionError("沒譯到的效果文應該報錯")
+
+
+def test_en_dictionary_has_no_japanese_or_chinese():
+    bad = {k: v for k, v in dictionary("en").items() if NON_LATIN.search(v)}
+    assert not bad
+
+
+def test_en_uses_glossary_terms():
+    en = dictionary("en")
+    assert en["term.zone.battle"] == "Battle Circle"
+    assert en["term.zone.bench"] == "Bench"
+    assert en["term.type.demon"] == "Demon"
+    assert en["term.type.spell"] == "Spell"
+    assert en["term.type.equip"] == "Equip"
+    assert en["term.attr.heat"] == "Fire"
+    assert en["term.state.tapped"] == "Tapped"
+    assert en["term.state.asleep"] == "Asleep"
+    assert "Trash" in en["ui.mat.trash"]
+    assert "damage counter" in en["ui.tokens_title"]
+    assert en["prompt.default.player"] == "Choose a Master"
+
+
+def test_en_never_inflects_player_names():
+    # 同一個 {player} 會代入 You / Opponent / NPC / Player N:不可接所有格,也不可寫「of {player}」
+    pattern = re.compile(r"\{(%s)\}'s|\bof \{(%s)\}" % ("|".join(PLAYER_PARAMS), "|".join(PLAYER_PARAMS)))
+    bad = {k: v for k, v in dictionary("en").items() if pattern.search(v)}
+    assert not bad
+    # 玩家名稱後面不接第三人稱現在式(You goes / You has)
+    verb = re.compile(r"\{(%s)\} (is|has|does|goes|[a-z]+s)\b" % "|".join(PLAYER_PARAMS))
+    bad = {k: v for k, v in dictionary("en").items() if verb.search(v)}
+    assert not bad
