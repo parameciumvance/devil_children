@@ -6,12 +6,13 @@
 
 ## 介面語言(change `i18n-foundation`,2026-12-11)
 
-- 字典 `frontend/i18n/<lang>.json`(扁平的 key → 句型),語言清單 `frontend/i18n/languages.json`(順序即選單順序;目前是 `zh-TW`、`zh-CN`)。`t(key, params)` 以 `{name}` 代換,查不到時回 key 本身;句中要放 DOM 節點(粗體卡名)時用 `tNodes()`。
+- 字典 `frontend/i18n/<lang>.json`(扁平的 key → 句型),語言清單 `frontend/i18n/languages.json`(順序即選單順序;目前是 `zh-TW`、`zh-CN`、`ja`)。`t(key, params)` 以 `{name}` 代換,查不到時回 key 本身;句中要放 DOM 節點(粗體卡名)時用 `tNodes()`。
 - key 的區域:`ui.*` 介面、`log.*` 行動記錄(每種事件一個句型,變化用 `log.<type>.<variant>`,可有可無的片段 `log.frag.*`)、`anim.*` 浮動文字與橫幅、`prompt.*` 等待中的選擇(伺服器的 reason 在 `prompt.reason.<reason>`)、`term.<group>.<key>` 列舉(由 `loadTerms()` 填進 `ATTR`、`ZONE` 等物件)、`error.*`(見 battle-api design)、`deck.*`(牌組問題與預組名 `deck.<id>`,沒有時用預組檔的名稱)。
 - `index.html` 的靜態文字以 `data-i18n`(textContent)、`data-i18n-title`、`data-i18n-placeholder`、`data-i18n-aria` 標記,載入字典後填入。
 - 載入順序:`init()` 同時讀 `/api/cards`、`/api/decks` 與 `loadLanguage()`(`languages.json` → `detectLang()` → 字典與 `/api/card-text/<lang>`,失敗時退回 `zh-TW`),之後 `loadTerms()` 再畫首頁。
 - `detectLang()` 照 gash:localStorage `dc-lang` → 瀏覽器偏好(簡中別名 → `zh-CN`,其他依主語言)→ 都對不上時 `FALLBACK_LANG`(目前 `zh-TW`;英文完成後改成 `en`)。語言選單在首頁右上角與構築頁頂列,切換時寫入 localStorage 並重新載入頁面(構築頁有未儲存的變更時先確認)。
 - 簡中(change `add-zh-cn`,2026-12-12):`zh-CN.json` 由 `tools/build_zh_cn.py` 從 `zh-TW.json` 轉換,不手改。介面用語用 OpenCC `tw2sp` 換成大陸慣用詞(点击、保存、链接、在线、创建房间…),遊戲術語只轉字形(魔装、交战区、气绝、伤害标示、得点…);不適合的詞放在工具的 `TERMS`(宣告、複製、文字保留;牠→它、逾時→超时、自訂→自定义),每條註明理由。`<html lang>` 是 `zh-CN` 時以 `:lang(zh-CN)` 改用簡中字型(Noto Sans SC / Microsoft YaHei)。新增或修改繁中字典後要重跑工具,否則 `tests/test_i18n.py` 會失敗。
+- 日文(change `add-ja`,2026-12-12):`ja.json` 手寫,新增介面字串時要和繁中一起加。遊戲用語照日文卡面(マスター、バトルサークル、ベンチ、上の魔力場 / 下の魔力場、トラッシュ、山札、手札、魔装、気絶、ダメージカウンター、得点、ハーモナイズ、応戦、眠り / 横向き、赤 / 青 / 白),卡面沒有的由 agent 翻譯(座位「プレイヤー N / あなた / 相手」、「チート」等;投降用「降参」是使用者決定),完整用語表在 change 的 design.md。行動記錄照日文語序重寫(`{player}が「{card}」を…`,卡名加「」;封魔提示的卡名是 DOM 節點,不加)。卡名或效果文與原文相同時(日文介面)只顯示一次:卡片詳細不附原名、不重複效果文,卡圖提示 `cardTitle()` 只放卡名。`:lang(ja)` 用日文字型(Noto Sans JP / Yu Gothic / Meiryo)。`tests/test_i18n.py` 檢查日文字典沒有殘留中文用語、指定 key 用了卡面用語。
 - 卡名 `cardName(def)` 取 `CARD_TEXT[id].name`,沒有時用 `name_ja`;卡片詳細的效果文與種族也讀卡片文字。魔法名目前仍顯示日文(`ability.name`)。
 - 錯誤提示的格式是「說明(錯誤碼)」(`errorText()`;原本錯誤碼會出現兩次)。
 - 驗收:改寫前後以同一批事件比對 `describe()`(測試套件產生的 41,696 個事件 × 本機 / NPC / 線上三種視角,0 差異),並擷取 8 局對戰、首頁、構築頁、放大檢視的畫面文字逐字比對。`tests/test_i18n.py` 檢查前端用到的 key 都在字典、程式碼(註解以外)沒有寫死的中日文字、各語言字典的 key 與參數一致。

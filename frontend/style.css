@@ -33,6 +33,7 @@ body {
   font-size: 14px;
 }
 :lang(zh-CN) { font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }     /* 簡中字型 */
+:lang(ja) { font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif; }     /* 日文字型 */
 button {
   background: #2f2a3a; color: var(--text);
   border: 1px solid var(--line); border-radius: 6px;

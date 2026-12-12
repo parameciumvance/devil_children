@@ -165,3 +165,46 @@ def test_zh_cn_keeps_game_terms():
     text = load_card_text("zh-CN")
     assert text["FD-053"]["name"] == "水蛟龙"
     assert text["FD-001"]["race"] == load_card_text("zh-TW")["FD-001"]["race"]     # 日文種族不變
+
+
+# ---------------------------------------------------------------- 日本語(卡片文字取自卡面)
+
+def build_ja_card_text():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_ja_card_text", ROOT / "tools" / "build_ja_card_text.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_ja_is_listed():
+    langs = json.loads((I18N / "languages.json").read_text(encoding="utf-8"))
+    assert {"code": "ja", "name": "日本語"} in langs
+
+
+def test_ja_card_text_is_card_face():
+    path, data = build_ja_card_text().build()
+    assert json.loads(path.read_text(encoding="utf-8")) == data      # cards.json 改了要重跑工具
+    text = load_card_text("ja")
+    card = load_cards()["FD-001"]
+    assert text["FD-001"] == {"name": "クール", "effect": card.effect_ja, "magic": "アギラオ", "race": card.race}
+    assert text["FD-162"]["magic"] is None
+
+
+def test_ja_has_no_chinese_terms():
+    """日文字典不留中文用語(漏翻或照抄繁中)。"""
+    chinese = ["的 ", "對手", "回合", "墓地", "牌堆", "手牌", "交戰區", "備戰區", "傷害標示", "氣絕", "魔裝", "得點",
+               "玩家", "選擇", "使用降魔", "這", "請", "沒有", "張", "隻"]
+    left = [(k, v) for k, v in dictionary("ja").items() for w in chinese if w in v]
+    assert left == []
+
+
+def test_ja_uses_card_face_terms():
+    ja = dictionary("ja")
+    assert ja["term.zone.battle"] == "バトルサークル" and ja["term.zone.bench"] == "ベンチ"
+    assert ja["term.type.equip"] == "魔装" and ja["term.state.asleep"] == "眠り" and ja["term.state.tapped"] == "横向き"
+    assert "トラッシュ" in ja["ui.mat.trash"] and "山札" in ja["ui.mat.deck"] and "手札" in ja["ui.mat.hand"]
+    assert "ダメージカウンター" in ja["ui.tokens_title"] and "得点" in ja["ui.score"]
+    assert "気絶" in ja["log.demon_fainted"] and "応戦" in ja["log.demon_summoned.temp"]
+    assert "ハーモナイズ" in ja["log.demon_harmonized"] and "マスター" in ja["prompt.default.player"]
+    assert ja["term.color.red"] == "赤" and ja["term.color.blue"] == "青"

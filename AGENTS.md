@@ -62,6 +62,11 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 - **不可悄悄簡化**:因引擎限制暫時簡化或無法實作的效果,必須寫進 `design.md` / `tasks.md` 並告知使用者;程式碼註解不可宣稱尚未實作的功能。
 - 發現既有實作與效果文不一致時,不要默默修正:列出差異請使用者決定,修正時先寫「依效果文應該如何」的失敗測試。
 
+## 多語
+
+- 介面字串放 `frontend/i18n/<lang>.json`,新增或修改時 `zh-TW.json` 與 `ja.json` 都要改(placeholder 一致,`tests/test_i18n.py` 會檢查),再跑 `tools/build_zh_cn.py` 產生簡中。
+- 改了 `data/cards.json` 的卡名、效果文、種族、魔法名,要重跑 `tools/build_ja_card_text.py`;改了繁中卡片文字要重跑 `tools/build_zh_cn.py`。
+
 ## 測試
 
 - 規則與每張非香草卡都要有驗證可觀察結果的行為測試(手牌、場面、得點、事件、pending),不只驗證內部欄位。
