@@ -70,7 +70,7 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 
 ## 部署
 
-- 正式站 https://parameciumvance.com,步驟見 `README.md`「部署」。推 `v*` tag 才發布(CI 測試後建置映像檔推上 GHCR,VPS 上 gash 的 watchtower 自動更新);發布會讓進行中的對局消失,版號與推送都等使用者指示。
+- 正式站 https://devil-children.parameciumvance.com,步驟見 `README.md`「部署」。推 `v*` tag 才發布(CI 測試後建置映像檔推上 GHCR,VPS 上 gash 的 watchtower 自動更新);發布會讓進行中的對局消失,版號與推送都等使用者指示。
 - 卡圖不進 git、不進映像檔;VPS 上的卡圖用 `tools/vps.py cards` 補上(換圖用 `--force 卡號`)。
 - 改了 `pyproject.toml` 的相依要重新產生 `requirements.lock`、`requirements-dev.lock`(指令在 README「更新相依套件」)。
 

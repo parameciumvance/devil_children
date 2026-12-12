@@ -1,7 +1,7 @@
 # VPS 部署用(docker-deployment)。部署目錄(預設 /opt/devil-children)放這個檔案與 .env,步驟見 README「部署」。
 #
 # - 對外經 Cloudflare Tunnel:cloudflared 主動向 Cloudflare 建立 outbound 連線,
-#   parameciumvance.com 的請求經通道轉送到 app。所有服務都不發布埠(Docker 發布的埠會繞過 ufw)。
+#   devil-children.parameciumvance.com 的請求經通道轉送到 app。所有服務都不發布埠(Docker 發布的埠會繞過 ufw)。
 # - 卡圖放在 volume card-assets(原廠版權,不進公開的映像檔),用 `python tools/vps.py cards` 上傳。
 # - 自動更新:這裡「沒有」watchtower。同一台 VPS 上 gash_card_battle 的 watchtower 沒設 scope、
 #   只認標籤,會一併更新下面兩個帶標籤的容器(約 5 分鐘輪詢一次)。gash 的 watchtower 停用或
@@ -21,7 +21,7 @@ services:
       retries: 3
       start_period: 10s
 
-  # 轉送規則(parameciumvance.com → http://app:8000)設定在 Cloudflare 後台,這裡只需要通道 token。
+  # 轉送規則(devil-children.parameciumvance.com → http://app:8000)設定在 Cloudflare 後台,這裡只需要通道 token。
   # `:?` 讓沒設定 token 時 compose 直接失敗,不會啟動一個連不上的連接器。
   # 版本更新交給 watchtower(所以關掉 cloudflared 自己的 autoupdate)。
   cloudflared:

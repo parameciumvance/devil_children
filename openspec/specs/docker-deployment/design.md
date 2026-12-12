@@ -4,7 +4,7 @@
 
 ## 概觀
 
-- 正式站 https://parameciumvance.com,和 gash_card_battle 同一台 VPS。
+- 正式站 https://devil-children.parameciumvance.com(子網域;根網域 parameciumvance.com 是使用者的品牌網域,留給其他服務),和 gash_card_battle 同一台 VPS。
 - 映像檔推到 GHCR(`ghcr.io/parameciumvance/devil_children`);VPS 上 gash 的 watchtower 約 5 分鐘輪詢一次,看到新版就拉取、重啟。
 - 對外走 Cloudflare Tunnel,VPS 不開任何 inbound 埠;CI 只負責測試與 build + push,不連進 VPS。
 - 實作:`Dockerfile`、`.dockerignore`、`docker-compose.yml`、`.github/workflows/test.yml` 與 `deploy.yml`、`requirements*.lock`(由 `pyproject.toml` 與 `requirements-build.in` 產生)、`tools/vps.py`。
@@ -53,7 +53,7 @@
   - `app` 的 healthcheck 用 python 打 `http://localhost:8000/api/meta`。
   - `cloudflared` 的 `TUNNEL_TOKEN` 用 `${TUNNEL_TOKEN:?…}`:`.env` 沒設定時直接失敗。
 - **不另開 watchtower**:gash 的 watchtower 已經會更新本專案帶標籤的容器。兩個 watchtower 會重複輪詢,而且可能同時重啟同一個容器。代價是本專案的自動更新依賴 gash 的 compose。README 註明:如果 gash 的 watchtower 停用或加上 scope,本專案要自己加一個。
-- **兩個專案各用一條通道**(各自的 token):網域不同(parameciumvance.com 與 gash 的網域),分開管理,撤換 token 時互不影響。
+- **兩個專案各用一條通道**(各自的 token):網域不同(devil-children.parameciumvance.com 與 gash 的網域),分開管理,撤換 token 時互不影響。
 
 ### CI
 
@@ -83,7 +83,8 @@
 
 | 決定 | 狀態 | 理由 |
 |---|---|---|
-| 和 gash 同一台 VPS、Cloudflare Tunnel、網域 parameciumvance.com、公開倉庫、最小可上線版 | Project Decision(使用者 2026-12-12) | — |
+| 和 gash 同一台 VPS、Cloudflare Tunnel、公開倉庫、最小可上線版 | Project Decision(使用者 2026-12-12) | — |
+| 網址用子網域 devil-children.parameciumvance.com,不佔用根網域 | Project Decision(使用者 2026-12-12) | parameciumvance.com 是品牌網域,之後其他服務也要用 |
 | 沿用 gash 的 watchtower,不另開 | Inferred(agent 2026-12-12) | 它沒有 scope,已經會管理本專案帶標籤的容器;兩個會重複輪詢、可能同時重啟 |
 | 兩個專案各用一條 Cloudflare Tunnel | Inferred(agent 2026-12-12) | 網域不同;token 外洩或撤換時互不影響 |
 | 卡圖用 named volume,不進映像檔 | Inferred(agent 2026-12-12,照 gash) | 原廠版權;映像檔公開 |

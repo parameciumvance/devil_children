@@ -1,6 +1,5 @@
-- 部署(docker-deployment):Dockerfile、compose、CI、`tools/vps.py cards` 已完成;剩下使用者操作的上線步驟(GitHub 公開倉庫、parameciumvance.com 加進 Cloudflare 與建立通道、VPS 部署目錄與 `.env`、上傳卡圖,README「一次性設置」)。自動更新依賴 gash 的 watchtower,gash 那邊改設定時要在本專案加一個
+- 部署(docker-deployment):2026-12-12 已上線 v0.1.0(https://devil-children.parameciumvance.com)。下次發布時確認 gash 的 watchtower 有自動更新本專案(`/api/meta` 的版本有換);gash 那邊停用 watchtower 或加 scope 時要在本專案加一個。GitHub 的 Workflow permissions 設為唯讀(使用者操作,未確認)
 - 實機對打一輪(部署後):計時與逾時代打、對手沒有回應的判定、封魔每個時機都問加 3 秒自動 pass 的節奏(蓋著牌時對手每個動作多等 3 秒)、矮螢幕的縮放、觸控
-- 定版(2026-12-09):`dev` 比 `main` 多 60 幾個提交,從來沒有發布過;實機對打沒問題後併入 `main` 並打第一個版號
 - 多語(2026-12-09 使用者決定:和 gash 一樣繁中、簡中、日、英;2026-12-11 決定排在部署之前):基礎與繁中抽出由 `i18n-foundation` 完成(字典 `frontend/i18n/`、卡片文字 `data/cards.<lang>.json`、錯誤依 `error.<code>.<reason>` 查表)。簡中由 `add-zh-cn` 完成(`tools/build_zh_cn.py` 從繁中自動轉換;改了繁中字典或卡片文字要重跑)。日文由 `add-ja` 完成(字典 `frontend/i18n/ja.json` 手寫,卡片文字由 `tools/build_ja_card_text.py` 從 `cards.json` 產生)。英文由 `add-en` 完成(字典 `en.json` 手寫,卡名 `data/names_en.json`,效果文由 `tools/translate_effects_en.py` 規則式產生;語言對不上時預設英文;魔法名依語言顯示)。剩下:
   - 日文與英文都是 agent 翻譯,沒有母語者校對;使用者抽看後回報的問題改字典、`names_en.json` 或英文工具的規則
   - 英文的版面:上魔力場的標籤會換兩行,對手手牌旁的直排小標(「Opponent · Hand 4」)會被截斷;日文的「NPC 手札」也會換行。部署前實機看一次再決定要不要改短或改版面
