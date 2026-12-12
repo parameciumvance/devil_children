@@ -248,7 +248,8 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 ## 規則頁(change `rules-page`)
 
 - 獨立的遮罩 `#rules`(在動畫層之上),首頁 `#home-rules` 與頂列 `#game-rules` 開啟。不用 `#modal`:它開著時會暫停封魔的自動 pass,而且會被卡片放大檢視取代。Esc 只關最上層的規則頁;關閉後焦點回到開啟的按鈕。
-- 內容檔 `frontend/i18n/rules.<lang>.json`:`sections` 每段有 `id`、`title`、`blocks`,區塊是 `p`、`list`、`table`、`note`(和說明書不同、或說明書沒寫的地方)其中一種,以純文字放進畫面。第一次開啟時才載入;失敗時在規則頁內說明,下次開啟再試。
+- 內容檔 `frontend/i18n/rules.<lang>.json`:`sections` 每段有 `id`、`title`、`blocks`,區塊是 `p`、`list`、`table`、`note`(和說明書不同、或說明書沒寫的地方)、`figure`(圖例)其中一種,文字以純文字放進畫面。第一次開啟時才載入;失敗時在規則頁內說明,下次開啟再試。
+- 圖例(change `rules-figures`):內容檔只有圖的名稱與依序對應的說明 `items`,構成寫在 `app.js` 的 `RULE_FIGURES`。使用既有的卡圖,載入失敗時顯示卡名;場地配置以 CSS grid 畫,位置同對戰畫面自己那一側。卡面讀法用 FD-038(數值各不相同、有魔法),標示框是卡圖的百分比,換這張卡圖時要重新確認位置;編號放在框外,不蓋住費用的圓點。
 - 各語言的結構必須相同,簡中由 `tools/build_zh_cn.py` 產生。`tests/test_rules_page.py` 檢查結構、漏翻,以及起手張數、得點上限、牌組張數等數字與程式常數一致;其他文字沒有自動檢查,改規則時要人工同步(AGENTS.md「多語」)。
 - 已知限制:規則頁蓋住盤面,開著時輪到自己或有封魔可以翻開,沒有另外提醒。開關、跳段、線上更新、計時與自動 pass 以臨時的瀏覽器腳本驗過,沒有進測試套件。
 
@@ -257,4 +258,6 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 | 網站要有給玩家看的規則 | Project Decision(使用者 2026-12-12) | 上線後使用者指出缺少 |
 | 內容以引擎的裁決為準,和說明書不同處加附註 | Inferred(agent 2026-12-12) | 玩家照著讀到的規則操作,結果必須和裁決一致 |
 | 讀規則時不暫停計時與自動 pass | Inferred(agent 2026-12-12) | 不讓對手多等 |
-| 不做互動教學與卡面圖示對照 | Inferred(agent 2026-12-12) | 先補上缺少的規則 |
+| 規則頁要有圖例 | Project Decision(使用者 2026-12-12) | — |
+| 六張圖例的選擇與範例卡 | Inferred(agent 2026-12-12) | 挑文字最難說明的部分 |
+| 不做互動教學 | Inferred(agent 2026-12-12) | 先補上缺少的規則 |
