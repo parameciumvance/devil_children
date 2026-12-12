@@ -17,4 +17,4 @@
 
 ## 4. 歸檔
 
-- [ ] 4.1 同步規格;更新 card-data、battle-ui 的 design.md 與 capability map
+- [x] 4.1 同步規格;更新 card-data、battle-ui 的 design.md 與 capability map
