@@ -48,6 +48,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 - 仲魔數值直接取引擎的 `attack_of` / `hp_of` / `score_of` / `barrier_of`,前端不自己計算。
 - `pool` 是魔法得到、還沒用掉的魔力(引擎的魔力池),雙方都看得到;`legal` 已經把它算進付不付得起。
 - `legal` 是引擎 `legal_commands` 的結果,只給能代表 `awaited` 玩家的觀看者;付費欄位省略,由引擎自動挑選。前端可做的動作完全來自這裡,規則只有引擎一處。
+- `blocked`(不能做的動作與原因)與 `forecasts`(每個攻擊的預測)是引擎 `hints.py` 的結果,和 `legal` 給同樣的觀看者(見 game-engine design)。
 
 ## 行為決定與理由
 

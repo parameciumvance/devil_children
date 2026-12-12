@@ -10,4 +10,4 @@
 
 ## 3. 收尾
 
-- [ ] 3.1 `pytest` 全部通過;reconciliation 與歸檔
+- [x] 3.1 `pytest` 全部通過;reconciliation 與歸檔
