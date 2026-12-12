@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from devil.api.rooms import ABSENT_SECONDS, TIMEOUT_STREAK
-from devil.cards import MAX_COPIES, MIN_DECK_SIZE
+from devil.cards import MAX_COPIES, MIN_DECK_SIZE, load_cards
 from devil.engine.state import BENCH_LIMIT, FIELD_LIMIT, HAND_SIZE, STACK_LIMIT, WIN_SCORE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +25,9 @@ def rules(lang: str) -> dict:
 
 def shape(block: dict):
     """區塊的結構:種類,加上清單的條數或表格的欄數與列數。"""
+    if "figure" in block:
+        assert set(block) == {"figure", "items"}
+        return "figure", block["figure"], len(block["items"])
     (kind, value), = block.items()
     if kind == "list":
         return kind, len(value)
@@ -39,7 +42,7 @@ def strings(value) -> list[str]:
     if isinstance(value, str):
         return [value]
     if isinstance(value, dict):
-        return [s for k, v in value.items() if k != "id" for s in strings(v)]
+        return [s for k, v in value.items() if k not in ("id", "figure") for s in strings(v)]
     return [s for v in value for s in strings(v)]
 
 
@@ -88,3 +91,39 @@ def test_simplified_chinese_is_generated():
 def test_numbers_match_the_engine(lang, section, values):
     numbers = {int(n) for n in re.findall(r"\d+", section_text(lang, section))}
     assert set(values) <= numbers
+
+
+FIGURES = {"types": 5, "anatomy": 8, "field": 8, "sources": 3, "states": 3, "harmonize": 3}
+
+
+def figures(lang: str) -> dict[str, list[str]]:
+    return {b["figure"]: b["items"] for s in rules(lang)["sections"] for b in s["blocks"] if "figure" in b}
+
+
+def figure_source() -> str:
+    app = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
+    return re.search(r"const RULE_FIGURES = \{(.*?)\n\};", app, re.S).group(1)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_figure_has_its_captions(lang):
+    assert {name: len(items) for name, items in figures(lang).items()} == FIGURES
+
+
+def test_figures_are_defined_in_the_frontend():
+    src = figure_source()
+    assert set(re.findall(r"^  (\w+):", src, re.M)) == set(FIGURES)
+    assert len(re.findall(r"^    \[[\d., ]+\],", src, re.M)) == FIGURES["anatomy"]      # 卡面的標示框
+    cards = load_cards()
+    ids = re.findall(r'"(F[CD]-\d{3})"', src)
+    assert ids and set(ids) <= set(cards)
+    types = re.search(r"types: \[(.*?)\]", src).group(1)
+    assert [cards[i].type for i in re.findall(r"F[CD]-\d{3}", types)] == ["demon", "spell", "equip", "seal", "source"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_harmonize_figure_matches_the_card(lang):
+    card = load_cards()["FD-053"]
+    one = [card.attack, card.hp, card.score]
+    numbers = [[int(n) for n in re.findall(r"\d+", s)] for s in figures(lang)["harmonize"]]
+    assert numbers == [one, one, [2 * n for n in one]]
