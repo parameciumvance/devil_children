@@ -277,3 +277,15 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 | 攻擊後自動結束回合要有提示 | Project Decision(使用者轉達的玩家回饋) | — |
 | 回應處理完之前不送其他指令 | Inferred(agent) | 盤面還是舊的,玩家的點擊不是針對新回合 |
 | 新回合開始 1 秒內不能結束回合 | Inferred(agent) | 連點跳過演出的位置和「結束回合」重疊時會誤按 |
+
+## 不能做的原因與攻擊的預測(change `action-hints`)
+
+- 選單在可做的動作之後以 `blockedItems()` 列出快照的 `blocked`(灰色、不可按),文字用 `error.*`,費用不夠改用短的 `ui.blocked.no_mana`。`playable` 的標示仍只看 `actionsFor()`。
+- 攻擊項目下面以 `forecastNode()` 顯示快照 `forecasts` 中 `target` 相同的一筆。前端不自己計算。
+- 四種語言與手機寬度以臨時的瀏覽器腳本驗過,沒有進測試套件。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| 顯示無法出牌的原因、攻擊前顯示預測 | Project Decision(使用者轉達的玩家回饋,2026-12-13) | 新手看不出原因與結果 |
+| 費用不夠只提示「魔源不足」 | Project Decision(使用者 2026-12-13) | — |
+| 會讓對手獲勝時只用紅字警告,不另外要求確認 | Project Decision(使用者 2026-12-13) | 不增加點擊 |

@@ -4,7 +4,7 @@ viewer:0 / 1(玩家視角)或 "all"(全知,本機房)。
 """
 from __future__ import annotations
 
-from ..engine import Demon, Game, awaited_player, legal_commands
+from ..engine import Demon, Game, awaited_player, blocked_actions, forecast_attacks, legal_commands
 from ..engine.effects import FINISHERS
 
 Viewer = int | str
@@ -90,6 +90,9 @@ def snapshot(game: Game, viewer: Viewer) -> dict:
                     for f in st.stack if f["kind"] in ("play", "spell") and not f.get("trashed")],
         "players": [_player(game, p, viewer) for p in (0, 1)],
         "legal": legal,
+        # 操作提示,和 legal 給同樣的觀看者;沒有 legal 時就是空的
+        "blocked": blocked_actions(game, legal) if legal else [],
+        "forecasts": forecast_attacks(game, legal),
     }
 
 

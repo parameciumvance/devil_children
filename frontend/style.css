@@ -245,6 +245,14 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 }
 #menu .title { font-size: 12px; color: var(--muted); padding: 2px 4px; }
 #menu button { text-align: left; }
+#menu { max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; }
+#menu .blocked { color: var(--muted); padding: 4px 10px; border: 1px dashed var(--line); border-radius: 6px; cursor: not-allowed; }
+#menu .blocked .why { display: block; font-size: 12px; }
+#menu .forecast { font-size: 12px; line-height: 1.5; padding: 0 10px 4px; border-left: 2px solid var(--line); margin-left: 6px; }
+#menu .forecast .good { color: #8fd694; }
+#menu .forecast .bad { color: #ff8f8f; }
+#menu .forecast .strong { font-weight: bold; }
+#menu .forecast .note { color: var(--muted); }
 #toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30;
   background: #5e2b2b; border: 1px solid var(--danger); padding: 8px 16px; border-radius: 8px;

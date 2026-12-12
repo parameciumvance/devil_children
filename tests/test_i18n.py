@@ -80,6 +80,8 @@ def test_dynamic_keys_are_in_dictionary():
         assert f"ui.motion.{mode}" in d
     for deck_id in load_decks():
         assert f"deck.{deck_id}" in d
+    for key in ("damage", "counter"):
+        assert f"ui.forecast.{key}_barrier" in d
     for key in _PROBLEM_TEXT:
         assert key in d
 
