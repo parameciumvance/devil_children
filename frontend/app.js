@@ -82,13 +82,14 @@ async function api(method, path, body, token) {
 function anyToken() { return SESSION.tokens[0]; }
 
 /* 錯誤的說明:依 error.<code>.<reason>、error.<code> 查字典(以 params 代換),都沒有時用伺服器的 message。 */
-function errorText(err) {
+function errorMessage(err) {
   const params = { ...(err.params || {}) };
   if (err.code === "deck.invalid" && Array.isArray(params.problems)) params.problems = params.problems.map(deckProblemText).join(t("ui.problem_sep"));
   if (err.code === "card.wrong_type" && TYPE[params.expected]) params.expected = TYPE[params.expected];
   const key = [err.reason && `error.${err.code}.${err.reason}`, `error.${err.code}`].find((k) => k && hasText(k));
-  return t("ui.error_with_code", { message: key ? t(key, params) : err.message, code: err.code });
+  return key ? t(key, params) : err.message || err.code;
 }
+function errorText(err) { return t("ui.error_with_code", { message: errorMessage(err), code: err.code }); }
 
 // ------------------------------------------------------------------ 卡名與 uid
 
@@ -379,10 +380,55 @@ function menuItems(acts, x, y) {
       }
       groups.get(key).cmds.push(c);
     } else {
-      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)) });
+      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)),
+        extra: c.type === "attack" ? forecastNode(c) : null });
     }
   }
   return items;
+}
+
+// ------------------------------------------------------------------ 操作提示(快照的 blocked 與 forecasts)
+
+const BLOCKED_LABEL = {
+  place_source: "ui.cmd.place_source", summon: "ui.blocked.summon", harmonize: "ui.blocked.harmonize", equip: "ui.blocked.equip",
+  cast_spell: "ui.cmd.use", set_seal: "ui.cmd.set_seal", attack: "ui.blocked.attack",
+};
+
+// 這張卡現在不能做的動作:選單裡灰色的項目
+function blockedItems(uid) {
+  return S.blocked.filter((b) => b.card === uid || b.demon === uid).map((b) => {
+    const label = b.action !== "use_magic" ? t(BLOCKED_LABEL[b.action])
+      : b.equip !== undefined ? t("ui.pick.equip_effect", { equip: nameOf(b.equip) })
+        : t("ui.pick.magic", { magic: magicText(faceOf(uid).ability.name) });
+    return { label, why: b.code === "payment.insufficient" ? t("ui.blocked.no_mana") : errorMessage(b) };
+  });
+}
+
+// 一次攻擊的預測:[文字, 樣式]
+function forecastLines(f) {
+  const span = ([lo, hi]) => (lo === hi ? `${lo}` : `${lo}–${hi}`);
+  const lines = [];
+  const damage = (key, range, barrier) => lines.push([barrier
+    ? t(`${key}_barrier`, { n: span(range), attr: ATTR[barrier] }) : t(key, { n: span(range) }), ""]);
+  if (f.defender === null) lines.push([t("ui.forecast.direct", { n: span(f.gain) }), "good"]);
+  else {
+    damage("ui.forecast.damage", f.damage, f.barrier);
+    if (f.faints !== "no") lines.push([t(f.faints === "yes" ? "ui.forecast.faint" : "ui.forecast.faint_maybe", { n: f.gain[1] }), "good"]);
+    if (f.counter === "no") lines.push([t("ui.forecast.no_counter"), ""]);
+    else damage("ui.forecast.counter", f.counter_damage, f.counter_barrier);
+    if (f.own_faints !== "no") lines.push([t(f.own_faints === "yes" ? "ui.forecast.own_faint" : "ui.forecast.own_faint_maybe", { n: f.loss[1] }), "bad"]);
+  }
+  if (f.win !== "no") lines.push([t(f.win === "yes" ? "ui.forecast.win" : "ui.forecast.win_maybe"), "good strong"]);
+  if (f.lose !== "no") lines.push([t(f.lose === "yes" ? "ui.forecast.lose" : "ui.forecast.lose_maybe"), "bad strong"]);
+  if (f.dice) lines.push([t("ui.forecast.note_dice"), "note"]);
+  if (f.choice) lines.push([t("ui.forecast.note_choice"), "note"]);
+  if (f.seal) lines.push([t("ui.forecast.note_seal"), "note"]);
+  return lines;
+}
+
+function forecastNode(cmd) {
+  const f = S.forecasts.find((x) => x.target === (cmd.target ?? null));
+  return f ? el("div", { class: "forecast" }, forecastLines(f).map(([text, cls]) => el("div", { class: cls }, text))) : null;
 }
 
 function startPicking(group) {
@@ -442,9 +488,10 @@ function onCardClick(uid, ev) {
   renderBoard();
   if (!$("#debug").hidden) renderDebug();
   const acts = actionsFor(uid);
-  if (!acts.length) { closeMenu(); return; }
   const { clientX: x, clientY: y } = ev;
-  openMenu(x, y, nameOf(uid), menuItems(acts, x, y));
+  const items = [...menuItems(acts, x, y), ...blockedItems(uid)];
+  if (!items.length) { closeMenu(); return; }
+  openMenu(x, y, nameOf(uid), items);
 }
 
 /* 指令送出後到盤面更新完為止是 BUSY,期間不再送其他指令:對 NPC 時伺服器會連 NPC 的回合一起算完才回應,
@@ -638,7 +685,9 @@ function necromaMenu(cmds) {
 function openMenu(x, y, title, items) {
   const menu = $("#menu");
   menu.replaceChildren(el("div", { class: "title" }, title),
-    ...items.map((it) => el("button", { onclick: (e) => { e.stopPropagation(); it.fn(); } }, it.label)));
+    ...items.flatMap((it) => (it.why
+      ? [el("div", { class: "blocked", "aria-disabled": "true", onclick: (e) => e.stopPropagation() }, it.label, el("span", { class: "why" }, it.why))]
+      : [el("button", { onclick: (e) => { e.stopPropagation(); it.fn(); } }, it.label), it.extra].filter(Boolean))));
   menu.hidden = false;
   const w = menu.offsetWidth, h = menu.offsetHeight;
   menu.style.left = `${Math.min(x, window.innerWidth - w - 8)}px`;
