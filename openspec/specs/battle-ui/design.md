@@ -233,3 +233,12 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 ## 驗收方式
 
 目前沒有進 pytest 的瀏覽器測試。畫面以 Playwright 腳本驅動 headless Chromium 驗收(實際點擊、動畫播完後 DOM 的 `data-uid` 與 `GET /state` 一致、依 `legal` 隨機下指令打完整局);腳本以 `Anim.idle()` 等待動畫播完;dev 依賴含 `playwright`,WSL 需先 `playwright install-deps chromium`。
+
+## 首頁的版本號(change `docker-deployment`)
+
+- 首頁副標題下方以小字顯示 `ui.home.version`(「版本 {version}」),值來自 `GET /api/meta`;本機開發顯示「版本 dev」。取得失敗時留空,不影響其他功能。
+- 用來在發布後確認新版已上線。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| `dev` 也照樣顯示 | Inferred(agent 2026-12-12) | 本機開發時看得出不是正式版 |

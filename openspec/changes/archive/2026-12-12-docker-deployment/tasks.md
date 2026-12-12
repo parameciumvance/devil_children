@@ -30,10 +30,12 @@
 
 ## 6. 上線(使用者操作,agent 依 README 協助)
 
+歸檔時(2026-12-12)還沒做,移到 `todo.md`「部署」,依 README「一次性設置」進行。
+
 - [ ] 6.1 建立 GitHub 公開倉庫並推送 `main`、`dev`
 - [ ] 6.2 Cloudflare 網域與通道、VPS 部署目錄與 `.env`、卡圖上傳
 - [ ] 6.3 打第一個版號(`dev` 併入 `main`、`v0.1.0`),確認 `/api/meta`、首頁與兩人線上對戰
 
 ## 7. 歸檔
 
-- [ ] 7.1 同步規格;新增 docker-deployment 的 design.md,更新 battle-api、battle-ui 的 design.md 與 capability map
+- [x] 7.1 同步規格;新增 docker-deployment 的 design.md,更新 battle-api、battle-ui 的 design.md 與 capability map
