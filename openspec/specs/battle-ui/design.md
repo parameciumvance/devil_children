@@ -242,6 +242,8 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | `dev` 也照樣顯示 | Inferred(agent 2026-12-12) | 本機開發時看得出不是正式版 |
+| 版本號旁有公開倉庫的連結(change `home-repo-link`) | Project Decision(使用者 2026-12-12) | 寫在 `index.html`,版本號取得失敗時照常顯示 |
+| 連結只放首頁,對戰畫面不放 | Inferred(agent 2026-12-12) | 頂列空間有限 |
 
 ## 規則頁(change `rules-page`)
 
