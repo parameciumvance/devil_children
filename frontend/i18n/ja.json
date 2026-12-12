@@ -156,6 +156,8 @@
  "ui.home.host": "ルームを作成",
  "ui.home.resume": "進行中の対戦に戻る",
  "ui.home.builder": "デッキ構築",
+ "ui.rules": "ルール",
+ "ui.rules.load_failed": "ルールを読み込めませんでした。しばらくしてからもう一度お試しください。",
  "ui.home.need_code": "ルーム番号を入力してください",
  "ui.deck_option": "{name}({count} 枚)",
  "ui.deck_option_saved": "★ {name}({count} 枚)",

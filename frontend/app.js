@@ -1277,6 +1277,61 @@ function cancelWaiting() {
   $("#resume").hidden = true;
 }
 
+// ------------------------------------------------------------------ 規則頁
+
+let RULES = null;              // 目前語言的規則內容;第一次開啟時才載入
+let rulesOpener = null;        // 開啟規則頁的按鈕,關閉後把焦點還給它
+
+function rulesBlock(block) {
+  if (block.list) return el("ul", {}, block.list.map((s) => el("li", {}, s)));
+  if (block.table) {
+    return el("table", {},
+      el("thead", {}, el("tr", {}, block.table.head.map((s) => el("th", { scope: "col" }, s)))),
+      el("tbody", {}, block.table.rows.map((row) => el("tr", {}, row.map((s) => el("td", {}, s))))));
+  }
+  if (block.note) return el("p", { class: "note" }, el("strong", {}, RULES.note_label), " ", block.note);
+  return el("p", {}, block.p);
+}
+
+function buildRules() {
+  $("#rules-title").textContent = RULES.title;
+  $("#rules-close").textContent = RULES.close;
+  $("#rules-toc").setAttribute("aria-label", RULES.toc);
+  const sections = RULES.sections.map((s) => el("section", {}, el("h3", {}, s.title), s.blocks.map(rulesBlock)));
+  $("#rules-body").replaceChildren(...sections);
+  $("#rules-toc").replaceChildren(...RULES.sections.map((s, i) =>
+    el("button", { onclick: () => scrollToRule(sections[i]) }, s.title)));
+}
+
+function scrollToRule(section) {
+  const body = $("#rules-body");
+  body.scrollTop += section.getBoundingClientRect().top - body.getBoundingClientRect().top;
+}
+
+async function openRules(ev) {
+  rulesOpener = ev.currentTarget;
+  $("#rules").hidden = false;
+  if (!RULES) {
+    $("#rules-title").textContent = t("ui.rules");
+    $("#rules-close").textContent = t("ui.close");
+    $("#rules-toc").replaceChildren();
+    $("#rules-body").replaceChildren();
+    try {
+      RULES = await fetchJson(`/i18n/rules.${LANG}.json`);
+      buildRules();
+    } catch (_) {              // 下次開啟時再試一次
+      RULES = null;
+      $("#rules-body").replaceChildren(el("p", { class: "error" }, t("ui.rules.load_failed")));
+    }
+  }
+  if (!$("#rules").hidden) $("#rules-body").focus();
+}
+
+function closeRules() {
+  $("#rules").hidden = true;
+  if (rulesOpener) rulesOpener.focus();
+}
+
 // 首頁的版本號(/api/meta);取得失敗時留空,不影響其他功能
 async function showVersion() {
   try {
@@ -1296,6 +1351,10 @@ async function init() {
   refreshModeLabels();
   $("#mode").addEventListener("change", refreshModeLabels);
   $("#open-builder").addEventListener("click", () => Builder.open(null));
+  $("#home-rules").addEventListener("click", openRules);
+  $("#game-rules").addEventListener("click", openRules);
+  $("#rules-close").addEventListener("click", closeRules);
+  $("#rules").addEventListener("click", (e) => { if (e.target.id === "rules") closeRules(); });
   $("#start").addEventListener("click", startGame);
   $("#host").addEventListener("click", hostOnline);
   $("#join").addEventListener("click", joinOnline);
@@ -1328,7 +1387,11 @@ async function init() {
   window.addEventListener("resize", () => { fitBoard(); positionRing(); });
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || $("#modal").classList.contains("zoom")) closeModal(); });
   document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) { closeMenu(); endPicking(); } });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeModal(); endPicking(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("#rules").hidden) { closeRules(); return; }        // 只關最上層的規則頁
+    closeMenu(); closeModal(); endPicking();
+  });
 
   const invited = new URLSearchParams(location.search).get("room");
   if (invited) {                                        // 加入連結:帶到首頁的線上模式,房號先填好

@@ -1,0 +1,145 @@
+{
+ "title": "Rules",
+ "toc": "Contents",
+ "close": "Close",
+ "note_label": "Note",
+ "sections": [
+  {"id": "goal", "title": "How to win", "blocks": [
+   {"p": "Two players, each with their own Deck, summon Demons and battle. The first player to reach 20 points wins."},
+   {"list": [
+    "Defeat an opposing Demon: you score that Demon's points.",
+    "Attack when the opponent has no Demons: you score the points of your attacking Demon.",
+    "A player who must draw at the start of a turn with an empty Deck loses."
+   ]},
+   {"note": "Nobody scores when your own card effect makes your own Demon faint. Points from a battle only decide the game after the Seal timing that follows the battle. If both players reach 20 points at the same time, the player whose turn it is wins. Failing to draw for a card effect does not make you lose."}
+  ]},
+  {"id": "cards", "title": "The five card types", "blocks": [
+   {"table": {"head": ["Type", "What it does", "When to use it"], "rows": [
+    ["Demon", "Summoned to the field to battle", "Your turn"],
+    ["Spell", "A one-time effect, then put into the Trash", "Your turn"],
+    ["Equip", "Attached to a Demon to change its Attack or HP or give it an ability, until that Demon leaves the field", "Your turn"],
+    ["Seal", "Set face-down, then revealed later to disrupt the opponent", "Set on your turn, reveal on the opponent's turn"],
+    ["Source", "Pays the cost of other cards", "Your turn, 1 per turn"]
+   ]}},
+   {"p": "A Demon has three values: Attack is the damage it deals, HP is the damage it can take, and its points are what the opponent scores for defeating it."}
+  ]},
+  {"id": "field", "title": "The field", "blocks": [
+   {"list": [
+    "Battle Circle: holds 1 Demon, the only one that can attack.",
+    "Bench: holds up to 2 Demons. They cannot attack, but they can use Magic.",
+    "Upper Mana Field: Sources you have not used yet.",
+    "Lower Mana Field: Sources used to pay costs this turn.",
+    "Seal area: holds 1 face-down Seal. The opponent cannot see what it is.",
+    "Deck and Trash: where you draw from, and where used cards and fainted Demons go."
+   ]},
+   {"p": "You can have at most 3 Demons on your field in total."}
+  ]},
+  {"id": "mana", "title": "Sources and costs", "blocks": [
+   {"p": "Costs come in Red, Blue and White. To pay, move Sources from the Upper Mana Field to the Lower Mana Field. At the start of your next turn they return to the Upper Mana Field and can be used again."},
+   {"table": {"head": ["Source", "Can pay"], "rows": [
+    ["Magnetite", "1 Red or 1 White"],
+    ["Magic Stone", "1 Blue or 1 White"],
+    ["Macca", "Up to 3 White, but it is put into the Trash"]
+   ]}},
+   {"p": "The Sources used are chosen automatically, with Magnetite and Magic Stones used first."},
+   {"note": "Anything left over from a payment is lost. Some Magic gives you mana: it is used first the next time you pay a cost, and the rest is lost. It also disappears after you set a Seal and at the end of the turn."}
+  ]},
+  {"id": "setup", "title": "Setup", "blocks": [
+   {"list": [
+    "Both players shuffle and draw 7 cards.",
+    "If your opening 7 cards have no Source, you may shuffle them back and draw 7 new cards, once only.",
+    "Decide who goes first. The first player does not draw on their first turn.",
+    "The first player must begin their first turn by placing a Source. With no Source in hand, that turn simply ends."
+   ]}
+  ]},
+  {"id": "turn", "title": "Turn order", "blocks": [
+   {"list": [
+    "Start of turn: Sources return to the Upper Mana Field, Tapped Demons become Untapped, and Asleep Demons become Tapped. “Start of turn” effects resolve, then you draw 1 card.",
+    "Main part: place a Source, summon, use cards and so on, in any order.",
+    "Battle: you may attack once with the Demon in your Battle Circle, or choose not to.",
+    "End of turn: temporary effects from Spells, Magic and Seals used this turn end, and the opponent's turn begins."
+   ]},
+   {"note": "Temporary HP is lost at the end of the turn. A Demon whose damage then equals or exceeds its HP faints, but nobody scores."}
+  ]},
+  {"id": "actions", "title": "What you can do on your turn", "blocks": [
+   {"p": "You can place only 1 Source per turn. Everything else can be done as often as you like, as long as you can pay the cost and meet the conditions."},
+   {"list": [
+    "Place a Source: put 1 from your hand into the Upper Mana Field.",
+    "Summon a Demon: pay its summoning cost and put it into an empty spot in the Battle Circle or on the Bench.",
+    "Harmonize: stack a Demon with the same name from your hand to make it stronger (see “Harmonize, Fusion and Negotiation”).",
+    "Swap: switch the Demons in the Battle Circle and on the Bench, or move one to an empty spot. This is free and unlimited.",
+    "Cast a Spell: pay its cost and resolve its effect.",
+    "Use an Equip: pay its cost and attach it to a Demon on the field.",
+    "Use Magic: pay the Magic's cost and tap the Untapped Demon using it.",
+    "Set a Seal: put it face-down in the Seal area (see “Seals”)."
+   ]},
+   {"note": "A Demon can attack or use Magic on the turn it was summoned. An Equip can also be attached to an opposing Demon. There is no hand size limit. If an effect needs a die roll and the roll fails, the cost is not refunded."}
+  ]},
+  {"id": "battle", "title": "Battle", "blocks": [
+   {"p": "The Demon in your Battle Circle can attack while it is Untapped. Your turn ends once the attack is resolved, so do everything else first."},
+   {"list": [
+    "Choose the target: if the opponent has a Demon in the Battle Circle, you can only attack that one. If not, choose one on the Bench. If the opponent has no Demons at all, you score the points of your attacking Demon.",
+    "Deal damage: the damage equals the attacker's Attack. When a Demon's total damage reaches its HP, it faints, the attacking player scores, and the battle ends.",
+    "Counterattack: if the attacked Demon did not faint and is Untapped, it strikes back with its own Attack. If the attacker faints, the opponent scores."
+   ]},
+   {"p": "Damage on a Demon that did not faint stays for later turns."},
+   {"note": "A Tapped or Asleep Demon does not counterattack. Some cards change the target or how the battle works; follow the card text."}
+  ]},
+  {"id": "seal", "title": "Seals", "blocks": [
+   {"p": "To set a Seal, choose 1 Source in your Upper or Lower Mana Field and put it into the Trash. You can have only 1 set card; setting a new one puts the old one into the Trash."},
+   {"p": "You can reveal a Seal only on the opponent's turn, at these timings:"},
+   {"list": [
+    "When the opponent uses a card from their hand: placing a Source, summoning, harmonizing, using an Equip, casting a Spell or setting a Seal.",
+    "When the opponent uses Magic.",
+    "After the opponent declares an attack, before your Demon counterattacks, and after the battle ends.",
+    "When the opponent is about to end their turn."
+   ]},
+   {"p": "The card text says which timings each Seal works at. A revealed Seal resolves before the opponent's action, then goes to the Trash."},
+   {"note": "A Demon being summoned is not on the field yet, so a Seal cannot target it. If a Seal removes the original target, the player using the Spell, Magic or Equip may choose another target or give up; the cost is not refunded. You cannot respond to a swap or to another Seal. You may also set a card that is not a Seal as a bluff, but it can never be revealed."}
+  ]},
+  {"id": "ability", "title": "Attributes and abilities", "blocks": [
+   {"p": "There are five attributes: Holy, Dark, Fire, Wind and Water. A Demon's attacks and Magic have the same attribute as the Demon. Some Demons and effects have no attribute."},
+   {"table": {"head": ["Ability", "How it works"], "rows": [
+    ["Magic", "Used on your turn by paying its cost and tapping the Demon. Demons in the Battle Circle and on the Bench can both use it."],
+    ["Finisher", "Takes effect automatically when the Demon attacks or counterattacks and the conditions are met. It costs nothing and lasts until the end of that battle."],
+    ["Barrier", "Attacks, damage and Magic of the listed attribute do not affect this Demon."]
+   ]}},
+   {"note": "Magic stopped by a Barrier still costs its mana and taps the Demon. A Demon whose Barrier stopped an attack still counterattacks. A few Finishers first ask how many times to use them."}
+  ]},
+  {"id": "status", "title": "Tapped and Asleep", "blocks": [
+   {"p": "A Tapped or Asleep Demon cannot attack, counterattack or use Magic, but it can still be swapped."},
+   {"table": {"head": ["State", "Cause", "Recovery"], "rows": [
+    ["Tapped", "After using Magic, or from a card effect", "Becomes Untapped at the start of its controller's next turn"],
+    ["Asleep", "From a card effect", "Becomes Tapped at the start of its controller's next turn, then Untapped at the start of the turn after that"]
+   ]}}
+  ]},
+  {"id": "special", "title": "Harmonize, Fusion and Negotiation", "blocks": [
+   {"p": "Harmonize: stack a Demon from your hand onto a Demon with the same name on your field, up to 3 cards in total. The cost is the summoning cost of the card from your hand plus 1 White. Attack, HP and points are all added together, and damage, state and Equips stay."},
+   {"p": "Fusion: use “Mysterious Mansion” or “Mysterious Laboratory” to put 2 or 3 of your Demons into the Trash, then put a stronger Demon from your hand onto the field for free. Its summoning cost can be at most the total summoning cost of the Demons you gave up, plus the number of them. For example, giving up Demons that cost 2 and 3 lets you bring out one that costs 7 or less."},
+   {"p": "Negotiation: cast a Negotiation Spell and roll the die. If it succeeds, choose an opposing Demon and move it to your field. Its state, damage and Equips stay. You cannot use it while you already have 3 Demons."},
+   {"note": "A harmonized Demon uses only the top card for its attribute, summoning cost and abilities. Fusion ignores cost colors and counts a harmonized Demon as 1; the opponent does not score for Demons given up this way. A Demon gained by Negotiation is not returned at the end of the turn. When it leaves the field, it goes to its original owner's Trash or hand."}
+  ]},
+  {"id": "deck", "title": "Decks", "blocks": [
+   {"list": [
+    "A Deck has at least 40 cards.",
+    "You can include up to 4 cards with the same name. Sources have no limit."
+   ]},
+   {"p": "New players can simply pick a ready-made Deck. If you build your own with 40 cards, the rulebook suggests:"},
+   {"table": {"head": ["Type", "Cards"], "rows": [
+    ["Demons", "13–17"],
+    ["Sources", "14–18"],
+    ["Spells, Equips and Seals", "8–12"]
+   ]}}
+  ]},
+  {"id": "site", "title": "Playing on this site", "blocks": [
+   {"list": [
+    "Shuffling, dice, payments, damage and points are all handled for you. Click a card to see what you can do with it.",
+    "Online rooms can have a timer. When time runs out, an action is chosen for you, usually ending the turn or not using an effect. You never lose just because time ran out.",
+    "If the opponent runs out of time 2 times in a row in a timed room, or is disconnected for 60 seconds on their turn in an untimed room, you can end the game and win, or keep waiting.",
+    "In online rooms, while you have a set card you are asked at every timing whether to reveal it. With “Auto-pass when no Seal can be used” on, timings where you cannot reveal it are skipped after 3 seconds.",
+    "The game does not pause while you read the rules, and the timer keeps running."
+   ]},
+   {"note": "The rules here are based on the Taiwanese edition's rulebook. Where it is unclear, we followed the official Q&A from 2001, so some details may differ from how you used to play. If a card's text differs from these rules, follow the card."}
+  ]}
+ ]
+}
