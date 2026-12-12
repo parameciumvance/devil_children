@@ -447,9 +447,31 @@ function onCardClick(uid, ev) {
   openMenu(x, y, nameOf(uid), menuItems(acts, x, y));
 }
 
+/* 指令送出後到盤面更新完為止是 BUSY,期間不再送其他指令:對 NPC 時伺服器會連 NPC 的回合一起算完才回應,
+ * 這時多送的「結束回合」會排隊到自己的下一個回合才執行。線上房只鎖到回應為止,而且不擋 choose(推送可能先到)。 */
+let BUSY = false;
+let END_TURN_READY = 0;               // 這個時間(performance.now)之前「結束回合」不可按
+const END_TURN_DELAY_MS = 1000;       // 新回合開始後的緩衝,避免連點跳過演出時誤按
+
+function refreshEndTurn() {
+  if (!S) return;
+  const wait = END_TURN_READY - performance.now();
+  $("#end-turn").disabled = BUSY || wait > 0 || !S.legal.some((c) => c.type === "end_turn");
+  if (wait > 0) setTimeout(refreshEndTurn, wait + 10);
+}
+
+function setBusy(on) {
+  BUSY = on;
+  refreshEndTurn();
+  if (on) setTimeout(() => { if (BUSY) $("#hint").textContent = t("ui.hint.busy"); }, 300);
+  else if (S) renderHint();
+}
+
 async function send(cmd) {
+  if (BUSY && !(online() && cmd.type === "choose")) return;
   closeMenu();
   const { player, ...command } = cmd;
+  setBusy(true);
   try {
     const data = await api("POST", `/api/rooms/${SESSION.code}/commands`, { command }, tokenFor(player));
     if (online()) {                                   // 線上房的更新由推送連線送來;連線斷著時才直接用回應
@@ -460,6 +482,8 @@ async function send(cmd) {
     for (const step of data.steps || [data]) await applyUpdate(step.state, step.events, true);
   } catch (err) {
     toast(errorText(err));
+  } finally {
+    setBusy(false);
   }
 }
 
@@ -830,17 +854,22 @@ function renderBoard() {
   markTargets();
 }
 
+function renderHint() {
+  $("#hint").textContent = S.phase === "game_over" ? "" : picking ? pickHint()
+    : BUSY ? t("ui.hint.busy")
+    : S.pending ? t("ui.hint.waiting", { player: P(S.pending.player) })
+    : S.must_place_source ? t("ui.hint.place_source") : "";
+}
+
 function render() {
   renderBoard();
   const over = S.phase === "game_over";
   $("#turn-info").textContent = over ? t("ui.turn.over", { player: P(S.winner) }) : t("ui.turn.info", { turn: S.turn, player: P(S.turn_player) })
     + (S.lands.length ? t("ui.turn.lands", { lands: listText(S.lands.map((a) => t("term.land", { attr: ATTR[a] }))) }) : "");
-  $("#hint").textContent = over ? "" : picking ? pickHint()
-    : S.pending ? t("ui.hint.waiting", { player: P(S.pending.player) })
-    : S.must_place_source ? t("ui.hint.place_source") : "";
+  renderHint();
   scheduleAutoPass();
   renderPrompt();
-  $("#end-turn").disabled = !S.legal.some((c) => c.type === "end_turn");
+  refreshEndTurn();
   $("#toggle-debug").hidden = S.mode !== "local";
   $("#forfeit").hidden = S.mode === "local" || over;
   const away = !over && S.connected && !S.connected[1 - ME()];
@@ -881,17 +910,33 @@ setInterval(() => { if (S && online() && !$("#game").hidden) renderTimer(); }, 2
 
 /* animate 為 true 時經動畫管線(見 anim.js):動畫播完才把 S 換成新快照並重繪。
  * 重新整理接回、開局與金手指不播動畫。 */
+let ATTACKED = null;                  // 宣告了攻擊、回合還沒結束的玩家
+
+// 自己攻擊後回合自動結束時提示;新回合開始時給「結束回合」緩衝。攻擊與回合結束之間可能隔著封魔的詢問
+function noteTurnChange(events) {
+  for (const e of events) {
+    if (e.type === "attack_declared") ATTACKED = e.player;
+    else if (e.type === "turn_started") END_TURN_READY = performance.now() + END_TURN_DELAY_MS;
+    else if (e.type === "turn_ended") {
+      const mine = S && (online() ? e.player === ME() : e.player !== S.npc);
+      if (ATTACKED === e.player && mine) toast(t("ui.toast.attack_ended_turn"));
+      ATTACKED = null;
+    }
+  }
+}
+
 function applyUpdate(state, events, animate = false) {
   rememberUids(state);
   picking = null;
   chosen = new Set();
   if (!animate || !S || Anim.mode() === "off") {
     S = state;
+    noteTurnChange(events);
     appendLog(events);
     render();
     return Promise.resolve();
   }
-  return Anim.play(events, S, state, { log: appendLog, render: () => { S = state; render(); } });
+  return Anim.play(events, S, state, { log: appendLog, render: () => { S = state; noteTurnChange(events); render(); } });
 }
 
 function showTrash(p) {
