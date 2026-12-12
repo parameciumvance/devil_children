@@ -120,3 +120,48 @@ def test_placeholders_match_across_languages():
         for key, text in base.items():
             assert placeholders(d[key]) == placeholders(text), (lang, key)
 
+
+
+# ---------------------------------------------------------------- 簡體中文(由繁中轉換)
+
+def build_zh_cn():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_zh_cn", ROOT / "tools" / "build_zh_cn.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_zh_cn_is_listed_after_zh_tw():
+    langs = json.loads((I18N / "languages.json").read_text(encoding="utf-8"))
+    assert langs[:2] == [{"code": "zh-TW", "name": "繁體中文"}, {"code": "zh-CN", "name": "简体中文"}]
+
+
+def test_zh_cn_files_match_conversion():
+    """簡中檔不手改:等於工具從繁中轉出的結果(改了繁中要重跑 tools/build_zh_cn.py)。"""
+    for path, data in build_zh_cn().build().items():
+        assert json.loads(path.read_text(encoding="utf-8")) == data, path.name
+
+
+def test_zh_cn_has_no_traditional_characters():
+    import opencc
+    t2s = opencc.OpenCC("t2s")
+    texts = list(dictionary("zh-CN").values())
+    texts += [v for c in load_card_text("zh-CN").values() for v in c.values() if isinstance(v, str)]
+    left = [s for s in texts if t2s.convert(s) != s or "牠" in s]       # OpenCC 不轉「牠」
+    assert left == []
+
+
+def test_zh_cn_keeps_game_terms():
+    """遊戲術語只轉字形(代理版說明書的用語),介面詞可以換成大陸慣用詞。"""
+    cn = dictionary("zh-CN")
+    assert cn["term.type.equip"] == "魔装" and cn["ui.mat.battle"] == "仲魔交战区"
+    assert cn["term.trigger.attack"] == "对手宣告攻击"            # 不轉「声明」
+    assert cn["ui.waiting.copy"] == "复制链接"                     # 不轉「拷贝」
+    assert cn["log.demon_fainted"] == "{player}的 {demon} 气绝"
+    assert "伤害标示" in cn["ui.tokens_title"] and "得点" in cn["ui.score"]
+    assert cn["error.attack.forbidden"] == "这只仲魔的魔装使它不能攻击"     # 不留「牠」
+    assert cn["log.timed_out"] == "{player}超时,由系统代为操作"
+    text = load_card_text("zh-CN")
+    assert text["FD-053"]["name"] == "水蛟龙"
+    assert text["FD-001"]["race"] == load_card_text("zh-TW")["FD-001"]["race"]     # 日文種族不變

@@ -8,6 +8,7 @@
 - race:種族(維持日文)。
 
 新增卡片後重跑:.venv/bin/python tools/translate_effects.py
+接著重跑 .venv/bin/python tools/build_zh_cn.py 更新簡中(data/cards.zh-CN.json);測試會檢查兩者一致。
 """
 from __future__ import annotations
 
