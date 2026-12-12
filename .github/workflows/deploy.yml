@@ -1,0 +1,47 @@
+name: Deploy
+
+# 只有推版號 tag(v*)才建置映像檔並推上 GHCR,一般 push 不會碰到線上服務(見 test.yml)。
+# 這個 workflow 只到「把映像檔推上 GHCR」為止:VPS 上的 watchtower 會自己輪詢新版並重啟,
+# CI 不連進 VPS,不持有任何 VPS 憑證。VPS 的一次性設置見 README「部署」。
+on:
+  push:
+    tags:
+      - "v*"
+
+# 預設不給任何權限,只在需要的 job 打開
+permissions: {}
+
+jobs:
+  # 先對這個 tag 的 commit 跑全套測試,失敗就不建置
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write   # 推送映像檔到 GHCR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          build-args: |
+            DEVIL_VERSION=${{ github.ref_name }}
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:latest

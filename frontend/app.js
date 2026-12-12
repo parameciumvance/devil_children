@@ -1277,10 +1277,19 @@ function cancelWaiting() {
   $("#resume").hidden = true;
 }
 
+// 首頁的版本號(/api/meta);取得失敗時留空,不影響其他功能
+async function showVersion() {
+  try {
+    const { version } = await api("GET", "/api/meta");
+    if (version) $("#home-version").textContent = t("ui.home.version", { version });
+  } catch (_) { /* 留空 */ }
+}
+
 async function init() {
   const [cards, decks] = await Promise.all([api("GET", "/api/cards"), api("GET", "/api/decks"), loadLanguage()]);
   loadTerms();
   $("#home-lang").append(langSelect());
+  showVersion();
   for (const c of cards) CARDS[c.id] = c;
   PRESETS = decks;
   refreshDeckSelects();

@@ -1,0 +1,3 @@
+# 建置專案本身需要的套件(pyproject.toml 的 build-system.requires),一併鎖進 lock 檔,
+# 讓映像檔與 CI 能用 --no-build-isolation 安裝專案、不另外下載未鎖定的建置工具
+setuptools>=68

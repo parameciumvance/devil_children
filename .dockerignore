@@ -1,0 +1,30 @@
+# 映像檔只需要 pyproject.toml、requirements.lock、src/、frontend/、data/(見 Dockerfile)。
+# tests/test_deployment.py 檢查這份清單沒有排掉映像檔要的檔案
+.git
+.github
+.venv
+.claude
+.codex
+.agents
+.vscode
+.pytest_cache
+**/__pycache__
+*.egg-info
+build
+dist
+test-results
+
+# 卡圖:原廠版權,不進公開的映像檔,由 volume 提供
+frontend/assets/cards
+
+# 卡圖與 OCR 資料的連結(Google Drive)、核對記錄
+card
+data/card_review.json
+
+tests
+tools
+docs
+openspec
+*.md
+docker-compose.yml
+.env

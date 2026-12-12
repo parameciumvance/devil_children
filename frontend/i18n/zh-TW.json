@@ -133,6 +133,7 @@
  "ui.auto_pass.label": "封魔不能用時自動 pass",
  "ui.log_title": "行動記錄",
  "ui.home.subtitle": "非官方對戰網頁",
+ "ui.home.version": "版本 {version}",
  "ui.home.mode": "模式",
  "ui.home.mode_npc": "對 NPC",
  "ui.home.mode_local": "本機雙方(同一個畫面操作雙方)",

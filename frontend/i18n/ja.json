@@ -133,6 +133,7 @@
  "ui.auto_pass.label": "封魔が使えないときは自動でパス",
  "ui.log_title": "行動記録",
  "ui.home.subtitle": "非公式対戦ページ",
+ "ui.home.version": "バージョン {version}",
  "ui.home.mode": "モード",
  "ui.home.mode_npc": "NPC と対戦",
  "ui.home.mode_local": "ローカル対戦(1つの画面で両方を操作)",
