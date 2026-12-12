@@ -64,8 +64,9 @@ Devil Children TCG(台灣代理版「魔力寶貝—黑的傳承卡片遊戲」,
 
 ## 多語
 
-- 介面字串放 `frontend/i18n/<lang>.json`,新增或修改時 `zh-TW.json` 與 `ja.json` 都要改(placeholder 一致,`tests/test_i18n.py` 會檢查),再跑 `tools/build_zh_cn.py` 產生簡中。
-- 改了 `data/cards.json` 的卡名、效果文、種族、魔法名,要重跑 `tools/build_ja_card_text.py`;改了繁中卡片文字要重跑 `tools/build_zh_cn.py`。
+- 介面字串放 `frontend/i18n/<lang>.json`,新增或修改時 `zh-TW.json`、`ja.json`、`en.json` 都要改(placeholder 一致,`tests/test_i18n.py` 會檢查),再跑 `tools/build_zh_cn.py` 產生簡中。
+- 英文句型的 `{player}` 會代入 You / Opponent / NPC / Player N:行動記錄用過去式,不寫 `{player}'s`、`of {player}`、`{player} has` 之類會隨人稱變化的寫法(測試會擋)。
+- 改了 `data/cards.json` 的卡名、效果文、種族、魔法名,要重跑 `tools/build_ja_card_text.py` 與 `tools/translate_effects_en.py`(新卡要先在 `data/names_en.json` 加英文名,效果文句型沒有規則時工具會報錯,補 `RULES`);改了繁中卡片文字要重跑 `tools/build_zh_cn.py`。
 
 ## 測試
 

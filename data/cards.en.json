@@ -1,0 +1,1232 @@
+{
+ "FC-001": {
+  "name": "Cool",
+  "effect": "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon.",
+  "magic": "Agilao",
+  "race": "Fiend"
+ },
+ "FC-002": {
+  "name": "Frost Ace",
+  "effect": "[Magic] Bufula\nDeal 30 Water damage to any 1 Demon.",
+  "magic": "Bufula",
+  "race": "Yoma"
+ },
+ "FC-003": {
+  "name": "Oni",
+  "effect": "[Finisher]\nPut 1 damage counter on this Demon to give it +10 Attack.\nCan only be used when attacking. Can be used any number of times per turn.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FC-004": {
+  "name": "Siren",
+  "effect": "At the start of the turn, roll the die. On a 1, 2 or 3, remove 2 damage counters.\nYou may remove just 1 instead.\nCan only be used on this Siren.",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FC-005": {
+  "name": "Bael",
+  "effect": "[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
+  "magic": "Diarahan",
+  "race": "Fiend"
+ },
+ "FC-006": {
+  "name": "Clock Rabbit",
+  "effect": "[Magic] Magic Clock\nGain 1 Blue mana.",
+  "magic": "Magic Clock",
+  "race": "Fiend"
+ },
+ "FC-007": {
+  "name": "Bahan",
+  "effect": "[Magic] Nyoro-Nyaan\nGain 1 Red mana.",
+  "magic": "Nyoro-Nyaan",
+  "race": "Fiend"
+ },
+ "FC-008": {
+  "name": "Quetzalcoatl",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "FC-009": {
+  "name": "Shiisaa",
+  "effect": "[Magic] Sukukaja\nGive any 1 Demon +20 Attack.",
+  "magic": "Sukukaja",
+  "race": "God"
+ },
+ "FC-010": {
+  "name": "Petit Frost",
+  "effect": "[Magic] Bufu\nDeal 10 Water damage to any 1 Demon.",
+  "magic": "Bufu",
+  "race": "Yoma"
+ },
+ "FC-011": {
+  "name": "Salamander",
+  "effect": "[Magic] Agi\nDeal 10 Fire damage to any 1 Demon.",
+  "magic": "Agi",
+  "race": "Dragon"
+ },
+ "FC-012": {
+  "name": "Dwarf",
+  "effect": "",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FC-013": {
+  "name": "Tengu",
+  "effect": "",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FC-014": {
+  "name": "Ghoul",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FC-015": {
+  "name": "Kamaitachi",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FC-016": {
+  "name": "Phantom",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FC-017": {
+  "name": "Pixie",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FC-018": {
+  "name": "Hippogriff",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "FC-019": {
+  "name": "Gnome",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FC-020": {
+  "name": "Yeti",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "FC-021": {
+  "name": "Paramecium",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FC-022": {
+  "name": "Shura",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "FC-023": {
+  "name": "Pegasus",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "FC-024": {
+  "name": "Tatarimokke",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "FC-025": {
+  "name": "Hanma",
+  "effect": "Make any 1 Demon faint with Holy damage.",
+  "magic": null,
+  "race": null
+ },
+ "FC-026": {
+  "name": "Mahanma",
+  "effect": "Make all Demons of any 1 Master faint with Holy damage.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "FC-027": {
+  "name": "Self-Destruct",
+  "effect": "Put 1 of your Demons into the Trash and make any 1 Demon faint.\nNeither scores points.",
+  "magic": null,
+  "race": null
+ },
+ "FC-028": {
+  "name": "Battle Junkies",
+  "effect": "Put any 1 Macca into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "FC-029": {
+  "name": "Straw Doll",
+  "effect": "Put all Magic Stones into the Trash, including your own.",
+  "magic": null,
+  "race": null
+ },
+ "FC-030": {
+  "name": "Earth-Return Bead",
+  "effect": "Untap any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FC-031": {
+  "name": "Zio",
+  "effect": "Deal 10 Wind damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FC-032": {
+  "name": "Tarunda",
+  "effect": "Give any 1 Demon -30 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FC-033": {
+  "name": "Sukunda",
+  "effect": "Give any 1 Demon -20 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FC-034": {
+  "name": "Hama",
+  "effect": "Roll the die. On a 4, 5 or 6, make any 1 Demon faint with Holy damage.",
+  "magic": null,
+  "race": null
+ },
+ "FC-035": {
+  "name": "Zionga",
+  "effect": "Deal 30 Wind damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FC-036": {
+  "name": "Magic Incense",
+  "effect": "Tap the equipped Demon to deal 10 Water damage to any 1 Demon.\nThe Master of the equipped Demon can use this.",
+  "magic": null,
+  "race": null
+ },
+ "FC-037": {
+  "name": "Kuchinawa Sword",
+  "effect": "+30 Attack, -10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FC-038": {
+  "name": "Copper Knife",
+  "effect": "+10 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FC-039": {
+  "name": "Cursed Blade Nihil",
+  "effect": "-10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FC-040": {
+  "name": "Knockout Cap",
+  "effect": "+10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FC-041": {
+  "name": "Cold Sleep",
+  "effect": "Put any 1 Demon to sleep.\n(Asleep: turn the card upside down.)",
+  "magic": null,
+  "race": null
+ },
+ "FC-042": {
+  "name": "Attack Capsule",
+  "effect": "Give any 1 Demon +60 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FD-001": {
+  "name": "Cool",
+  "effect": "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon.",
+  "magic": "Agilao",
+  "race": "Fiend"
+ },
+ "FD-002": {
+  "name": "Lucifer",
+  "effect": "[Magic] Hellfire\nMake any 1 Master discard their whole hand.",
+  "magic": "Hellfire",
+  "race": "Boss"
+ },
+ "FD-003": {
+  "name": "Zebul",
+  "effect": "[Magic] Mega Cyclone\nPut all Sources into the Trash, including your own.",
+  "magic": "Mega Cyclone",
+  "race": "Boss"
+ },
+ "FD-004": {
+  "name": "Odin",
+  "effect": "",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-005": {
+  "name": "Michael",
+  "effect": "[Magic] Glorious Holiness\nChoose 1 Angel Demon from your Trash and return it to your hand.",
+  "magic": "Glorious Holiness",
+  "race": "Boss"
+ },
+ "FD-006": {
+  "name": "Ankou",
+  "effect": "At the start of the turn, roll the die. On a 1, 2, 3, 4 or 5, this Demon falls asleep.\n(Asleep: turn the card upside down.)",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "FD-007": {
+  "name": "Susano-o",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "FD-008": {
+  "name": "Uriel",
+  "effect": "[Magic] Erupt Sun\nDeal 40 Fire damage to any 1 Demon.",
+  "magic": "Erupt Sun",
+  "race": "Boss"
+ },
+ "FD-009": {
+  "name": "Fenrir",
+  "effect": "[Finisher]\nRoll the die. This Demon's Attack becomes the result ×10.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "FD-010": {
+  "name": "Jack Frost",
+  "effect": "[Magic] Bufu\nDeal 10 Water damage to any 1 Demon.",
+  "magic": "Bufu",
+  "race": "Yoma"
+ },
+ "FD-011": {
+  "name": "Doppelganger",
+  "effect": "[Finisher]\nThis Demon can attack using the opposing Demon's Attack.\nCannot be used when counterattacking.",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-012": {
+  "name": "Sandman",
+  "effect": "[Magic] Dormina\nRoll the die. On a 1, 2 or 3, put any 1 Demon to sleep.\n(Asleep: turn the card upside down.)",
+  "magic": "Dormina",
+  "race": "Spirit"
+ },
+ "FD-013": {
+  "name": "Seigyukai",
+  "effect": "[Magic] Seisuigeki\nDeal 50 Water damage to any 1 Demon.",
+  "magic": "Seisuigeki",
+  "race": "God"
+ },
+ "FD-014": {
+  "name": "Hel",
+  "effect": "[Magic] Death Blizzard\nDiscard any number of cards from your hand, then deal damage equal to that number ×10 to any 1 Demon.",
+  "magic": "Death Blizzard",
+  "race": "Boss"
+ },
+ "FD-015": {
+  "name": "Bael",
+  "effect": "[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
+  "magic": "Diarahan",
+  "race": "Fiend"
+ },
+ "FD-016": {
+  "name": "Nightmare",
+  "effect": "[Finisher]\nRoll the die. On a 1, 2 or 3, the attacked Demon falls asleep.\nCan only be used when attacking. (Asleep: turn the card upside down.)",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-017": {
+  "name": "King Frost",
+  "effect": "[Magic] Cold Breath\nDeal 20 Water damage to any 1 Demon.",
+  "magic": "Cold Breath",
+  "race": "Yoma"
+ },
+ "FD-018": {
+  "name": "Mecchi",
+  "effect": "[Finisher]\nCannot be counterattacked.",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-019": {
+  "name": "Archangel",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-020": {
+  "name": "Abaddon",
+  "effect": "[Finisher]\nCannot be counterattacked.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "FD-021": {
+  "name": "Sphinx",
+  "effect": "[Magic] Desert Rido\nDraw 1 card from the top of your Deck.",
+  "magic": "Desert Rido",
+  "race": "Boss"
+ },
+ "FD-022": {
+  "name": "Robot",
+  "effect": "",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-023": {
+  "name": "Merkabah",
+  "effect": "",
+  "magic": null,
+  "race": "Angel"
+ },
+ "FD-024": {
+  "name": "Nisroc",
+  "effect": "[Magic] Ross Disher\nGive any 1 Demon -10 Attack.",
+  "magic": "Ross Disher",
+  "race": "Angel"
+ },
+ "FD-025": {
+  "name": "Nekomata",
+  "effect": "[Magic] Marin Karin\nMake any 1 Master discard 1 card.\n(The opponent chooses the card to discard.)",
+  "magic": "Marin Karin",
+  "race": "Fiend"
+ },
+ "FD-026": {
+  "name": "Jack-o'-Lantern",
+  "effect": "[Magic] Agi\nRoll the die. On a 1, 3 or 5, deal 10 Fire damage to any 1 Demon.",
+  "magic": "Agi",
+  "race": "Yoma"
+ },
+ "FD-027": {
+  "name": "Genbu",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-028": {
+  "name": "Mummy",
+  "effect": "[Finisher]\nRoll the die. On a 1, 2 or 3, the attacked Demon falls asleep.\nCan only be used when attacking. (Asleep: turn the card upside down.)",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-029": {
+  "name": "Counting Sheep",
+  "effect": "[Magic] Hypno Wave\nRoll the die. On a 1, 2 or 3, put all Demons of any 1 Master to sleep.\n(Asleep: turn the card upside down.)",
+  "magic": "Hypno Wave",
+  "race": "Spirit"
+ },
+ "FD-030": {
+  "name": "Mokoi",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-031": {
+  "name": "One-Horned Dragon",
+  "effect": "",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-032": {
+  "name": "Nekhbet",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-033": {
+  "name": "Arachne",
+  "effect": "[Magic] Dormina\nPut any 1 Demon to sleep.\n(Asleep: turn the card upside down.)",
+  "magic": "Dormina",
+  "race": "Fiend"
+ },
+ "FD-034": {
+  "name": "Prince",
+  "effect": "[Magic] Wand Lancer\nMove any number of damage counters from any 1 Demon to this Prince.\nYou must not make it faint.",
+  "magic": "Wand Lancer",
+  "race": "Angel"
+ },
+ "FD-035": {
+  "name": "Humbaba",
+  "effect": "",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-036": {
+  "name": "Strawberry Frost",
+  "effect": "[Magic] Bufu\nDeal 10 Water damage to any 1 Demon.",
+  "magic": "Bufu",
+  "race": "Yoma"
+ },
+ "FD-037": {
+  "name": "Garuda",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-038": {
+  "name": "Undine",
+  "effect": "[Magic] Water Dance\nRemove all damage counters.\nCan only be used on this Undine.",
+  "magic": "Water Dance",
+  "race": "Spirit"
+ },
+ "FD-039": {
+  "name": "Troll",
+  "effect": "",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-040": {
+  "name": "Franken",
+  "effect": "[Finisher]\nRoll the die. On a 1, 3 or 5, +20 Attack.",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-041": {
+  "name": "Neko Shogun",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-042": {
+  "name": "Makara",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-043": {
+  "name": "Kudagitsune",
+  "effect": "",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FD-044": {
+  "name": "Angel",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-045": {
+  "name": "Nike",
+  "effect": "[Magic] Winner's Song\nUntap any 1 Demon.",
+  "magic": "Winner's Song",
+  "race": "Angel"
+ },
+ "FD-046": {
+  "name": "Issun-boshi",
+  "effect": "[Finisher]\nRoll the die. On a 1, 3 or 5, +10 Attack.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-047": {
+  "name": "Baku",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-048": {
+  "name": "Cockatrice",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-049": {
+  "name": "Sand Dragon",
+  "effect": "",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-050": {
+  "name": "Vetala",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-051": {
+  "name": "Imp",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "FD-052": {
+  "name": "Harpy",
+  "effect": "[Magic] Celaeno\nTap any 1 Demon.",
+  "magic": "Celaeno",
+  "race": "Yoma"
+ },
+ "FD-053": {
+  "name": "Mizuchi",
+  "effect": "",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-054": {
+  "name": "Silver Fox",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-055": {
+  "name": "Quicksilver",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-056": {
+  "name": "Unicorn",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-057": {
+  "name": "Fairy",
+  "effect": "[Magic] Dia\nRemove 1 damage counter from any 1 Demon.",
+  "magic": "Dia",
+  "race": "Mute"
+ },
+ "FD-058": {
+  "name": "Cait Sith",
+  "effect": "[Magic] Cat's Pride\nGive any 1 Demon +10 Attack.",
+  "magic": "Cat's Pride",
+  "race": "Spirit"
+ },
+ "FD-059": {
+  "name": "Kijimuna",
+  "effect": "",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FD-060": {
+  "name": "Dynamis",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Angel"
+ },
+ "FD-061": {
+  "name": "Yukinko",
+  "effect": "",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FD-062": {
+  "name": "Sylph",
+  "effect": "",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-063": {
+  "name": "Hippou",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-064": {
+  "name": "Sekiryu",
+  "effect": "",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-065": {
+  "name": "Byakko",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-066": {
+  "name": "Suzaku",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-067": {
+  "name": "Ifrit",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-068": {
+  "name": "Dullahan",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-069": {
+  "name": "Koropokkur",
+  "effect": "",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-070": {
+  "name": "Houou",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-071": {
+  "name": "Watcher",
+  "effect": "[Magic] Diarama\nRemove 2 damage counters from any 1 Demon.\nYou may remove just 1 instead.",
+  "magic": "Diarama",
+  "race": "Angel"
+ },
+ "FD-072": {
+  "name": "Shock",
+  "effect": "",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-073": {
+  "name": "Virtue",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Angel"
+ },
+ "FD-074": {
+  "name": "Snappy",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-075": {
+  "name": "Vampire",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "FD-076": {
+  "name": "Agathion",
+  "effect": "",
+  "magic": null,
+  "race": "Mute"
+ },
+ "FD-077": {
+  "name": "Bastet",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-078": {
+  "name": "Komainu",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "God"
+ },
+ "FD-079": {
+  "name": "Son Goku",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "FD-080": {
+  "name": "Anubis",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "FD-081": {
+  "name": "Orochi",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-082": {
+  "name": "Wyvern",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "FD-083": {
+  "name": "Mandrake",
+  "effect": "[Finisher]\nRoll the die. On a 1, 3 or 5, +10 Attack.",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "FD-084": {
+  "name": "Angel's Halo",
+  "effect": "Put all Sources into the Trash, including your own.",
+  "magic": null,
+  "race": null
+ },
+ "FD-085": {
+  "name": "Ancient Words",
+  "effect": "Roll the die. On a 1, 3 or 5, make all Demons of any 1 Master faint.\nOn a 2, 4 or 6, all of your Demons faint.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "FD-086": {
+  "name": "Mudoon",
+  "effect": "Roll the die. On a 1, 2 or 3, make all Demons of any 1 Master faint with Dark damage.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "FD-087": {
+  "name": "Catfish Whiskers",
+  "effect": "Put all Magnetite into the Trash, including your own.",
+  "magic": null,
+  "race": null
+ },
+ "FD-088": {
+  "name": "Magatama of Judgment",
+  "effect": "Destroy any 1 Source.",
+  "magic": null,
+  "race": null
+ },
+ "FD-089": {
+  "name": "Magatama of Gaia",
+  "effect": "Put any 1 Magnetite into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "FD-090": {
+  "name": "Magatama of Grudges",
+  "effect": "Put any 1 Magic Stone into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "FD-091": {
+  "name": "Mudora",
+  "effect": "Make any 1 Demon faint with Dark damage.",
+  "magic": null,
+  "race": null
+ },
+ "FD-092": {
+  "name": "Vinecon",
+  "effect": "Discard your whole hand, then draw 5 cards from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "FD-093": {
+  "name": "Setsuna Kai",
+  "effect": "Roll the die and deal damage equal to the result ×10 to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-094": {
+  "name": "Takajo Zett",
+  "effect": "Draw 2 cards from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "FD-095": {
+  "name": "Mirai Kaname",
+  "effect": "Roll the die and remove that many damage counters from any 1 Demon.\nYou may remove fewer than the result.",
+  "magic": null,
+  "race": null
+ },
+ "FD-096": {
+  "name": "Forest Land",
+  "effect": "All Wind Demons, including your own, get +20 Attack, and all [Barrier: Wind] are nullified.",
+  "magic": null,
+  "race": null
+ },
+ "FD-097": {
+  "name": "Dormina",
+  "effect": "Put any 1 Demon to sleep.\n(Asleep: turn the card upside down.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-098": {
+  "name": "Ice Land",
+  "effect": "All Water Demons, including your own, get +20 Attack, and all [Barrier: Water] are nullified.",
+  "magic": null,
+  "race": null
+ },
+ "FD-099": {
+  "name": "Fire Land",
+  "effect": "All Fire Demons, including your own, get +20 Attack, and all [Barrier: Fire] are nullified.",
+  "magic": null,
+  "race": null
+ },
+ "FD-100": {
+  "name": "Tarukaja",
+  "effect": "Give any 1 Demon +30 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FD-101": {
+  "name": "Maragion",
+  "effect": "Deal 40 Fire damage to all Demons, including your own.\nDemons that faint from this score no points.",
+  "magic": null,
+  "race": null
+ },
+ "FD-102": {
+  "name": "Zanma",
+  "effect": "Roll the die. On a 1, 2 or 3, deal 50 Wind damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-103": {
+  "name": "Cash Bank",
+  "effect": "Choose 2 Sources from your Trash and add them to your hand.\nYou may choose just 1.",
+  "magic": null,
+  "race": null
+ },
+ "FD-104": {
+  "name": "Come With Me!",
+  "effect": "[Negotiate]\nRoll the die. On a 1, 2, 3 or 4, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-105": {
+  "name": "Dark Palace",
+  "effect": "Discard 2 cards from your hand, then draw 3 cards from the top of your Deck.\nYou must discard 2 cards.",
+  "magic": null,
+  "race": null
+ },
+ "FD-106": {
+  "name": "Recarm",
+  "effect": "Return any 1 Demon from your Trash to your hand.",
+  "magic": null,
+  "race": null
+ },
+ "FD-107": {
+  "name": "Makai Gate",
+  "effect": "Return any 1 Demon to its owner's hand.",
+  "magic": null,
+  "race": null
+ },
+ "FD-108": {
+  "name": "Glad to Be Working With You",
+  "effect": "[Negotiate]\nRoll the die. On a 1, 2, 3, 4 or 5, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-109": {
+  "name": "Jiai",
+  "effect": "Move as many damage counters as you like from any 1 Demon to 1 of your Demons.",
+  "magic": null,
+  "race": null
+ },
+ "FD-110": {
+  "name": "Diarahan",
+  "effect": "Remove all damage counters from any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-111": {
+  "name": "Sukukaja",
+  "effect": "Give any 1 Demon +20 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FD-112": {
+  "name": "Patra",
+  "effect": "Put any 1 Equip into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "FD-113": {
+  "name": "Music Box Room",
+  "effect": "Tap any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-114": {
+  "name": "Devidas",
+  "effect": "You may look at the hand of any 1 Master.",
+  "magic": null,
+  "race": null
+ },
+ "FD-115": {
+  "name": "Marin Karin",
+  "effect": "Make any 1 Master discard 1 card.\n(The opponent chooses the card to discard.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-116": {
+  "name": "Agilao",
+  "effect": "Deal 30 Fire damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-117": {
+  "name": "Dekaja",
+  "effect": "Return any 1 Equip to its owner's hand.",
+  "magic": null,
+  "race": null
+ },
+ "FD-118": {
+  "name": "Circle Stone",
+  "effect": "Swap the Demons in the Bench and the Battle Circle of any 1 Master.",
+  "magic": null,
+  "race": null
+ },
+ "FD-119": {
+  "name": "Low Attack",
+  "effect": "You may attack 1 Demon on the opponent's Bench.",
+  "magic": null,
+  "race": null
+ },
+ "FD-120": {
+  "name": "Chaos Break",
+  "effect": "1 Demon on your Bench may attack.",
+  "magic": null,
+  "race": null
+ },
+ "FD-121": {
+  "name": "Mysterious Mansion",
+  "effect": "[Fusion]\nYou may put 2 or 3 of your Demons on the field into the Trash to put 1 Demon from your hand onto the field.\nAdd the total summon cost of the trashed Demons to their number, and choose a Demon whose summon cost is that sum or less. Any color of mana counts. For a harmonized Demon, count the summon cost of only 1 card. The trashed Demons score no points.",
+  "magic": null,
+  "race": null
+ },
+ "FD-122": {
+  "name": "Mysterious Laboratory",
+  "effect": "[Fusion]\nYou may put 2 or 3 of your Demons on the field into the Trash to put 1 Demon from your hand onto the field.\nAdd the total summon cost of the trashed Demons to their number, and choose a Demon whose summon cost is that sum or less. Any color of mana counts. For a harmonized Demon, count the summon cost of only 1 card. The trashed Demons score no points.",
+  "magic": null,
+  "race": null
+ },
+ "FD-123": {
+  "name": "Now You're One of Us",
+  "effect": "[Negotiate]\nRoll the die. On a 1, 2 or 3, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-124": {
+  "name": "Aren't We Friends?",
+  "effect": "[Negotiate]\nRoll the die. On a 1 or 2, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-125": {
+  "name": "Please Join Me",
+  "effect": "[Negotiate]\nRoll the die. On a 1, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "FD-126": {
+  "name": "Mazio",
+  "effect": "Deal 20 Wind damage to all Demons, including your own.\nDemons that faint from this score no points.",
+  "magic": null,
+  "race": null
+ },
+ "FD-127": {
+  "name": "Mudo",
+  "effect": "Roll the die. On a 1, 2 or 3, make any 1 Demon faint with Dark damage.",
+  "magic": null,
+  "race": null
+ },
+ "FD-128": {
+  "name": "Zan",
+  "effect": "Roll the die. On a 1, 2 or 3, deal 20 Wind damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-129": {
+  "name": "Bufu",
+  "effect": "Deal 10 Water damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-130": {
+  "name": "Me Patra",
+  "effect": "Put all Equips into the Trash, including your own.",
+  "magic": null,
+  "race": null
+ },
+ "FD-131": {
+  "name": "Mabufu",
+  "effect": "Deal 20 Water damage to all Demons, including your own.\nDemons that faint from this score no points.",
+  "magic": null,
+  "race": null
+ },
+ "FD-132": {
+  "name": "Deviphone",
+  "effect": "Return 1 of your Demons to its owner's hand.",
+  "magic": null,
+  "race": null
+ },
+ "FD-133": {
+  "name": "Maragi",
+  "effect": "Deal 20 Fire damage to all Demons, including your own.\nDemons that faint from this score no points.",
+  "magic": null,
+  "race": null
+ },
+ "FD-134": {
+  "name": "Bufula",
+  "effect": "Deal 30 Water damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-135": {
+  "name": "Agi",
+  "effect": "Deal 10 Fire damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-136": {
+  "name": "Dia",
+  "effect": "Remove 1 damage counter from any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-137": {
+  "name": "Kusanagi Sword",
+  "effect": "+50 Attack, +50 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-138": {
+  "name": "Nyan-Nyan Claw",
+  "effect": "+30 Attack, +10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-139": {
+  "name": "Laevateinn",
+  "effect": "+40 Attack, +40 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-140": {
+  "name": "Necroma",
+  "effect": "Equip this to any 1 Demon in your Trash and put that Demon onto the field.\nWhen this Equip is removed, the Demon returns to the Trash, but no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "FD-141": {
+  "name": "Mizuchi Whip",
+  "effect": "+30 Attack, +30 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-142": {
+  "name": "Paralama",
+  "effect": "Cannot be untapped at the start of the turn.",
+  "magic": null,
+  "race": null
+ },
+ "FD-143": {
+  "name": "Reaper's Scythe",
+  "effect": "-20 Attack, -20 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-144": {
+  "name": "Gungnir",
+  "effect": "+50 Attack, +10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-145": {
+  "name": "Jibabu",
+  "effect": "Cannot take part in attacks.",
+  "magic": null,
+  "race": null
+ },
+ "FD-146": {
+  "name": "Shura's Sword",
+  "effect": "+20 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FD-147": {
+  "name": "Hide Armor",
+  "effect": "+10 Attack, +30 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-148": {
+  "name": "Divine Arrow Bow",
+  "effect": "+20 Attack, +10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-149": {
+  "name": "Genbu's Shell",
+  "effect": "+20 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-150": {
+  "name": "Somai",
+  "effect": "-10 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "FD-151": {
+  "name": "Nyoibo",
+  "effect": "+10 Attack, +10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "FD-152": {
+  "name": "Devilizer",
+  "effect": "When attacked, put 1 Demon from your hand onto the field with +30 HP to intercept.\nPut that Demon into the Trash at the end of the turn even if it did not faint. In this case, no points are scored.\nThis Seal can be used even if you have 3 Demons on the field.",
+  "magic": null,
+  "race": null
+ },
+ "FD-153": {
+  "name": "Deep Hole",
+  "effect": "Put the Source just played into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "FD-154": {
+  "name": "Warding Charm",
+  "effect": "Put the 1 Demon just played into the Trash.\nNo points are scored.\nUse this against a summon or a harmonize.",
+  "magic": null,
+  "race": null
+ },
+ "FD-155": {
+  "name": "Makafuji",
+  "effect": "Nullify the Spell just used.",
+  "magic": null,
+  "race": null
+ },
+ "FD-156": {
+  "name": "Spartan House",
+  "effect": "Give any 1 Demon +30 Attack and +20 HP.\nIf it faints when its HP returns to normal at the end of the turn, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "FD-157": {
+  "name": "Heaven's Judgment",
+  "effect": "Roll the die. On a 1, 2, 3 or 4, make any 1 Demon faint with Holy damage.",
+  "magic": null,
+  "race": null
+ },
+ "FD-158": {
+  "name": "Magatama of Ice",
+  "effect": "Deal 30 Water damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "FD-159": {
+  "name": "Guard Capsule",
+  "effect": "Give any 1 Demon +40 HP. If it faints when its HP returns to normal at the end of the turn, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "FD-160": {
+  "name": "Smoke Bomb",
+  "effect": "Nullify all damage, points and Finishers from this battle.",
+  "magic": null,
+  "race": null
+ },
+ "FD-161": {
+  "name": "Macca",
+  "effect": "Put this from the Mana Field into the Trash to gain 3 White mana.",
+  "magic": null,
+  "race": null
+ },
+ "FD-162": {
+  "name": "Magnetite",
+  "effect": "Move this from the Upper to the Lower Mana Field to gain 1 Red mana.",
+  "magic": null,
+  "race": null
+ },
+ "FD-163": {
+  "name": "Magic Stone",
+  "effect": "Move this from the Upper to the Lower Mana Field to gain 1 Blue mana.",
+  "magic": null,
+  "race": null
+ }
+}

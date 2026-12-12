@@ -264,7 +264,7 @@ const Anim = (() => {
     damage_removed: (e) => hit(e.demon, `+${e.amount}`, "heal", e.total),
     magic_used: async (e) => {
       const node = byUid(e.demon);
-      await Promise.all([glow(node), floatText(node, e.equip !== undefined && UIDS[e.equip] ? nameOfCard(UIDS[e.equip]) : e.magic, "magic")]);
+      await Promise.all([glow(node), floatText(node, e.equip !== undefined && UIDS[e.equip] ? nameOfCard(UIDS[e.equip]) : magicText(e.magic), "magic")]);
       if (e.target !== null && e.target !== undefined && e.target !== e.demon) await glow(byUid(e.target));
       if (e.target_player !== undefined) await glow(anchor(`score-${e.target_player}`));
     },
