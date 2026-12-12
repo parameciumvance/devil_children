@@ -22,4 +22,4 @@
 
 ## 5. 歸檔
 
-- [ ] 5.1 同步規格;更新 card-data、battle-ui 的 design.md 與 capability map
+- [x] 5.1 同步規格;更新 card-data、battle-ui 的 design.md 與 capability map
