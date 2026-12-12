@@ -14,4 +14,4 @@
 
 - [x] 3.1 `AGENTS.md`「多語」:改規則時同步規則頁;`todo.md`:日文與英文規則沒有母語者校對
 - [x] 3.2 `pytest` 全部通過
-- [ ] 3.3 reconciliation:同步規格,更新 battle-ui 的 design.md 與 capability map,歸檔
+- [x] 3.3 reconciliation:同步規格,更新 battle-ui 的 design.md 與 capability map,歸檔
