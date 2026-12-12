@@ -133,6 +133,7 @@
  "ui.auto_pass.label": "Auto-pass when no Seal can be used",
  "ui.log_title": "Game log",
  "ui.home.subtitle": "Unofficial online battle page",
+ "ui.home.version": "Version {version}",
  "ui.home.mode": "Mode",
  "ui.home.mode_npc": "Play against the NPC",
  "ui.home.mode_local": "Local (control both sides on one screen)",

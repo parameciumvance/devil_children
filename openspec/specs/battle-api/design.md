@@ -72,3 +72,13 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 |---|---|---|
 | NPC 房固定真人是玩家 0、NPC 是玩家 1;先攻仍可指定或隨機 | Pending Confirmation(agent 2026-11-21) | 座位與先後手無關;見 `docs/pending-decisions.md` L 節 |
 | NPC 在請求內同步計算 | Pending Confirmation(agent 2026-11-21) | 目前夠快;線上房已有 WebSocket,但 NPC 房仍用請求內同步計算,沒有改成背景執行 |
+
+## 服務資訊(change `docker-deployment`)
+
+- `GET /api/meta` 回 `{"version": <環境變數 DEVIL_VERSION,沒有或空字串時 "dev">}`;映像檔建置時由 CI 以 tag 名稱帶入。同時是容器的健康檢查,不另設健康檢查端點(照 gash)。
+- 伺服器啟動時註冊 `.webp` 的 MIME 類型:python:3.12-slim 沒有 `/etc/mime.types`,不註冊的話卡圖以 `application/octet-stream` 送出。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| `/api/meta` 兼作健康檢查 | Inferred(agent 2026-12-12,照 gash) | 端點已經存在、不碰房間狀態,不需要另一個 |
+| 伺服器自己註冊 `.webp` 的 MIME 類型 | Inferred(agent 2026-12-12) | 本機建置映像檔時發現卡圖的 Content-Type 錯誤 |

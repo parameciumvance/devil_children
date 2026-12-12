@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import mimetypes
+import os
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -26,6 +28,8 @@ from .rooms import ABSENT_SECONDS, TIMEOUT_STREAK, RoomError, RoomStore
 from .views import filter_events, snapshot
 
 FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend"
+# python:3.12-slim 沒有 /etc/mime.types,不註冊的話卡圖會以 application/octet-stream 送出
+mimetypes.add_type("image/webp", ".webp")
 
 log = logging.getLogger(__name__)
 TICK_SECONDS = 1.0          # 計時與沒有回應的檢查間隔
@@ -139,6 +143,12 @@ async def _broadcast(room, events: list[dict], actor: int | None = None, skip=No
         except Exception:
             if entry in room.sockets:
                 room.sockets.remove(entry)
+
+
+@app.get("/api/meta")
+def get_meta():
+    """服務資訊;也是容器的健康檢查。版本號由映像檔建置時的 DEVIL_VERSION 帶入,本機開發是 dev。"""
+    return {"version": os.environ.get("DEVIL_VERSION") or "dev"}
 
 
 @app.get("/api/decks")
