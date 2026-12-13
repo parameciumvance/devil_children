@@ -13,4 +13,4 @@
 ## 3. 收尾
 
 - [x] 3.1 `pytest` 全部通過、`openspec validate` 通過
-- [ ] 3.2 reconciliation 與歸檔(等使用者指示)
+- [x] 3.2 reconciliation 與歸檔
