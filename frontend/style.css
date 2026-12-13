@@ -344,6 +344,22 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .demon.targetable .art > .card { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); cursor: crosshair; }
 .card.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 12px 3px rgba(214,168,255,.85); cursor: crosshair; }
 .mat-info.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); border-radius: 6px; cursor: crosshair; }
+/* 選擇對象中(battle-ui「選擇對象的提示」):對象呼吸發光、其他的卡變暗 */
+@keyframes pick-pulse { 50% { box-shadow: 0 0 22px 8px rgba(214,168,255,1); outline-color: #fff; } }
+#board.picking .targetable, #board.picking .demon.targetable .art > .card { animation: pick-pulse 1.2s ease-in-out infinite; }
+#board.picking .card:not(.targetable):not(.demon.targetable .card) { opacity: .45; transition: opacity .15s; }
+#pick-banner {
+  position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 8; pointer-events: none;
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px 12px;
+  max-width: calc(100vw - 16px); padding: 8px 14px; border-radius: 10px;
+  background: rgba(36, 22, 56, .88); border: 2px solid #d6a8ff; box-shadow: 0 4px 16px rgba(0,0,0,.5);
+  color: #fff; font-size: 15px; text-align: center;
+}
+#pick-banner .cancel-hint { font-size: 12px; color: #d9c7f5; }
+body:has(#game.narrow) #pick-banner .cancel-hint { display: none; }
+body:has(#game.narrow) #pick-banner { padding: 6px 10px; font-size: 14px; }
+#pick-banner button { pointer-events: auto; font-size: 13px; padding: 2px 10px; }
+@media (prefers-reduced-motion: reduce) { #board.picking .targetable, #board.picking .demon.targetable .art > .card { animation: none; } }
 
 /* 等待中的選擇:盤面下方置中的面板 */
 #prompt {
