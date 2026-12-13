@@ -1,0 +1,83 @@
+{
+ "id": "theme-magic",
+ "name": "魔法連發",
+ "order": 20,
+ "cards": [
+  {
+   "id": "FC-010",
+   "count": 4
+  },
+  {
+   "id": "FC-001",
+   "count": 2
+  },
+  {
+   "id": "FC-002",
+   "count": 2
+  },
+  {
+   "id": "FD-045",
+   "count": 1
+  },
+  {
+   "id": "FD-050",
+   "count": 2
+  },
+  {
+   "id": "FD-031",
+   "count": 1
+  },
+  {
+   "id": "FD-082",
+   "count": 2
+  },
+  {
+   "id": "FD-042",
+   "count": 1
+  },
+  {
+   "id": "FD-073",
+   "count": 1
+  },
+  {
+   "id": "FC-030",
+   "count": 1
+  },
+  {
+   "id": "FC-036",
+   "count": 1
+  },
+  {
+   "id": "FC-035",
+   "count": 2
+  },
+  {
+   "id": "FD-116",
+   "count": 2
+  },
+  {
+   "id": "FD-134",
+   "count": 2
+  },
+  {
+   "id": "FD-146",
+   "count": 1
+  },
+  {
+   "id": "FD-158",
+   "count": 1
+  },
+  {
+   "id": "FD-162",
+   "count": 8
+  },
+  {
+   "id": "FD-163",
+   "count": 5
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}

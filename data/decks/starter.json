@@ -1,0 +1,91 @@
+{
+ "id": "starter",
+ "name": "初始之試煉",
+ "order": 10,
+ "cards": [
+  {
+   "id": "FD-050",
+   "count": 2
+  },
+  {
+   "id": "FD-048",
+   "count": 2
+  },
+  {
+   "id": "FD-039",
+   "count": 1
+  },
+  {
+   "id": "FD-061",
+   "count": 2
+  },
+  {
+   "id": "FD-042",
+   "count": 2
+  },
+  {
+   "id": "FD-053",
+   "count": 1
+  },
+  {
+   "id": "FC-010",
+   "count": 1
+  },
+  {
+   "id": "FD-072",
+   "count": 2
+  },
+  {
+   "id": "FD-075",
+   "count": 1
+  },
+  {
+   "id": "FD-082",
+   "count": 2
+  },
+  {
+   "id": "FD-116",
+   "count": 1
+  },
+  {
+   "id": "FD-134",
+   "count": 1
+  },
+  {
+   "id": "FC-035",
+   "count": 1
+  },
+  {
+   "id": "FD-136",
+   "count": 2
+  },
+  {
+   "id": "FD-146",
+   "count": 2
+  },
+  {
+   "id": "FD-151",
+   "count": 1
+  },
+  {
+   "id": "FD-149",
+   "count": 1
+  },
+  {
+   "id": "FD-158",
+   "count": 1
+  },
+  {
+   "id": "FD-162",
+   "count": 9
+  },
+  {
+   "id": "FD-163",
+   "count": 4
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}

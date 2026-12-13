@@ -8,7 +8,7 @@ from devil.engine.state import Demon
 @pytest.fixture
 def room():
     client = TestClient(app)
-    data = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat", "trial-water-wind"],
+    data = client.post("/api/rooms", json={"mode": "local", "decks": ["starter", "theme-magic"],
                                            "seed": 0, "first_player": 0}).json()
     token = data["player_tokens"][0]
 

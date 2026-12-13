@@ -40,7 +40,7 @@ def test_dockerignore_keeps_what_the_image_needs():
     patterns = _ignore_patterns()
     needed = ["pyproject.toml", "requirements.lock", "src/devil/api/app.py", "src/devil/cards.py",
               "frontend/index.html", "frontend/app.js", "frontend/i18n/zh-TW.json", "frontend/i18n/languages.json",
-              "data/cards.json", "data/cards.en.json", "data/decks/trial-heat.json"]
+              "data/cards.json", "data/cards.en.json", "data/decks/starter.json"]
     for rel in needed:
         assert (ROOT / rel).exists(), rel
         assert not _ignored(rel, patterns), f"{rel} 被 .dockerignore 排除了"
