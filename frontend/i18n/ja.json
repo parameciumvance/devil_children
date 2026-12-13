@@ -78,7 +78,7 @@
  "ui.badge.temp": "応戦",
  "ui.badge.owner": "{player}のカード",
  "ui.stats": "攻 {attack} / HP {hp}",
- "ui.stats_damage": "(ダメージ {n})",
+ "ui.stats_hp_max": "/{max}",
  "ui.stats_score": " ・{n} 点",
  "ui.tokens_title": "ダメージカウンター {n} 個({damage} 点)",
  "ui.mod.attack": "攻{v}",

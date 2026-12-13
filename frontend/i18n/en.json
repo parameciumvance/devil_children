@@ -78,7 +78,7 @@
  "ui.badge.temp": "Intercept",
  "ui.badge.owner": "Owner: {player}",
  "ui.stats": "ATK {attack} / HP {hp}",
- "ui.stats_damage": " (dmg {n})",
+ "ui.stats_hp_max": "/{max}",
  "ui.stats_score": " · {n} pt",
  "ui.tokens_title": "{n} damage counter(s) ({damage} damage)",
  "ui.mod.attack": "ATK{v}",

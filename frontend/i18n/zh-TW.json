@@ -78,7 +78,7 @@
  "ui.badge.temp": "應戰",
  "ui.badge.owner": "{player}的卡",
  "ui.stats": "攻 {attack} / HP {hp}",
- "ui.stats_damage": "(傷 {n})",
+ "ui.stats_hp_max": "/{max}",
  "ui.stats_score": " ・{n} 點",
  "ui.tokens_title": "傷害標示 {n} 個({damage} 點)",
  "ui.mod.attack": "攻{v}",
