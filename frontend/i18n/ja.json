@@ -150,6 +150,8 @@
  "ui.debug.damage_hint": "場の仲魔をクリックするとダメージを調整できます",
  "ui.end_turn": "ターン終了",
  "ui.forfeit": "降参",
+ "ui.more": "その他",
+ "ui.view_card": "カードを見る",
  "ui.forfeit_confirm": "降参しますか?相手の勝ちになります。",
  "ui.motion.normal": "演出:標準",
  "ui.motion.fast": "演出:速い",

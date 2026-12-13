@@ -490,6 +490,10 @@ function onCardClick(uid, ev) {
   const acts = actionsFor(uid);
   const { clientX: x, clientY: y } = ev;
   const items = [...menuItems(acts, x, y), ...blockedItems(uid)];
+  // 面板在盤面下方時(手機)右側的資料看不到:沒有動作就直接放大,有動作就在選單加「查看卡片」
+  const face = panelBelow() ? faceOf(uid) : null;
+  if (face && !items.length) { closeMenu(); zoomCard(face.id); return; }
+  if (face) items.push({ label: t("ui.view_card"), fn: () => { closeMenu(); zoomCard(face.id); } });
   if (!items.length) { closeMenu(); return; }
   openMenu(x, y, nameOf(uid), items);
 }
@@ -862,29 +866,54 @@ function onPlayerClick(p, ev) {
   else endPicking();
 }
 
-// 交戰圈:圍住雙方的交戰區,圓心在兩格之間
-/* 盤面依視窗縮放:放不下時整個 #board 等比縮小(CSS zoom),高度與寬度都算,下限 BOARD_ZOOM_MIN。
- * 量到的位置(getBoundingClientRect)是縮放後畫面上的;寫回盤面內的樣式時要除以 BOARD_ZOOM(見 positionRing、anim.js)。 */
-const BOARD_ZOOM_MIN = 0.75;
+/* 盤面依視窗縮放:整個 #board 等比縮放(CSS zoom)。量到的位置(getBoundingClientRect)是縮放後畫面上的;
+ * 寫回盤面內的樣式時要除以 BOARD_ZOOM(見 positionRing、anim.js)。
+ * 橫式:放不下時縮小,0.75–1。直式(高 > 寬,墊改成三欄,見 style.css):放大或縮小到剛好放進可用空間,下限 0.6;
+ * 盤面旁放得下右側面板(PANEL_MIN_W)就放在右側(#game.side-panel),否則面板在盤面下方。
+ * 面板不在盤面旁時(#game.narrow,含橫式 1000px 以下)點卡改開放大檢視,頂列的次要按鈕收進「⋯」。 */
+const BOARD_ZOOM_MIN = 0.75, BOARD_ZOOM_MIN_PORTRAIT = 0.6, PANEL_MIN_W = 280;
 let BOARD_ZOOM = 1;
 
+const isPortrait = () => window.innerHeight > window.innerWidth;
+const panelBelow = () => $("#game").classList.contains("narrow");
+
 function fitBoard() {
-  const board = $("#board"), table = $(".table");
-  if (!board || !table || $("#game").hidden) return;
-  const rect = board.getBoundingClientRect();
-  if (!rect.height) return;
-  const naturalH = rect.height / BOARD_ZOOM, naturalW = table.getBoundingClientRect().width / BOARD_ZOOM;
-  const layout = $("#layout"), cs = getComputedStyle(layout), px = (v) => parseFloat(v) || 0;
-  const availH = window.innerHeight - (rect.top + window.scrollY) - px(cs.paddingBottom);
-  // 可用寬度從外層算(不用 #board 自己的寬度:窄視窗直排時它只有內容那麼寬,會讓比例卡住回不來)
-  let availW = Math.min(layout.clientWidth, layout.parentElement.clientWidth) - px(cs.paddingLeft) - px(cs.paddingRight);
-  if (cs.flexDirection === "row") availW -= $("#panel").offsetWidth + px(cs.columnGap);
-  const zoom = Math.max(BOARD_ZOOM_MIN, Math.min(1, availH / naturalH, availW / naturalW));
+  const game = $("#game"), board = $("#board"), table = $(".table");
+  if (!board || !table || game.hidden) return;
+  const portrait = isPortrait();
+  const layout = $("#layout"), px = (v) => parseFloat(v) || 0;
+  const measure = () => {
+    const rect = board.getBoundingClientRect(), cs = getComputedStyle(layout);
+    return {
+      rect, cs,
+      naturalH: rect.height / BOARD_ZOOM, naturalW: table.getBoundingClientRect().width / BOARD_ZOOM,
+      availH: window.innerHeight - (rect.top + window.scrollY) - px(cs.paddingBottom),
+      // 可用寬度從外層算(不用 #board 自己的寬度:窄視窗直排時它只有內容那麼寬,會讓比例卡住回不來)
+      fullW: Math.min(layout.clientWidth, layout.parentElement.clientWidth) - px(cs.paddingLeft) - px(cs.paddingRight),
+    };
+  };
+  let m = measure();
+  if (!m.rect.height) return;
+  let side;
+  if (portrait) {
+    side = m.naturalW * Math.max(BOARD_ZOOM_MIN_PORTRAIT, m.availH / m.naturalH) + PANEL_MIN_W + px(m.cs.columnGap) <= m.fullW;
+  } else {
+    side = window.innerWidth > 1000;
+  }
+  const changed = game.classList.contains("side-panel") !== (portrait && side) || game.classList.contains("narrow") !== !side;
+  game.classList.toggle("side-panel", portrait && side);
+  game.classList.toggle("narrow", !side);
+  if (changed) m = measure();          // 頂列與面板的位置變了,重量
+  let availW = m.fullW;
+  if (getComputedStyle(layout).flexDirection === "row") availW -= portrait ? PANEL_MIN_W + px(m.cs.columnGap) : $("#panel").offsetWidth + px(m.cs.columnGap);
+  const fit = Math.min(m.availH / m.naturalH, availW / m.naturalW);
+  const zoom = portrait ? Math.max(BOARD_ZOOM_MIN_PORTRAIT, fit) : Math.max(BOARD_ZOOM_MIN, Math.min(1, fit));
   if (Math.abs(zoom - BOARD_ZOOM) < 0.004) return;
   BOARD_ZOOM = zoom;
   board.style.zoom = zoom === 1 ? "" : String(zoom);
 }
 
+// 交戰圈:圍住雙方的交戰區,圓心在兩格之間
 function positionRing() {
   const table = document.querySelector("#board .table");
   const ring = table && table.querySelector(".ring");
@@ -1006,7 +1035,11 @@ function showTrash(p) {
   openModal(el("h3", {}, t("ui.trash.title", { player: P(p), n: list.length })),
     el("div", { class: "grid" }, list.length ? list.map((c) => {
       const n = cardImg(c.card);
-      n.addEventListener("click", () => showDetail(c.uid));
+      n.addEventListener("click", (ev) => {
+        if (!panelBelow()) { showDetail(c.uid); return; }
+        ev.stopPropagation();          // 不冒泡到 #modal,否則放大檢視會立刻被關掉
+        zoomCard(c.card);
+      });
       return n;
     }) : el("span", { class: "muted" }, t("ui.trash.empty"))),
     el("p", {}, el("button", { onclick: closeModal }, t("ui.close"))));
@@ -1532,6 +1565,14 @@ async function init() {
   $("#open-builder").addEventListener("click", () => Builder.open(null));
   $("#home-rules").addEventListener("click", openRules);
   $("#game-rules").addEventListener("click", openRules);
+  // 窄畫面:規則、演出、金手指、投降收進「⋯」;選單項目按的是頂列上原本的按鈕(隱藏的不列)
+  $("#more").addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const items = ["#game-rules", "#motion", "#toggle-debug", "#forfeit"].map((id) => $(id)).filter((b) => !b.hidden)
+      .map((b) => ({ label: b.textContent, fn: () => { closeMenu(); b.click(); } }));
+    const r = ev.currentTarget.getBoundingClientRect();
+    openMenu(r.right, r.bottom + 4, t("ui.more"), items);
+  });
   $("#rules-close").addEventListener("click", closeRules);
   $("#rules").addEventListener("click", (e) => { if (e.target.id === "rules") closeRules(); });
   $("#start").addEventListener("click", startGame);
