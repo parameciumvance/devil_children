@@ -12,4 +12,4 @@
 ## 3. 收尾
 
 - [x] 3.1 `pytest` 全部通過;`openspec validate --strict` 通過
-- [ ] 3.2 Reconciliation:同步 delta spec 回 `battle-ui`、`tutorial`;`battle-ui` design 的「盤面配置」「盤面依視窗縮放」改寫(移除「手機不支援」,記 D1–D5),`tutorial` design 記窄畫面判斷的改變;`capability-map.md` 的狀態欄;然後歸檔
+- [x] 3.2 Reconciliation:同步 delta spec 回 `battle-ui`、`tutorial`;`battle-ui` design 的「盤面配置」「盤面依視窗縮放」改寫(移除「手機不支援」,記 D1–D5),`tutorial` design 記窄畫面判斷的改變;`capability-map.md` 的狀態欄;然後歸檔
