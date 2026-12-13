@@ -43,6 +43,8 @@ class Room:
     player_tokens: dict[str, int] = field(default_factory=dict)     # token → 玩家
     npc: int | None = None              # NPC 操作的玩家(npc 房)
     tutorial: int | None = None         # 教學房:目前在步驟表的第幾步(見 tutorial design)
+    tutorial_hint: int = 0              # 教學的挑戰:已打開的提示層數
+    challenge_start: tuple | None = None    # 教學的挑戰:開始時的 (GameState 複本, 亂數狀態),重來時換回
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     decks: list = field(default_factory=lambda: [None, None])       # 線上房:雙方的牌組(卡號清單),開局前暫存
     sockets: list = field(default_factory=list)                     # [(websocket, viewer)]

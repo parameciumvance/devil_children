@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+import copy
+import random
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -13,6 +15,7 @@ from .engine import Game, awaited_player, legal_commands, new_game, submit
 ME, OPPONENT = 0, 1
 START_SCORES = (11, 18)
 STEP_LIMIT = 50             # 一次放行內對手最多下幾個指令(保底)
+HINTS = 3                   # 挑戰的提示層數;最後一層指出下一步
 
 RED, BLUE, COIN = "FD-162", "FD-163", "FD-161"
 SHOCK, COCKATRICE = "FD-072", "FD-048"                          # 玩家的仲魔:風 10/20、熱 20/20
@@ -27,11 +30,12 @@ DRAWS = ([BLUE, BLAST, COIN], [])
 @dataclass(frozen=True)
 class Step:
     """教學的一步。`action` 是這一步唯一接受的行動(None:說明,按「下一步」前進);`look` 是要玩家點來看的卡。
-    `hold`:輪到對手也先不行動,等玩家看完說明。"""
+    `hold`:輪到對手也先不行動,等玩家看完說明。`free`:最後的挑戰,接受所有合法的指令。"""
     id: str
     action: tuple | None = None
     look: str | None = None
     hold: bool = False
+    free: bool = False
 
 
 STEPS = (
@@ -54,9 +58,7 @@ STEPS = (
     Step("seal", ("set_seal", SEAL, RED)),
     Step("breakthrough", ("attack",)),
     Step("flip", ("flip", VETALA)),
-    Step("place_last", ("place_source", BLUE)),
-    Step("spell", ("cast_spell", BLAST, VAMPIRE)),
-    Step("finish", ("attack",)),
+    Step("challenge", free=True),
     Step("end"),
 )
 
@@ -124,20 +126,64 @@ def _options(game: Game) -> list[dict]:
 
 def accepts(game: Game, step: int, command: dict) -> bool:
     """這一步是否接受 command(合不合法仍由引擎判斷)。"""
-    action = STEPS[step].action
-    return action is not None and _matches(game, action, command)
+    s = STEPS[step]
+    return s.free or (s.action is not None and _matches(game, s.action, command))
 
 
-def view(game: Game, step: int) -> dict:
-    """給畫面的步驟資訊:這一步接受的指令(完整列出)與要點來看的卡。"""
+def after_command(game: Game, step: int) -> tuple[int, bool]:
+    """這一步接受的指令執行完之後:回傳 (下一步, 是否要回到挑戰開始)。
+    一般的步驟前進一步;挑戰在玩家獲勝時前進,回合結束還沒贏時要重來,其他時候留在原地。"""
+    if not STEPS[step].free:
+        return step + 1, False
+    st = game.state
+    if st.phase == "game_over":
+        return (step + 1, False) if st.winner == ME else (step, True)
+    return step, st.turn_player != ME
+
+
+def solve(game: Game) -> list[dict] | None:
+    """從目前的局面找玩家這一回合最短的獲勝指令序列(不結束回合;廣度優先,盤面相同只看一次);贏不了時 None。
+    最短:提示照著走不會先換位再換回來。"""
+    if game.state.phase == "game_over":
+        return [] if game.state.winner == ME else None
+    seen, frontier = {repr(game.state)}, [(game, [])]
+    while frontier:
+        nxt = []
+        for g, line in frontier:
+            if awaited_player(g) != ME or g.state.turn_player != ME:
+                continue
+            for c in legal_commands(g):
+                if c["type"] == "end_turn":
+                    continue
+                fork = Game(state=copy.deepcopy(g.state), cards=g.cards, db=g.db, rng=random.Random(0), log=[])
+                submit(fork, c)
+                st = fork.state
+                if st.phase == "game_over":
+                    if st.winner == ME:
+                        return line + [c]
+                    continue
+                key = repr(st)
+                if key not in seen:
+                    seen.add(key)
+                    nxt.append((fork, line + [c]))
+        frontier = nxt
+    return None
+
+
+def view(game: Game, step: int, hint: int = 0) -> dict:
+    """給畫面的步驟資訊:這一步接受的指令(完整列出)與要點來看的卡;挑戰另外有提示層數與第三層要點的指令。"""
     s = STEPS[step]
     expect = [c for c in _options(game) if _matches(game, s.action, c)] if s.action else []
     look = None
     if s.look:
         ps = game.state.players[ME]
         look = next((u for u in ps.hand + [d.uid for d in ps.demons()] if game.cards[u].card_id == s.look), None)
+    hint_expect = []
+    if s.free and hint >= HINTS:
+        line = solve(game)
+        hint_expect = line[:1] if line else []
     return {"id": s.id, "step": step + 1, "total": len(STEPS), "expect": expect, "look": look,
-            "final": step == len(STEPS) - 1}
+            "final": step == len(STEPS) - 1, "free": s.free, "hint": hint if s.free else 0, "hint_expect": hint_expect}
 
 
 def run_opponent(game: Game, step: int) -> Iterator[list[dict]]:
@@ -146,7 +192,7 @@ def run_opponent(game: Game, step: int) -> Iterator[list[dict]]:
     if STEPS[step].hold:
         return
     for _ in range(STEP_LIMIT):
-        if awaited_player(game) != OPPONENT:
+        if awaited_player(game) != OPPONENT or game.state.turn not in SCRIPT:     # 挑戰失敗後由房間重來
             break
         legal = legal_commands(game)
         command = next(c for a in SCRIPT[game.state.turn] for c in legal if _matches(game, a, c))

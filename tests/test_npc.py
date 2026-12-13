@@ -16,6 +16,8 @@ MIZUCHI = "FD-053"      # 水 20/20 得點 2
 GINGITSUNE = "FD-054"   # 風 40/40 得點 3
 SEKIRYU = "FD-064"      # 熱 40/50 得點 4
 VETALA = "FD-050"       # 熱 20/10 得點 2 費用 紅 1
+QUICKSILVER = "FD-055"  # 風 30/20 得點 1
+UNDINE = "FD-038"       # 水 10/20 得點 2 費用 紅 1 白 1
 ANGEL, MERKABAH = "FD-044", "FD-023"
 AGI, MAKAFUJI, GUARD, MARIN = "FD-135", "FD-155", "FD-159", "FD-115"
 
@@ -55,6 +57,24 @@ def test_places_source_and_summons_blocker(board):
     board.do(type="place_source", card=src)
     cmd = npc(board)                                        # 場上空著會被直接攻擊:叫出仲魔擋
     assert cmd["type"] == "summon" and cmd["card"] == demon
+
+
+def test_does_not_summon_just_to_feed_opponent_score(board):
+    """叫出來會被打倒、送對手的得點(2)比對手直接攻擊(1)多,反擊又打不倒:不叫(使用者 2026-12-13)。"""
+    board.demon(1, QUICKSILVER)
+    board.mana(0, RED, RED)
+    board.p(0).source_placed = True
+    board.hand(0, UNDINE)
+    assert any(c["type"] == "summon" for c in legal_commands(board.g))
+    assert npc(board)["type"] != "summon"
+
+
+def test_keeps_placing_source_when_loss_is_certain(board):
+    """對手下一次直接攻擊就達 20 分,怎麼做都輸:仍放置魔源,不直接結束回合。"""
+    board.p(1).score = 19
+    board.demon(1, GINGITSUNE)
+    src = board.hand(0, RED)
+    assert npc(board) == {"type": "place_source", "card": src, "player": 0}
 
 
 def test_does_not_attack_into_certain_loss(board):
