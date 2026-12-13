@@ -7,7 +7,8 @@ const TUTORIAL_CARDS = {           // 說明文字裡的卡名
 };
 let TUTORIAL_SHOWN = null;         // 面板目前顯示的步驟
 let TUTORIAL_SCROLLED = null;      // 已經捲到的目標:窄螢幕上換目標時才捲動
-const tutorialNarrow = () => matchMedia("(max-width: 1000px)").matches;
+// 右側面板排在盤面下方時(app.js 的 fitBoard() 決定,#game.narrow),教學面板改貼在頂列下方
+const tutorialNarrow = () => panelBelow();
 
 function tutorialDone() {
   try { return localStorage.getItem(TUTORIAL_DONE_KEY) === "1"; } catch (_) { return false; }

@@ -150,6 +150,8 @@
  "ui.debug.damage_hint": "点击场上仲魔可调整伤害",
  "ui.end_turn": "结束回合",
  "ui.forfeit": "投降",
+ "ui.more": "更多",
+ "ui.view_card": "查看卡片",
  "ui.forfeit_confirm": "确定要投降吗?对手会获胜。",
  "ui.motion.normal": "演出:标准",
  "ui.motion.fast": "演出:快",

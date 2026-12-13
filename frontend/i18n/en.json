@@ -150,6 +150,8 @@
  "ui.debug.damage_hint": "Click a Demon on the field to adjust its damage",
  "ui.end_turn": "End turn",
  "ui.forfeit": "Concede",
+ "ui.more": "More",
+ "ui.view_card": "View card",
  "ui.forfeit_confirm": "Concede this game? Your opponent will win.",
  "ui.motion.normal": "Animation: normal",
  "ui.motion.fast": "Animation: fast",
