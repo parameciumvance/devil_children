@@ -19,5 +19,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 歸檔後更新 `game-engine`、`battle-api`、`battle-ui` 的 design.md(支付方式、快照欄位、選單),行為決定與理由加列
-- [ ] 4.2 `openspec/capability-map.md` 的狀態;`openspec validate --all --strict` 通過
+- [x] 4.1 歸檔後更新 `game-engine`、`battle-api`、`battle-ui` 的 design.md(支付方式、快照欄位、選單),行為決定與理由加列
+- [x] 4.2 `openspec/capability-map.md` 的狀態;`openspec validate --all --strict` 通過
