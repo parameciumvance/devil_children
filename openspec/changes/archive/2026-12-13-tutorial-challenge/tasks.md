@@ -20,5 +20,5 @@
 
 ## 5. Reconciliation
 
-- [ ] 5.1 歸檔後 `openspec/specs/tutorial/design.md`(步驟表、挑戰、提示與求解、行為決定:21 步、選 A、提示三層、重來不清提示)與 `battle-api/design.md`(教學房的端點)
-- [ ] 5.2 `openspec/capability-map.md` 的 tutorial 狀態;`openspec validate --all --strict` 通過
+- [x] 5.1 歸檔後 `openspec/specs/tutorial/design.md`(步驟表、挑戰、提示與求解、行為決定:21 步、選 A、提示三層、重來不清提示)與 `battle-api/design.md`(教學房的端點)
+- [x] 5.2 `openspec/capability-map.md` 的 tutorial 狀態;`openspec validate --all --strict` 通過

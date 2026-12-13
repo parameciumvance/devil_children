@@ -88,6 +88,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 
 - `Room.tutorial` 是目前的步驟(從 0 起);`None` 表示不是教學房。`post_command` 先以 `tutorial.accepts()` 檢查再交給引擎,成功後前進一步;`_drive_npc` 對教學房改走 `tutorial.run_opponent()`。步驟表與局面見 tutorial design。
 - 教學的「下一步」是獨立的端點,不是引擎的指令。
+- 教學的挑戰(change `tutorial-challenge`):`post_command` 以 `tutorial.after_command()` 決定步驟與是否重來;重來時多一段 `steps`(`_restart_challenge` 換回 `Room.challenge_start`,不動事件記錄)。`tutorial/retry` 與 `tutorial/hint` 是獨立端點,只在挑戰中可用(`tutorial.not_challenge`)。進入挑戰時(`_mark_challenge`,在指令與「下一步」之後檢查)記下開始的局面。
 
 | 決定 | 狀態 | 理由 |
 |---|---|---|
