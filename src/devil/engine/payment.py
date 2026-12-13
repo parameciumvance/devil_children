@@ -72,13 +72,14 @@ def auto_payment(game: Game, player: int, cost: Mana) -> list[int] | None:
         return None
     picked = reds[:cost.red] + blues[:cost.blue]
     reds, blues = reds[cost.red:], blues[cost.blue:]
-    white = cost.white
-    while white and (reds or blues):
+    # 寶石夠付白就不用金幣;不夠時金幣用最少張數,寶石只補金幣付不完的部分(不多付)
+    coin_count = max(0, -(-(cost.white - len(reds) - len(blues)) // 3))
+    white = max(0, cost.white - 3 * coin_count)
+    while white:
         pool = reds if len(reds) >= len(blues) else blues
         picked.append(pool.pop(0))
         white -= 1
-    picked += coins[:-(-white // 3)] if white else []
-    return picked
+    return picked + coins[:coin_count]
 
 
 def resolve_payment(game: Game, player: int, cost: Mana, uids: list[int] | None) -> list[int]:

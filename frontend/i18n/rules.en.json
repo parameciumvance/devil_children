@@ -45,7 +45,7 @@
     ["Magic Stone", "1 Blue or 1 White"],
     ["Macca", "Up to 3 White, but it is put into the Trash"]
    ]}},
-   {"p": "The Sources used are chosen automatically, with Magnetite and Magic Stones used first."},
+   {"p": "The Sources used are chosen automatically, with Magnetite and Magic Stones used first. Macca is used only when they are not enough, and never more than needed."},
    {"note": "Anything left over from a payment is lost. Some Magic gives you mana: it is used first the next time you pay a cost, and the rest is lost. It also disappears after you set a Seal and at the end of the turn."}
   ]},
   {"id": "setup", "title": "Setup", "blocks": [
