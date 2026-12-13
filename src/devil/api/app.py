@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from ..cards import CardDataError, Deck, load_card_text, load_cards, load_decks, problem_message, validate_deck
 from ..engine.effects import is_implemented
 from ..engine import IllegalCommand, awaited_player, forfeit, legal_commands, new_game, submit
+from .. import tutorial
 from ..npc import choose_command
 from . import debug, rooms
 from .autoplay import default_command
@@ -92,6 +93,11 @@ def _drive_npc(room, viewer, steps: list[dict]) -> list[dict]:
     """輪到 NPC 時讓它連續下指令,直到輪到真人或對局結束;回傳這段期間的事件。
     每個指令另外在 steps 加一段 {events, state}(當下的快照),讓畫面可以一個行動一個行動地演出。"""
     events: list[dict] = []
+    if room.tutorial is not None:           # 教學房的對手照劇本行動
+        for batch in tutorial.run_opponent(room.game, room.tutorial):
+            steps.append(_payload(room, viewer, batch))
+            events += batch
+        return events
     for _ in range(NPC_STEP_LIMIT):
         if room.npc is None or awaited_player(room.game) != room.npc:
             break
@@ -108,6 +114,8 @@ class CommandBody(BaseModel):
 def _state(room, viewer) -> dict:
     """viewer 視角的快照,加上房間資訊。線上房還沒開局時只有房間資訊(waiting)。"""
     info = {"mode": room.mode, "npc": room.npc}
+    if room.tutorial is not None:
+        info["tutorial"] = tutorial.view(room.game, room.tutorial)
     if room.mode == "online":
         info["connected"] = room.connected()
         info["timer_seconds"] = room.timer_seconds
@@ -173,6 +181,12 @@ def get_cards():
 
 @app.post("/api/rooms")
 def create_room(body: CreateRoom):
+    if body.mode == "tutorial":                             # 固定的局面:不看牌組、種子與先攻
+        game = tutorial.new_tutorial()
+        room, tokens = store.create(body.mode, game, tutorial.OPPONENT)
+        room.tutorial = 0
+        return {"code": room.code, "mode": room.mode, "player_tokens": tokens, "npc": room.npc,
+                **_payload(room, tutorial.ME, game.log)}
     if body.mode not in ("local", "npc", "online"):
         raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{body.mode}", {"mode": body.mode})
     if body.mode == "online":
@@ -224,12 +238,35 @@ async def post_command(code: str, body: CommandBody, x_player_token: str | None 
     room.touch()
     async with room.lock:
         command = dict(body.command, player=player)       # token 即身分
+        if room.tutorial is not None and not tutorial.accepts(room.game, room.tutorial, command):
+            raise RoomError(409, "tutorial.locked", "教學的這一步要做指定的操作")
         events = submit(_game(room), command)
+        if room.tutorial is not None:
+            room.tutorial += 1
         room.responded(player)
         room.reset_deadline()
         steps = [_payload(room, viewer, events)]
         await _broadcast(room, events, actor=player)
         events = events + _drive_npc(room, viewer, steps)
+    return {"actor": player, "steps": steps, **_payload(room, viewer, events)}
+
+
+@app.post("/api/rooms/{code}/tutorial/next")
+async def post_tutorial_next(code: str, x_player_token: str | None = Header(default=None)):
+    """教學的「下一步」:說明看完了,前進一步;輪到對手時讓它行動。"""
+    room = store.get(code)
+    player = room.player_of(x_player_token)
+    viewer = room.viewer_of(x_player_token)
+    room.touch()
+    async with room.lock:
+        if room.tutorial is None:
+            raise RoomError(409, "tutorial.not_tutorial", "這個房間不是教學")
+        step = tutorial.view(room.game, room.tutorial)
+        if step["final"] or tutorial.STEPS[room.tutorial].action is not None:
+            raise RoomError(409, "tutorial.locked", "教學的這一步要做指定的操作")
+        room.tutorial += 1
+        steps = [_payload(room, viewer, [])]
+        events = _drive_npc(room, viewer, steps)
     return {"actor": player, "steps": steps, **_payload(room, viewer, events)}
 
 
@@ -239,8 +276,8 @@ async def post_forfeit(code: str, x_player_token: str | None = Header(default=No
     room = store.get(code)
     player = room.player_of(x_player_token)
     viewer = room.viewer_of(x_player_token)
-    if room.mode == "local":
-        raise RoomError(409, "room.forfeit_unsupported", "本機房不能棄權")
+    if room.mode in ("local", "tutorial"):
+        raise RoomError(409, "room.forfeit_unsupported", "這個房間不能棄權")
     async with room.lock:
         events = forfeit(_game(room), player)
         _game_ended(room)

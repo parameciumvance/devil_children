@@ -83,3 +83,12 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 |---|---|---|
 | `/api/meta` 兼作健康檢查 | Inferred(agent 2026-12-12,照 gash) | 端點已經存在、不碰房間狀態,不需要另一個 |
 | 伺服器自己註冊 `.webp` 的 MIME 類型 | Inferred(agent 2026-12-12) | 本機建置映像檔時發現卡圖的 Content-Type 錯誤 |
+
+## 教學房(change `add-tutorial`)
+
+- `Room.tutorial` 是目前的步驟(從 0 起);`None` 表示不是教學房。`post_command` 先以 `tutorial.accepts()` 檢查再交給引擎,成功後前進一步;`_drive_npc` 對教學房改走 `tutorial.run_opponent()`。步驟表與局面見 tutorial design。
+- 教學的「下一步」是獨立的端點,不是引擎的指令。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| 教學不能棄權,離開就好 | Inferred(agent) | 教學沒有勝負要記 |
