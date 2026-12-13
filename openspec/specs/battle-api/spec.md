@@ -107,7 +107,7 @@
 
 #### Scenario: 效果是否已實作
 - **WHEN** 請求 `GET /api/cards`
-- **THEN** 降魔殿 FD-001–163 與 FC-001–042 的 `implemented` 都是 true
+- **THEN** 降魔傳 FD-001–163 與 FC-001–042 的 `implemented` 都是 true
 
 #### Scenario: 卡片文字
 - **WHEN** 請求 `GET /api/card-text/zh-TW`

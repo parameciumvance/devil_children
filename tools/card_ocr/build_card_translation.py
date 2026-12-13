@@ -11,10 +11,10 @@ DEFAULT_ROOT=Path(r'C:\Users\user\Desktop\GoogleDrive\娛 GAME\DevilChildrenTCG'
 RACES={'アクマ':'惡魔','ヨウマ':'妖魔','オニ':'鬼','リュウ':'龍','レイ':'靈','ボス':'首領','ミュート':'變異者','テンシ':'天使','カミ':'神','マジュウ':'魔獸','ケモノ':'野獸'}
 RACE_CORRECTIONS={'才二':'オニ','オ二':'オニ','力三':'カミ','カ三':'カミ','ポス':'ボス','ホス':'ボス','ミュー卜':'ミュート','レィ':'レイ'}
 RELEASES={
- '01_Goumaden':'Goumaden｜降魔殿',
+ '01_Goumaden':'Goumaden｜降魔傳',
  '02_Maohfuin':'Maohfuin｜魔王封印',
  '03_Messiah_Kakusei':'Messiah Kakusei｜救世主覺醒',
- '04_Maden_Fukkatsu':'Maden Fukkatsu｜魔殿復活',
+ '04_Maden_Fukkatsu':'Maden Fukkatsu｜魔傳復活',
  '05_Byakusei_no_Monshou':'Byakusei no Monshou',
  '06_Kakushin_Joshou':'Kakushin Joshou｜革新序章',
  '07_D_Children_Ver_I':'D-Children Ver. I',

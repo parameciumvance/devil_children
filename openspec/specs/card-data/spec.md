@@ -79,7 +79,7 @@
 - **THEN** 回應 422,`cards.json` 與進度檔不變
 
 ### Requirement: 收錄範圍
-`data/cards.json` SHALL 收錄 FD-001–163 與「魔伝復活」FC-001–042,共 205 張。不同卡號的卡 MAY 有相同的 `name_ja`(FC-001 クール、FC-005 ベール 與 FD 的同名卡數值不同);同名卡的張數上限 MUST 以 `name_ja` 跨卡號累計。
+`data/cards.json` SHALL 收錄 降魔傳的 FD-001–163 與其轉卡機版 FC-001–042,共 205 張。不同卡號的卡 MAY 有相同的 `name_ja`(FC-001 クール、FC-005 ベール 與 FD 的同名卡數值不同);同名卡的張數上限 MUST 以 `name_ja` 跨卡號累計。
 
 #### Scenario: 同名不同號合計超過上限
 - **WHEN** 牌組有 FD-001 クール 3 張與 FC-001 クール 2 張
