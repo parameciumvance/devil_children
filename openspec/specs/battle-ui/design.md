@@ -309,3 +309,15 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 |---|---|---|
 | 看得到的封魔顯示卡背加小圓圖 | Project Decision(使用者 2026-12-13) | 封魔是蓋著的;小卡圖看起來像多一張卡,所以改成小圓 |
 | 本機雙方對戰時,兩邊的封魔都這樣顯示 | Inferred(agent) | 同一個畫面操作雙方,本來就都看得到 |
+
+## 查看牌組(change `view-deck-list`)
+
+- 快照的玩家有 `deck_list` 時,牌堆格加 `.viewable` 與點擊,開 `showDeckList()`;沒有時(對手)維持原樣、不可點。視窗沿用墓地的 `openModal` 與 grid,依牌組構築頁的 `TYPE_ORDER` 分組;`left` 為 0 的卡加 `.gone` 淡化。
+- 點卡以卡號 `zoomCard()` 放大(牌堆中的卡不公開 uid,不用右側的 `showDetail`);點擊要 `stopPropagation`,否則冒泡到 `#modal` 會被當成點外面而立刻關閉。
+- 標題的玩家名稱用 `P()`,和墓地相同(對 NPC 時是「玩家 1」)。
+- 對 NPC、本機雙方、教學、390px 寬以臨時的瀏覽器腳本驗過,沒有進測試套件。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| 點牌堆開牌組視窗,顯示「剩餘 / 帶入」 | Project Decision(使用者 2026-12-13) | — |
+| 牌堆裡沒有的卡淡化、不隱藏 | Inferred(agent 2026-12-13) | 一眼看到整副牌組與已經用掉的部分 |

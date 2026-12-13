@@ -13,4 +13,4 @@
 ## 3. 收尾
 
 - [x] 3.1 `pytest` 全部通過;`openspec validate --strict` 通過
-- [ ] 3.2 Reconciliation:同步 delta spec 回 `battle-api`、`battle-ui` 主 spec;兩者的 `design.md` 記下 D1–D4(D2 標 Inferred);更新 `capability-map.md` 的狀態欄;然後歸檔
+- [x] 3.2 Reconciliation:同步 delta spec 回 `battle-api`、`battle-ui` 主 spec;兩者的 `design.md` 記下 D1–D4(D2 標 Inferred);更新 `capability-map.md` 的狀態欄;然後歸檔
