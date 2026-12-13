@@ -3,6 +3,7 @@
 做法是一步前瞻加投影:對每個合法指令在複本上試跑,把自己這回合「收尾」(攻擊或結束回合)、
 對手最好的一次收尾、自己下一回合最好的一次攻擊都算進去,再以盤面評估比較。NPC 只使用自己看得到的資訊:
 複本的牌堆重新洗過、骰子用另一個亂數,對手的手牌只看張數,對手蓋著的封魔當作不會翻開。
+怎麼做都輸時不放棄:改看執行後的盤面評估,在會讓手牌減少的行動中挑比現在好的。
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ OPTION_CAP = 40         # 一次決策最多評估幾個非收尾的指令
 NESTED_CAP = 8          # 複本中自己的選擇最多比較幾個選項
 FOLLOW_CAP = 12         # 得到魔力之後,最多再試幾個接著做的行動
 TERMINAL = ("attack", "end_turn")
+HAND_PLAYS = ("place_source", "summon", "harmonize", "equip", "cast_spell", "set_seal")     # 會讓手牌減少的行動
 
 
 def choose_command(game: Game, me: int, rng: random.Random | None = None) -> dict:
@@ -41,7 +43,27 @@ def choose_command(game: Game, me: int, rng: random.Random | None = None) -> dic
     base = _value(game, me, best_end, rng)
     scored = [(_value(game, me, c, rng), i, c) for i, c in enumerate(others)]
     value, _, best = max(scored, key=lambda t: (t[0], -t[1]))
-    return best if value > base + EPS else best_end
+    if value > base + EPS:
+        return best
+    if base <= -WIN:                                # 怎麼做都輸:不放棄,照常出牌
+        return _keep_playing(game, me, others, rng) or best_end
+    return best_end
+
+
+def _keep_playing(game: Game, me: int, others: list[dict], rng: random.Random) -> dict | None:
+    """必輸時(投影都是輸,比不出差別):不推演對手,只看執行後的盤面評估,
+    在會讓手牌減少的行動中挑比現在好的。只限這些行動,手牌有限,所以不會空轉。"""
+    now, best, best_value = evaluate(game, me), None, None
+    for c in others:
+        if c["type"] not in HAND_PLAYS:
+            continue
+        sim = clone(game, rng)
+        apply(sim, c)
+        _resolve(sim, me, depth=1)
+        v = evaluate(sim, me)
+        if best_value is None or v > best_value:
+            best, best_value = c, v
+    return best if best_value is not None and best_value > now + EPS else None
 
 
 def _value(game: Game, me: int, cmd: dict, rng: random.Random) -> float:
