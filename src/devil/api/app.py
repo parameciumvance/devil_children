@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+import copy
+
 import asyncio
 import logging
 import mimetypes
@@ -115,7 +117,7 @@ def _state(room, viewer) -> dict:
     """viewer 視角的快照,加上房間資訊。線上房還沒開局時只有房間資訊(waiting)。"""
     info = {"mode": room.mode, "npc": room.npc}
     if room.tutorial is not None:
-        info["tutorial"] = tutorial.view(room.game, room.tutorial)
+        info["tutorial"] = tutorial.view(room.game, room.tutorial, room.tutorial_hint)
     if room.mode == "online":
         info["connected"] = room.connected()
         info["timer_seconds"] = room.timer_seconds
@@ -241,14 +243,74 @@ async def post_command(code: str, body: CommandBody, x_player_token: str | None 
         if room.tutorial is not None and not tutorial.accepts(room.game, room.tutorial, command):
             raise RoomError(409, "tutorial.locked", "教學的這一步要做指定的操作")
         events = submit(_game(room), command)
+        retry = False
         if room.tutorial is not None:
-            room.tutorial += 1
+            room.tutorial, retry = tutorial.after_command(room.game, room.tutorial)
         room.responded(player)
         room.reset_deadline()
         steps = [_payload(room, viewer, events)]
         await _broadcast(room, events, actor=player)
-        events = events + _drive_npc(room, viewer, steps)
+        if retry:                               # 挑戰的回合結束還沒贏:先演出這一手,再回到挑戰開始
+            batch = _restart_challenge(room)
+            steps.append(_payload(room, viewer, batch))
+            await _broadcast(room, batch)
+            events = events + batch
+        else:
+            events = events + _drive_npc(room, viewer, steps)
+        _mark_challenge(room)
     return {"actor": player, "steps": steps, **_payload(room, viewer, events)}
+
+
+def _mark_challenge(room) -> None:
+    """教學進到挑戰、而且輪到玩家時,記下挑戰開始的局面(只記一次)。"""
+    if (room.tutorial is not None and room.challenge_start is None and tutorial.STEPS[room.tutorial].free
+            and awaited_player(room.game) == tutorial.ME):
+        room.challenge_start = (copy.deepcopy(room.game.state), room.game.rng.getstate())
+
+
+def _restart_challenge(room) -> list[dict]:
+    """局面換回挑戰開始;事件記錄不倒退(序號只增不減),另外記一筆 tutorial_retry。"""
+    game = room.game
+    batch = [{"type": "tutorial_retry", "player": tutorial.ME, "score": game.state.players[tutorial.ME].score}]
+    state, rng = room.challenge_start
+    game.state = copy.deepcopy(state)
+    game.rng.setstate(rng)
+    game.log.extend(batch)
+    return batch
+
+
+def _challenge_room(room):
+    if room.tutorial is None:
+        raise RoomError(409, "tutorial.not_tutorial", "這個房間不是教學")
+    if not tutorial.STEPS[room.tutorial].free or room.challenge_start is None:
+        raise RoomError(409, "tutorial.not_challenge", "現在不是教學的挑戰")
+
+
+@app.post("/api/rooms/{code}/tutorial/retry")
+async def post_tutorial_retry(code: str, x_player_token: str | None = Header(default=None)):
+    """教學的挑戰:回到這一回合開始。"""
+    room = store.get(code)
+    player = room.player_of(x_player_token)
+    viewer = room.viewer_of(x_player_token)
+    room.touch()
+    async with room.lock:
+        _challenge_room(room)
+        events = _restart_challenge(room)
+        await _broadcast(room, events, actor=player)
+    return {"actor": player, **_payload(room, viewer, events)}
+
+
+@app.post("/api/rooms/{code}/tutorial/hint")
+async def post_tutorial_hint(code: str, x_player_token: str | None = Header(default=None)):
+    """教學的挑戰:打開下一層提示。"""
+    room = store.get(code)
+    player = room.player_of(x_player_token)
+    viewer = room.viewer_of(x_player_token)
+    room.touch()
+    async with room.lock:
+        _challenge_room(room)
+        room.tutorial_hint = min(tutorial.HINTS, room.tutorial_hint + 1)
+    return {"actor": player, **_payload(room, viewer, [])}
 
 
 @app.post("/api/rooms/{code}/tutorial/next")
@@ -262,11 +324,13 @@ async def post_tutorial_next(code: str, x_player_token: str | None = Header(defa
         if room.tutorial is None:
             raise RoomError(409, "tutorial.not_tutorial", "這個房間不是教學")
         step = tutorial.view(room.game, room.tutorial)
-        if step["final"] or tutorial.STEPS[room.tutorial].action is not None:
+        s = tutorial.STEPS[room.tutorial]
+        if step["final"] or s.action is not None or s.free:
             raise RoomError(409, "tutorial.locked", "教學的這一步要做指定的操作")
         room.tutorial += 1
         steps = [_payload(room, viewer, [])]
         events = _drive_npc(room, viewer, steps)
+        _mark_challenge(room)
     return {"actor": player, "steps": steps, **_payload(room, viewer, events)}
 
 

@@ -200,6 +200,7 @@ function describe(e) {
     case "card_played": return e.action === "summon" ? null
       : L("log.card_played", { action: PLAY_ACTION[e.action] || t("log.frag.use"), card: nameOf(e.card) });
     case "mulligan": return L("log.mulligan");
+    case "tutorial_retry": return { text: L("log.tutorial_retry", { missing: 20 - e.score }), cls: "turn" };
     case "effect_retargeted": return L("log.effect_retargeted", { source: nameOf(e.source), target: e.target !== undefined ? nameOf(e.target) : P(e.target_player) });
     case "battle_cancelled": return L("log.battle_cancelled");
     case "attack_stopped": return L("log.attack_stopped", { demon: nameOf(e.demon), state: STATE_NAME[e.status] });
@@ -533,6 +534,7 @@ async function send(cmd) {
     }
     // 一個回應可能含好幾段(自己的指令,加上 NPC 接著做的每個行動):逐段演出並更新盤面
     for (const step of data.steps || [data]) await applyUpdate(step.state, step.events, true);
+    noteTutorialRetry((data.steps || [data]).flatMap((step) => step.events));
   } catch (err) {
     toast(errorText(err));
   } finally {

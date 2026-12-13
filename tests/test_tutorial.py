@@ -1,11 +1,13 @@
 """教學對局:固定局面、每一步的鎖定、照劇本的對手,以及從頭玩到獲勝。"""
 import copy
+import random
 
 import pytest
 from fastapi.testclient import TestClient
 
 from devil import tutorial
 from devil.api.app import app, store
+from devil.engine import Game, submit
 
 
 @pytest.fixture
@@ -32,8 +34,11 @@ class Play:
         return self.post("commands", json={"command": {k: v for k, v in command.items() if k != "player"}})
 
     def advance(self):
-        """照這一步的要求做,回傳回應。"""
-        res = self.command(self.step["expect"][0]) if self.step["expect"] else self.post("tutorial/next")
+        """照這一步的要求做,回傳回應;挑戰時送出求解的第一個指令。"""
+        if self.step["free"]:
+            res = self.command(tutorial.solve(store.get(self.code).game)[0])
+        else:
+            res = self.command(self.step["expect"][0]) if self.step["expect"] else self.post("tutorial/next")
         assert res.status_code == 200, (self.step, res.text)
         data = res.json()
         self.state = data["state"]
@@ -62,10 +67,10 @@ def test_play_through(client):
     play, seen = Play(client), {}
     while not play.step["final"]:
         play.advance()
-        seen[play.step["id"]] = scores(play.state)
+        seen.setdefault(play.step["id"], scores(play.state))     # 挑戰會停留幾個指令:記進入時的得點
     assert list(seen) == [s.id for s in tutorial.STEPS[1:]]
     assert seen["turn_ends"] == [12, 18] and seen["barrier"] == [13, 18] and seen["flip"] == [15, 18]
-    assert seen["place_last"] == [17, 18] and seen["finish"] == [19, 18] and seen["end"] == [20, 18]
+    assert seen["challenge"] == [17, 18] and seen["end"] == [20, 18] and len(tutorial.STEPS) == 21
     assert play.state["winner"] == 0
     assert play.post("tutorial/next").json()["code"] == "tutorial.locked"
 
@@ -86,6 +91,9 @@ def test_every_step_rejects_other_commands(client):
     """每一步只接受指定的指令:其他合法的指令都被拒絕,狀態與步驟不變。"""
     play = Play(client)
     while not play.step["final"]:
+        if play.step["free"]:                   # 挑戰是自由操作(另外測)
+            play.advance()
+            continue
         game = store.get(play.code).game
         before = copy.deepcopy(game.state)
         for c in play.state["legal"]:
@@ -149,3 +157,108 @@ def test_tutorial_has_no_cheats_or_forfeit(client):
     play = Play(client)
     assert play.post("forfeit").json()["code"] == "room.forfeit_unsupported"
     assert play.post("debug", json={"op": "set_score", "player": 0, "score": 19}).json()["code"] == "debug.forbidden"
+
+
+# ---------------------------------------------------------------- 最後的挑戰
+
+def fork(game: Game) -> Game:
+    return Game(state=copy.deepcopy(game.state), cards=game.cards, db=game.db, rng=random.Random(0), log=[])
+
+
+def challenge(client) -> "Play":
+    play = Play(client)
+    play.until("challenge")
+    return play
+
+
+def test_challenge_starts_on_the_last_turn(client):
+    play = challenge(client)
+    me = play.state["players"][0]
+    assert scores(play.state) == [17, 18] and play.state["turn_player"] == 0
+    assert sorted(c["card"] for c in me["hand"]) == sorted([tutorial.BLUE, tutorial.BLAST, tutorial.COIN])
+    assert play.step["free"] is True and play.step["hint"] == 0 and play.step["hint_expect"] == []
+    assert play.step["step"] == 20 and play.step["expect"] == []
+
+
+def test_challenge_is_solvable_but_not_by_attacking_first(client):
+    play = challenge(client)
+    game = store.get(play.code).game
+    line = tutorial.solve(game)
+    assert [c["type"] for c in line if c["type"] != "swap"] == ["place_source", "cast_spell", "attack"]
+    rushed = fork(game)
+    submit(rushed, {"type": "attack", "target": rushed.state.players[1].bench[0].uid, "player": 0})
+    assert tutorial.solve(rushed) is None
+    coin = fork(game)
+    submit(coin, {"type": "place_source", "card": next(u for u in coin.state.players[0].hand
+                                                      if coin.cards[u].card_id == tutorial.COIN), "player": 0})
+    assert tutorial.solve(coin) is None
+
+
+def test_failed_challenge_restarts_the_turn(client):
+    play = challenge(client)
+    start = copy.deepcopy(store.get(play.code).game.state)
+    target = play.state["players"][1]["bench"][0]["uid"]
+    res = play.command({"type": "attack", "target": target})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["steps"][0]["state"]["players"][0]["score"] == 19          # 先看到攻擊的結果
+    last = data["steps"][-1]
+    assert [e for e in last["events"] if e["type"] == "tutorial_retry"] == [{"type": "tutorial_retry", "player": 0, "score": 19}]
+    assert scores(last["state"]) == [17, 18] and last["state"]["turn_player"] == 0
+    assert last["state"]["tutorial"]["id"] == "challenge"
+    assert store.get(play.code).game.state == start
+    assert data["seq"] == len(store.get(play.code).game.log)                # 事件記錄沒有倒退
+
+
+def test_retry_button_restarts_the_turn(client):
+    play = challenge(client)
+    start = copy.deepcopy(store.get(play.code).game.state)
+    blue = next(c for c in play.state["legal"] if c["type"] == "place_source")
+    play.command(blue)
+    assert store.get(play.code).game.state != start
+    data = play.post("tutorial/retry").json()
+    assert store.get(play.code).game.state == start
+    assert any(e["type"] == "tutorial_retry" for e in data["events"])
+    assert data["state"]["tutorial"]["id"] == "challenge"
+
+
+def test_solving_the_challenge_ends_the_tutorial(client):
+    play = challenge(client)
+    for c in tutorial.solve(store.get(play.code).game):
+        play.command(c)
+    state = client.get(f"/api/rooms/{play.code}/state", headers={"X-Player-Token": play.token}).json()
+    assert state["winner"] == 0 and state["tutorial"]["id"] == "end" and state["tutorial"]["final"]
+
+
+def test_hints_open_one_layer_at_a_time(client):
+    play = challenge(client)
+    for level in (1, 2):
+        data = play.post("tutorial/hint").json()
+        assert data["state"]["tutorial"]["hint"] == level and data["state"]["tutorial"]["hint_expect"] == []
+    data = play.post("tutorial/hint").json()
+    step = data["state"]["tutorial"]
+    card = lambda uid: store.get(play.code).game.cards[uid].card_id
+    assert step["hint"] == 3 and len(step["hint_expect"]) == 1
+    assert step["hint_expect"][0]["type"] == "place_source" and card(step["hint_expect"][0]["card"]) == tutorial.BLUE
+    assert play.post("tutorial/hint").json()["state"]["tutorial"]["hint"] == 3        # 最多 3 層
+    state = client.get(f"/api/rooms/{play.code}/state", headers={"X-Player-Token": play.token}).json()
+    assert state["tutorial"]["hint"] == 3                                               # 重新整理保留
+    coin = next(c for c in state["legal"] if c["type"] == "place_source" and card(c["card"]) == tutorial.COIN)
+    data = play.command(coin).json()
+    assert data["state"]["tutorial"]["hint_expect"] == []                               # 贏不了:建議重來
+    data = play.post("tutorial/retry").json()
+    assert data["state"]["tutorial"]["hint"] == 3 and len(data["state"]["tutorial"]["hint_expect"]) == 1
+
+
+def test_challenge_endpoints_are_rejected_elsewhere(client):
+    play = Play(client)
+    for path in ("tutorial/hint", "tutorial/retry"):
+        res = play.post(path)
+        assert res.status_code == 409 and res.json()["code"] == "tutorial.not_challenge"
+    assert store.get(play.code).tutorial_hint == 0
+    play.until("challenge")
+    assert play.post("tutorial/next").json()["code"] == "tutorial.locked"
+    data = client.post("/api/rooms", json={"mode": "npc", "decks": ["starter", "starter"], "first_player": 0}).json()
+    for path in ("tutorial/hint", "tutorial/retry"):
+        res = client.post(f"/api/rooms/{data['code']}/{path}", headers={"X-Player-Token": data["player_tokens"][0]})
+        assert res.status_code == 409 and res.json()["code"] == "tutorial.not_tutorial"

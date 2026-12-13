@@ -461,6 +461,7 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
 #tutorial .head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
 #tutorial p { margin: 8px 0; line-height: 1.6; }
 #tutorial .task { color: var(--accent); font-weight: 700; }
+#tutorial .hint { padding: 6px 10px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, .05); }
 #tutorial .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 #tutorial .buttons:empty { display: none; }
 #tutorial.waiting { opacity: .5; pointer-events: none; }
