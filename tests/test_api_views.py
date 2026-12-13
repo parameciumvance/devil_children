@@ -1,4 +1,4 @@
-from conftest import BLUE, RED
+from conftest import BLUE, COIN, RED
 
 from devil.api.views import filter_events, snapshot
 from devil.engine import new_game
@@ -122,3 +122,38 @@ def test_deck_list_hidden_from_opponent(decks):
     assert snapshot(g, 1)["players"][0]["deck_list"] is None
     both = snapshot(g, "all")["players"]
     assert both[0]["deck_list"] and both[1]["deck_list"]
+
+
+# ---- 快照的支付方式(change choose-payment)
+
+def test_payments_parallel_to_legal(board):
+    r1, r2, b = board.mana(0, RED, RED, BLUE)
+    uid = board.hand(0, "FD-053")                    # ミズチ 白 1 + 紅 1
+    snap = snapshot(board.g, 0)
+    assert len(snap["payments"]) == len(snap["legal"])
+    pays = {c["zone"]: p for c, p in zip(snap["legal"], snap["payments"]) if c["type"] == "summon"}
+    assert pays == {"battle": [[r1, r2], [r1, b]], "bench": [[r1, r2], [r1, b]]}
+    end = snap["legal"].index({"type": "end_turn", "player": 0})
+    assert snap["payments"][end] is None
+
+
+def test_payments_hidden_from_opponent(board):
+    board.mana(0, RED, RED)
+    board.hand(0, "FD-053")
+    assert snapshot(board.g, 1)["payments"] == []
+
+
+def test_payments_null_when_pool_pays(board):
+    board.mana(0, RED)
+    board.p(0).pool.update(red=1, blue=1)
+    uid = board.hand(0, "FD-053")
+    snap = snapshot(board.g, 0)
+    assert [p for c, p in zip(snap["legal"], snap["payments"]) if c.get("card") == uid] == [None, None]
+
+
+def test_payments_follow_command_payment(board):
+    s1, s2, coin = board.mana(0, BLUE, BLUE, COIN)
+    board.hand(0, "FD-103")                          # キャッシュバンク 藍 1 + 白 1,墓地沒有魔源
+    snap = snapshot(board.g, 0)
+    i = next(i for i, c in enumerate(snap["legal"]) if c["type"] == "cast_spell")
+    assert snap["legal"][i]["payment"] == [s1, coin] and snap["payments"][i] == [[s1, coin]]

@@ -53,7 +53,7 @@ def blocked_actions(game: Game, legal: list[dict] | None = None) -> list[dict]:
         if card.type == "demon":
             same = [d for d in ps.demons() if game.card(d.uid).name_ja == card.name_ja]
             if same:
-                cost = Mana(card.cost.red, card.cost.blue, card.cost.white + 1)
+                cost = _e.harmonize_cost(card)
                 full = all(len(d.stack) >= STACK_LIMIT for d in same)
                 short = auto_payment(game, p, cost) is None
                 add("harmonize", "card", u, NO_MANA if short or not full else ("harmonize.full", None, {}))
