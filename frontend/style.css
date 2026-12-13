@@ -269,6 +269,11 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #menu .forecast .good { color: #8fd694; }
 #menu .forecast .bad { color: #ff8f8f; }
 #menu .forecast .strong { font-weight: bold; }
+#menu .pay { font-size: 12px; line-height: 1.5; padding: 0 10px 4px; border-left: 2px solid var(--line); margin-left: 6px; color: var(--muted); }
+#menu .pay .pay-change { font-size: 12px; padding: 0 6px; }
+#menu .pay-options { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+#menu .pay-options button { font-size: 12px; padding: 2px 6px; }
+#menu .pay-options button.current { border-color: var(--accent); color: var(--text); }
 #menu .forecast .note { color: var(--muted); }
 #toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30;

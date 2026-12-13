@@ -349,6 +349,80 @@ function sealSacrificeMenu(cmd, x, y) {
   openMenu(x, y, t("ui.sacrifice.title"), items);
 }
 
+// ---- 支付預覽與換支付方式(battle-ui「支付預覽與換支付方式」)。支付方式由伺服器算(快照的 payments,
+// 與 legal 一一對應,第一種是預設);這裡只顯示與記住選了哪一種,送出時一律帶 payment。
+const PAY_PICK = new Map();     // 支付方式清單(JSON)→ 選的第幾種
+const PAY_OPEN = new Set();     // 展開了選項的清單
+function clearPayChoice() { PAY_PICK.clear(); PAY_OPEN.clear(); }
+
+function paymentsOf(c) {
+  const i = S.legal.indexOf(c);
+  return i >= 0 && S.payments ? S.payments[i] : null;
+}
+const payIndex = (opts) => (opts ? PAY_PICK.get(JSON.stringify(opts)) || 0 : 0);
+function withPayment(c, payment) {
+  const opts = paymentsOf(c);
+  const pay = payment !== undefined ? payment : opts ? opts[payIndex(opts)] : null;
+  return pay ? { ...c, payment: pay } : c;
+}
+
+const isCoin = (uid) => { const g = CARDS[UIDS[uid]] && CARDS[UIDS[uid]].source_gain; return !!(g && g.white); };
+function sourcesText(uids) {
+  const counts = new Map();
+  // 固定紅、藍、金幣的順序(不跟著 uid 的順序)
+  const rank = (u) => { const g = (CARDS[UIDS[u]] && CARDS[UIDS[u]].source_gain) || {}; return g.red ? 0 : g.blue ? 1 : 2; };
+  for (const u of [...uids].sort((a, b) => rank(a) - rank(b))) counts.set(UIDS[u], (counts.get(UIDS[u]) || 0) + 1);
+  return [...counts].map(([id, n]) => t("ui.pay.count", { card: nameOfCard(id), n })).join(t("ui.pay.sep"));
+}
+function payText(option) {
+  const left = S.players[S.turn_player].mana_up.map((c) => c.uid).filter((u) => !option.includes(u));
+  return t("ui.pay.preview", { paid: sourcesText(option), left: left.length ? sourcesText(left) : t("ui.pay.none_left") })
+    + (option.some(isCoin) ? t("ui.pay.coin_trash") : "");
+}
+
+// 費用全由魔法得到的魔力支付(快照的 payments 是 null,但這個動作本來要付費)
+function paidByPool(c) {
+  const pool = S.players[S.turn_player].pool;
+  if (!pool || !(pool.red || pool.blue)) return false;
+  const total = (m) => (m ? m.red + m.blue + m.white : 0);
+  if (c.type === "harmonize") return true;
+  if (["summon", "equip", "cast_spell"].includes(c.type)) return total(CARDS[UIDS[c.card]] && CARDS[UIDS[c.card]].cost) > 0;
+  if (c.type === "use_magic" && c.equip === undefined) { const f = faceOf(c.demon); return total(f && f.ability && f.ability.cost) > 0; }
+  return false;
+}
+
+function payNode(opts, refresh) {
+  const key = JSON.stringify(opts), cur = payIndex(opts);
+  const node = el("div", { class: "pay", onclick: (e) => e.stopPropagation() }, el("span", {}, payText(opts[cur])));
+  if (opts.length < 2) return node;
+  const toggle = () => { if (PAY_OPEN.has(key)) PAY_OPEN.delete(key); else PAY_OPEN.add(key); refresh(); };
+  node.append(" ", el("button", { class: "pay-change", onclick: (e) => { e.stopPropagation(); toggle(); } }, t("ui.pay.change")));
+  if (PAY_OPEN.has(key)) {
+    node.append(el("div", { class: "pay-options" }, opts.map((o, i) => el("button", {
+      class: i === cur ? "current" : "",
+      onclick: (e) => { e.stopPropagation(); PAY_PICK.set(key, i); PAY_OPEN.delete(key); refresh(); },
+    }, `${i === cur ? "●" : "○"} ${payText(o)}`))));
+  }
+  return node;
+}
+
+// 費用相同(支付方式清單相同)的動作共用一行預覽,放在最後一個後面
+function withPayPreviews(items, refresh) {
+  const keyOf = (it) => {
+    if (!it.pay) return null;
+    const opts = paymentsOf(it.pay);
+    return opts ? JSON.stringify(opts) : paidByPool(it.pay) ? "pool" : null;
+  };
+  const keys = items.map(keyOf);
+  const out = [];
+  items.forEach((it, i) => {
+    out.push(it);
+    if (keys[i] === null || keys.indexOf(keys[i], i + 1) !== -1) return;
+    out.push({ node: keys[i] === "pool" ? el("div", { class: "pay" }, t("ui.pay.pool")) : payNode(paymentsOf(it.pay), refresh) });
+  });
+  return out;
+}
+
 // 有對象的魔法與降魔:選單只列一項,選了之後到畫面上點對象(使用者要求)。
 // 對象欄位依序比對:target(仲魔 / 魔源 / 魔裝)或 target_player(魔力戰士),再來 attack_target。
 const PICK_TYPES = new Set(["use_magic", "cast_spell"]);
@@ -365,11 +439,11 @@ function pickLabel(c) {
   return t("ui.cmd.use");
 }
 
-function menuItems(acts, x, y) {
+function menuItems(acts, x, y, refresh) {
   const items = [];
   const groups = new Map();
   const necroma = acts.filter((c) => c.type === "equip" && c.zone !== undefined);
-  if (necroma.length) items.push({ label: t("ui.cmd.necroma"), fn: () => necromaMenu(necroma) });
+  if (necroma.length) items.push({ label: t("ui.cmd.necroma"), fn: () => necromaMenu(necroma.map((c) => withPayment(c))), pay: necroma[0] });
   for (const c of acts) {
     if (necroma.includes(c)) continue;
     if (PICK_TYPES.has(c.type) && pickKeys(c).length) {
@@ -377,15 +451,15 @@ function menuItems(acts, x, y) {
       if (!groups.has(key)) {
         const g = { label: pickLabel(c), cmds: [], step: 0 };
         groups.set(key, g);
-        items.push({ label: g.label, fn: () => startPicking(g) });
+        items.push({ label: g.label, fn: () => { g.payIndex = payIndex(paymentsOf(c)); startPicking(g); }, pay: c });
       }
       groups.get(key).cmds.push(c);
     } else {
-      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)),
-        extra: c.type === "attack" ? forecastNode(c) : null });
+      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(withPayment(c))),
+        extra: c.type === "attack" ? forecastNode(c) : null, pay: c });
     }
   }
-  return items;
+  return withPayPreviews(items, refresh);
 }
 
 // ------------------------------------------------------------------ 操作提示(快照的 blocked 與 forecasts)
@@ -461,7 +535,11 @@ function pickValue(value) {
   const key = pickingKey();
   const left = picking.cmds.filter((c) => c[key] === value);
   if (!left.length) { if (!S.pending) endPicking(); return; }
-  if (left.length === 1) { endPicking(); send(left[0]); return; }
+  if (left.length === 1) {
+    const opts = paymentsOf(left[0]);
+    const payment = opts ? opts[Math.min(picking.payIndex || 0, opts.length - 1)] : null;
+    endPicking(); send(withPayment(left[0], payment)); return;
+  }
   picking = { ...picking, cmds: left, step: picking.step + 1 };
   render();
 }
@@ -490,13 +568,19 @@ function onCardClick(uid, ev) {
   if (!$("#debug").hidden) renderDebug();
   const acts = actionsFor(uid);
   const { clientX: x, clientY: y } = ev;
-  const items = [...menuItems(acts, x, y), ...blockedItems(uid)];
+  clearPayChoice();
   // 面板在盤面下方時(手機)右側的資料看不到:沒有動作就直接放大,有動作就在選單加「查看卡片」
   const face = panelBelow() ? faceOf(uid) : null;
+  const build = () => {
+    const items = [...menuItems(acts, x, y, show), ...blockedItems(uid)];
+    if (face && items.length) items.push({ label: t("ui.view_card"), fn: () => { closeMenu(); zoomCard(face.id); } });
+    return items;
+  };
+  const show = () => openMenu(x, y, nameOf(uid), build());   // 換支付方式後重畫選單
+  const items = build();
   if (face && !items.length) { closeMenu(); zoomCard(face.id); return; }
-  if (face) items.push({ label: t("ui.view_card"), fn: () => { closeMenu(); zoomCard(face.id); } });
   if (!items.length) { closeMenu(); return; }
-  openMenu(x, y, nameOf(uid), items);
+  show();
 }
 
 /* 指令送出後到盤面更新完為止是 BUSY,期間不再送其他指令:對 NPC 時伺服器會連 NPC 的回合一起算完才回應,
@@ -693,7 +777,7 @@ function necromaMenu(cmds) {
 function openMenu(x, y, title, items) {
   const menu = $("#menu");
   menu.replaceChildren(el("div", { class: "title" }, title),
-    ...items.flatMap((it) => (it.why
+    ...items.flatMap((it) => (it.node ? [it.node] : it.why
       ? [el("div", { class: "blocked", "aria-disabled": "true", onclick: (e) => e.stopPropagation() }, it.label, el("span", { class: "why" }, it.why))]
       : [el("button", { onclick: (e) => { e.stopPropagation(); it.fn(); } }, it.label), it.extra].filter(Boolean))));
   menu.hidden = false;
@@ -701,7 +785,7 @@ function openMenu(x, y, title, items) {
   menu.style.left = `${Math.min(x, window.innerWidth - w - 8)}px`;
   menu.style.top = `${Math.min(y, window.innerHeight - h - 8)}px`;
 }
-function closeMenu() { $("#menu").hidden = true; }
+function closeMenu() { $("#menu").hidden = true; clearPayChoice(); }
 
 let toastTimer = null;
 function toast(msg) {

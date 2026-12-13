@@ -515,6 +515,16 @@ def test_cash_bank_still_needs_a_source_in_trash(board):
     board.reject("spell.no_effect", type="cast_spell", card=uid)
 
 
+def test_cash_bank_listed_with_coin_payment_when_gems_suffice(board):
+    """寶石夠付時自動挑選不用金幣;改用金幣付就能用,所以列出並帶 payment(change choose-payment)。"""
+    s1, s2, coin = board.mana(0, BLUE, BLUE, COIN)
+    uid = board.hand(0, CASHBANK)                                       # 費用 藍 1 + 白 1;墓地沒有魔源
+    cmds = [c for c in legal_commands(board.g) if c["type"] == "cast_spell"]
+    assert cmds == [{"type": "cast_spell", "card": uid, "payment": [s1, coin], "player": 0}]
+    board.do(**cmds[0])
+    assert board.pending["candidates"] == [coin] and board.p(0).mana_up == [s2]
+
+
 def test_fusion_can_be_abandoned(board):
     a = board.demon(0, MIZUCHI)
     b = board.demon(0, KUDA, "bench")

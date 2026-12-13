@@ -15,7 +15,7 @@ from .effects import EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SEALS, SPELLS, 
 from .effects.nodes import PUSHED
 from .effects.registry import NO_TARGET, PLAYER, SELF
 from .errors import IllegalCommand
-from .payment import auto_payment, clear_pool, pay
+from .payment import after_pool, auto_payment, clear_pool, pay, payment_options
 from .state import (
     ASLEEP, BENCH_LIMIT, FIELD_LIMIT, GAME_OVER, HAND_SIZE, MAIN, READY, STACK_LIMIT, TAPPED, WIN_SCORE,
     CardInst, Demon, Game, GameState, PlayerState,
@@ -536,9 +536,13 @@ def _harmonize(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         raise IllegalCommand("harmonize.name", "只能疊在同名仲魔上")
     if len(target.stack) >= STACK_LIMIT:
         raise IllegalCommand("harmonize.full", "最多疊 3 張")
-    cost = Mana(card.cost.red, card.cost.blue, card.cost.white + 1)
-    pay(game, batch, player, cost, cmd.get("payment"))
+    pay(game, batch, player, harmonize_cost(card), cmd.get("payment"))
     _play(game, batch, player, "harmonize", uid, "summon", target=target.uid)
+
+
+def harmonize_cost(card) -> Mana:
+    """調和的費用:卡的費用加白 1。"""
+    return Mana(card.cost.red, card.cost.blue, card.cost.white + 1)
 
 
 def _necroma_targets(game: Game, player: int) -> list[int]:
@@ -827,19 +831,69 @@ def _pay_then_check(game: Game, batch: list[dict], player: int, effect, ctx: dic
     pay(game, batch, player, cost, payment)
 
 
-def _castable(game: Game, player: int, effect, ctx: dict, cost: Mana) -> bool:
-    """legal_commands 用:效果現在能用,或自動付費送進墓地的マッカ會讓它變得能用(見 _pay_then_check)。"""
+def _cast_payment(game: Game, player: int, effect, ctx: dict, cost: Mana) -> tuple[bool, list[int] | None]:
+    """legal_commands 用:(能不能用, 要指定的 payment)。效果現在就能用時不指定;
+    否則看付費送進墓地的マッカ能不能讓它變得能用(見 _pay_then_check),依支付方式的順序取第一種,
+    是自動挑選的那一種時也不指定。"""
     if _passes(game, effect, ctx):
-        return True
+        return True, None
     trash = game.state.players[player].trash
-    coins = [u for u in auto_payment(game, player, cost) or [] if game.card(u).source_gain.white]
-    if not coins:
-        return False
-    trash.extend(coins)
-    try:
-        return _passes(game, effect, ctx)
-    finally:
-        del trash[-len(coins):]
+    for i, option in enumerate(payment_options(game, player, cost)):
+        coins = [u for u in option if game.card(u).source_gain.white]
+        if not coins:
+            continue
+        trash.extend(coins)
+        try:
+            if _passes(game, effect, ctx):
+                return True, (None if i == 0 else option)
+        finally:
+            del trash[-len(coins):]
+    return False, None
+
+
+def _command_cost(game: Game, cmd: dict) -> Mana | None:
+    """合法指令要付的費用;不付費的指令是 None。"""
+    kind = cmd["type"]
+    if kind in ("summon", "equip", "cast_spell"):
+        return game.card(cmd["card"]).cost
+    if kind == "harmonize":
+        return harmonize_cost(game.card(cmd["card"]))
+    if kind == "use_magic" and cmd.get("equip") is None:
+        return game.face(game.find_demon(cmd["demon"])[1]).ability.cost
+    return None
+
+
+def payment_choices(game: Game, cmd: dict) -> list[list[int]] | None:
+    """合法指令 cmd 的支付方式(快照的 payments 用):第一種是送出時預設的付法。
+    不付費、或費用全由魔力池支付時是 None。指令帶 payment 時(付費的マッカ讓降魔可用)只列能讓它合法的方式。"""
+    cost = _command_cost(game, cmd)
+    player = cmd.get("player", game.state.turn_player)
+    if cost is None or after_pool(game, player, cost).total == 0:
+        return None
+    options = payment_options(game, player, cost)
+    if "payment" not in cmd:
+        return options
+    effect = SPELLS[game.cards[cmd["card"]].card_id]
+    ctx = _spell_ctx(game, player, cmd["card"], {f: cmd.get(f) for f in TARGET_FIELDS})
+    trash, out = game.state.players[player].trash, []
+    for option in options:
+        coins = [u for u in option if game.card(u).source_gain.white]
+        trash.extend(coins)
+        try:
+            if coins and _passes(game, effect, ctx):
+                out.append(option)
+        finally:
+            del trash[len(trash) - len(coins):]
+    return out
+
+
+def _cast_commands(game: Game, player: int, uid: int, effect, cost: Mana) -> list[dict]:
+    out = []
+    for sel in _selections(game, effect, player):
+        ok, payment = _cast_payment(game, player, effect, _spell_ctx(game, player, uid, sel), cost)
+        if ok:
+            out.append(dict({"type": "cast_spell", "card": uid}, **sel, **({"payment": payment} if payment else {})))
+    return out
 
 
 def _cast_spell(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -1197,8 +1251,7 @@ def legal_commands(game: Game) -> list[dict]:
         if card.type == "demon":
             if auto_payment(game, p, card.cost) is not None:
                 out += [{"type": "summon", "card": u, "zone": z} for z in zones]
-            cost = Mana(card.cost.red, card.cost.blue, card.cost.white + 1)
-            if auto_payment(game, p, cost) is not None:
+            if auto_payment(game, p, harmonize_cost(card)) is not None:
                 out += [{"type": "harmonize", "card": u, "target": d.uid} for d in ps.demons()
                         if game.card(d.uid).name_ja == card.name_ja and len(d.stack) < STACK_LIMIT]
         elif card.type == "equip" and auto_payment(game, p, card.cost) is not None:
@@ -1208,9 +1261,7 @@ def legal_commands(game: Game) -> list[dict]:
             else:
                 out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()]
         elif card.type == "spell" and card.id in SPELLS and auto_payment(game, p, card.cost) is not None:
-            effect = SPELLS[card.id]
-            out += [dict({"type": "cast_spell", "card": u}, **sel) for sel in _selections(game, effect, p)
-                    if _castable(game, p, effect, _spell_ctx(game, p, u, sel), card.cost)]
+            out += _cast_commands(game, p, u, SPELLS[card.id], card.cost)
         elif card.type == "seal" and (ps.mana_up or ps.mana_down):
             # 不是封魔的卡也可以蓋(set_seal 接受任何手牌),但只把封魔列進可行的指令
             out.append({"type": "set_seal", "card": u, "sacrifice": (ps.mana_down or ps.mana_up)[0]})

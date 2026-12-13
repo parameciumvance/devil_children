@@ -75,6 +75,26 @@ def test_play_through(client):
     assert play.post("tutorial/next").json()["code"] == "tutorial.locked"
 
 
+def test_play_through_with_explicit_payment(client):
+    """前端一律帶 payment(快照 payments 的預設):教學照樣接受,而且走得完(change choose-payment)。"""
+    play, paid = Play(client), 0
+    while not play.step["final"]:
+        if play.step["free"] or not play.step["expect"]:
+            play.advance()
+            continue
+        want = play.step["expect"][0]
+        i = next((i for i, c in enumerate(play.state["legal"]) if all(c.get(k) == v for k, v in want.items())), None)
+        options = play.state["payments"][i] if i is not None else None
+        if not options:                          # 不付費的步驟(含蓋封魔選送進墓地的魔源)照原本送
+            play.advance()
+            continue
+        cmd, paid = dict(play.state["legal"][i], payment=options[0]), paid + 1
+        res = play.command(cmd)
+        assert res.status_code == 200, (play.step, res.text)
+        play.state = res.json()["state"]
+    assert paid > 0 and play.state["winner"] == 0
+
+
 def test_opponent_waits_until_the_explanation_is_read(client):
     play = Play(client)
     play.until("turn_ends")
