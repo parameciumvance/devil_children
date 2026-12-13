@@ -140,6 +140,7 @@
   {"id": "site", "title": "Playing on this site", "blocks": [
    {"list": [
     "Shuffling, dice, payments, damage and points are all handled for you. Click a card to see what you can do with it.",
+    "Click your Deck to see your deck list: how many of each card you brought and how many are still in the Deck (not their order). Click a Trash to see the cards in it.",
     "Online rooms can have a timer. When time runs out, an action is chosen for you, usually ending the turn or not using an effect. You never lose just because time ran out.",
     "If the opponent runs out of time 2 times in a row in a timed room, or is disconnected for 60 seconds on their turn in an untimed room, you can end the game and win, or keep waiting.",
     "In online rooms, while you have a set card you are asked at every timing whether to reveal it. With “Auto-pass when no Seal can be used” on, timings where you cannot reveal it are skipped after 3 seconds.",

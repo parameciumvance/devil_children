@@ -69,3 +69,56 @@ def test_game_over_no_legal(board):
     board.do(type="attack")
     snap = snapshot(board.g, "all")
     assert snap["winner"] == 0 and snap["win_reason"] == "score" and snap["legal"] == [] and snap["awaited"] is None
+
+
+# ---- 牌組資訊(view-deck-list)
+
+def _entry(snap_player, card_id):
+    return next(e for e in snap_player["deck_list"] if e["card"] == card_id)
+
+
+def test_deck_list_after_opening(decks):
+    from collections import Counter
+    g = new_game(decks, seed=1, first_player=0)
+    me = snapshot(g, 0)["players"][0]
+    want = Counter(decks[0])
+    assert {e["card"]: e["total"] for e in me["deck_list"]} == dict(want)
+    assert sum(e["total"] for e in me["deck_list"]) == len(decks[0])
+    assert sum(e["left"] for e in me["deck_list"]) == me["deck_count"]
+    assert [e["card"] for e in me["deck_list"]] == sorted(want)
+    in_deck = Counter(g.cards[u].card_id for u in g.state.players[0].deck)
+    assert {e["card"]: e["left"] for e in me["deck_list"]} == {c: in_deck[c] for c in want}
+
+
+def test_deck_list_left_follows_draw_and_summon(decks):
+    from collections import Counter
+    from devil.engine.state import Demon
+    g = new_game(decks, seed=1, first_player=0)
+    ps = g.state.players[0]
+    counts = Counter(decks[0])
+    # 找一種牌組中有 3 張以上的仲魔,把它們整理成 1 張在手牌、2 張在牌堆
+    cid = next(c for c, n in counts.items() if n >= 3 and g.db[c].type == "demon")
+    uids = [u for u in g.cards if g.cards[u].owner == 0 and g.cards[u].card_id == cid]
+    for u in uids:
+        for zone in (ps.deck, ps.hand):
+            if u in zone:
+                zone.remove(u)
+    ps.hand.append(uids[0])
+    ps.deck[:0] = uids[1:3]
+    for u in uids[3:]:
+        ps.trash.append(u)
+    e = _entry(snapshot(g, 0)["players"][0], cid)
+    assert (e["total"], e["left"]) == (counts[cid], 2)
+    ps.hand.remove(uids[0])
+    ps.bench.append(Demon(uid=uids[0], stack=[uids[0]]))
+    assert _entry(snapshot(g, 0)["players"][0], cid)["left"] == 2
+    ps.hand.append(ps.deck.pop(0))
+    assert _entry(snapshot(g, 0)["players"][0], cid)["left"] == 1
+
+
+def test_deck_list_hidden_from_opponent(decks):
+    g = new_game(decks, seed=1, first_player=0)
+    assert snapshot(g, 0)["players"][1]["deck_list"] is None
+    assert snapshot(g, 1)["players"][0]["deck_list"] is None
+    both = snapshot(g, "all")["players"]
+    assert both[0]["deck_list"] and both[1]["deck_list"]
