@@ -1128,20 +1128,27 @@ function show(section) {
   $("#builder").hidden = section !== "builder";
 }
 
-/* 首頁的牌組選單:預組 + 存在瀏覽器裡、合乎構築規則的自訂牌組。選項的值是 preset:<id> 或 saved:<id>。 */
+const RANDOM_DECK = "random";
+let npcDeck = RANDOM_DECK;            // 對 NPC 時第二個選單的選擇(切到其他模式再回來時還原)
+
+/* 首頁的牌組選單:預組 + 存在瀏覽器裡、合乎構築規則的自訂牌組。選項的值是 preset:<id> 或 saved:<id>;
+ * NPC 的牌組另有 random(預設),開始時才從預組抽一副。 */
 function refreshDeckSelects() {
   const saved = DeckStore.list().filter((d) => validateDeckCards(d.cards).length === 0);
   ["#deck-0", "#deck-1"].forEach((sel, i) => {
-    const before = $(sel).value;
+    const npc = i === 1 && $("#mode").value === "npc";
+    const before = npc ? npcDeck : $(sel).value;
     $(sel).replaceChildren(
+      ...(npc ? [el("option", { value: RANDOM_DECK }, t("ui.deck_option_random"))] : []),
       ...PRESETS.map((d) => el("option", { value: `preset:${d.id}` }, t("ui.deck_option", { name: presetName(d), count: d.count }))),
       ...saved.map((d) => el("option", { value: `saved:${d.id}` }, t("ui.deck_option_saved", { name: d.name, count: deckTotal(d.cards) }))));
     const values = [...$(sel).options].map((o) => o.value);
-    $(sel).value = values.includes(before) ? before : values[Math.min(i, values.length - 1)];
+    $(sel).value = values.includes(before) ? before : values[0];
   });
 }
 
 function deckSpec(value) {
+  if (value === RANDOM_DECK) return PRESETS[Math.floor(Math.random() * PRESETS.length)].id;
   if (value.startsWith("saved:")) {
     const d = DeckStore.get(value.slice(6));
     return { name: d.name, cards: d.cards };
@@ -1150,6 +1157,7 @@ function deckSpec(value) {
 }
 
 function refreshModeLabels() {
+  refreshDeckSelects();
   const mode = $("#mode").value;
   $("#deck-label-0").textContent = mode === "local" ? t("ui.home.deck_of", { player: t("ui.player_n", { n: 1 }) }) : t("ui.home.your_deck");
   $("#deck-label-1").textContent = t("ui.home.deck_of", { player: mode === "npc" ? t("ui.npc") : t("ui.player_n", { n: 2 }) });
@@ -1483,9 +1491,9 @@ async function init() {
   showVersion();
   for (const c of cards) CARDS[c.id] = c;
   PRESETS = decks;
-  refreshDeckSelects();
   refreshModeLabels();
   $("#mode").addEventListener("change", refreshModeLabels);
+  $("#deck-1").addEventListener("change", (e) => { if ($("#mode").value === "npc") npcDeck = e.target.value; });
   $("#open-builder").addEventListener("click", () => Builder.open(null));
   $("#home-rules").addEventListener("click", openRules);
   $("#game-rules").addEventListener("click", openRules);

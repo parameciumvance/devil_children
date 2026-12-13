@@ -1,0 +1,79 @@
+{
+ "id": "theme-sleep",
+ "name": "夢魘沉睡",
+ "order": 30,
+ "cards": [
+  {
+   "id": "FD-028",
+   "count": 3
+  },
+  {
+   "id": "FD-016",
+   "count": 2
+  },
+  {
+   "id": "FD-033",
+   "count": 1
+  },
+  {
+   "id": "FD-050",
+   "count": 2
+  },
+  {
+   "id": "FD-042",
+   "count": 2
+  },
+  {
+   "id": "FD-056",
+   "count": 1
+  },
+  {
+   "id": "FD-035",
+   "count": 2
+  },
+  {
+   "id": "FD-082",
+   "count": 1
+  },
+  {
+   "id": "FD-059",
+   "count": 2
+  },
+  {
+   "id": "FD-097",
+   "count": 2
+  },
+  {
+   "id": "FC-041",
+   "count": 2
+  },
+  {
+   "id": "FD-142",
+   "count": 1
+  },
+  {
+   "id": "FD-146",
+   "count": 2
+  },
+  {
+   "id": "FD-134",
+   "count": 2
+  },
+  {
+   "id": "FC-035",
+   "count": 1
+  },
+  {
+   "id": "FD-162",
+   "count": 9
+  },
+  {
+   "id": "FD-163",
+   "count": 4
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}

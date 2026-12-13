@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +10,8 @@ from devil.cards import load_decks
 from devil.engine import Demon, Game, IllegalCommand, new_game, submit
 from devil.engine.state import CardInst
 
+# 測試固定用的兩副牌組(以前的入門組),不隨正式的預組調整而變
+TEST_DECKS = load_decks(Path(__file__).parent / "decks")
 RED, BLUE, COIN = "FD-162", "FD-163", "FD-161"
 
 
@@ -103,7 +106,7 @@ def types(events: list[dict]) -> list[str]:
 
 @pytest.fixture
 def decks():
-    d = load_decks()
+    d = TEST_DECKS
     return d["trial-heat"].card_ids(), d["trial-water-wind"].card_ids()
 
 

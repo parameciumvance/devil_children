@@ -138,22 +138,33 @@ def test_names_use_taiwan_release_names():
     assert text["FD-038"]["effect"].endswith("只能對這隻水精靈使用。")
 
 
-PRESET_ORDER = ["trial-heat", "trial-water-wind", "attr-heat", "attr-water", "attr-wind", "attr-holy", "attr-dark"]
+THEMES = {"theme-magic": "魔法連發", "theme-sleep": "夢魘沉睡", "theme-oni": "羅剎狂怒", "theme-blade": "神兵突襲",
+          "theme-fusion": "降伏合體", "theme-giant": "巨神降臨"}
 
 
 def test_preset_order_and_names():
-    decks = load_decks()
-    assert list(decks) == PRESET_ORDER
-    assert decks["trial-heat"].name == "入門・熱之試煉"
-    assert decks["trial-water-wind"].name == "入門・水風之試煉"
-    assert [decks[f"attr-{a}"].name for a in ("heat", "water", "wind", "holy", "dark")] == [
-        "熱之魔道", "水之魔道", "風之魔道", "聖之魔道", "闇之魔道"]
+    assert {k: d.name for k, d in load_decks().items()} == {"starter": "初始之試煉", **THEMES}
+    assert list(load_decks()) == ["starter", *THEMES]
 
 
-@pytest.mark.parametrize("attribute", ["heat", "water", "wind", "holy", "dark"])
-def test_attribute_preset_is_mostly_its_attribute(attribute):
+@pytest.mark.parametrize("deck_id", THEMES)
+def test_theme_preset_is_not_one_attribute(deck_id):
+    """主題組依戰術搭配,不是單一屬性:任何屬性的仲魔都不超過一半。"""
     cards = load_cards()
-    ids = load_decks()[f"attr-{attribute}"].card_ids()
+    ids = load_decks()[deck_id].card_ids()
     demons = [cards[i] for i in ids if cards[i].type == "demon"]
-    assert len(demons) >= 12
-    assert sum(d.attribute == attribute for d in demons) * 4 >= len(demons) * 3
+    assert len(ids) == 40 and len(demons) == 16
+    assert all(sum(d.attribute == a for d in demons) * 2 <= len(demons) for a in ("heat", "water", "wind", "holy", "dark"))
+
+
+def test_starter_can_break_through_every_barrier():
+    """入門組不是單一屬性:熱、水、風的仲魔都有,沒有哪一種結界能擋下大部分的仲魔。"""
+    cards = load_cards()
+    used = [cards[i] for i in load_decks()["starter"].card_ids()]
+    demons = [c for c in used if c.type == "demon"]
+    assert len(used) == 40 and {d.attribute for d in demons} == {"heat", "water", "wind"}
+    for attribute in ("heat", "water", "wind"):
+        assert sum(d.attribute == attribute for d in demons) * 5 <= len(demons) * 2
+        assert any(d.ability and d.ability.barrier_attribute == attribute for d in demons)
+        assert any(c.type == "spell" and c.attribute == attribute for c in used)
+    assert {c.type for c in used} == {"demon", "spell", "equip", "seal", "source"}

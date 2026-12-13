@@ -9,7 +9,7 @@
 `POST /api/rooms` 以 `{mode: "online", decks: [<自己的牌組>], timer_seconds?}` SHALL 建立線上房:建房者是玩家 0,回傳房號 `code`(6 碼英數)、只含建房者一個 token 的 `player_tokens`、`seat: 0`、加入連結 `join_url`(`/?room=<房號>`)與 `state`。此時對局尚未建立:`state` MUST 是 `{waiting: true, mode: "online", viewer: 0, connected, timer_seconds, time_left: null, unresponsive}`,沒有盤面。牌組格式與驗證同本機房(見 `battle-api`);`decks` 不是剛好一副 MUST 回 422 `deck.bad_request`,牌組不合法時不建立房間。`timer_seconds` 是計時選項:30、60、120 或省略 / `null`(不計時);其他值 MUST 回 422 `room.bad_timer`,不建立房間。本機房與 NPC 房 MUST NOT 採用計時選項。
 
 #### Scenario: 建房後等待對手
-- **WHEN** 以 `{mode: "online", decks: ["trial-heat"]}` 建房
+- **WHEN** 以 `{mode: "online", decks: ["starter"]}` 建房
 - **THEN** 回應含房號、一個 token、`seat` 為 0、`join_url` 為 `/?room=<房號>`,`state.waiting` 為 true 且沒有 `players`
 
 #### Scenario: 牌組數量不對
@@ -32,7 +32,7 @@
 - **THEN** 回應的 `seat` 為 1,事件含 `first_player_decided`;雙方各自讀取快照時,自己的手牌有 7 張卡號,對方的手牌只有張數
 
 #### Scenario: 各用各的牌組
-- **WHEN** 建房者用 `trial-heat`、加入者用 `trial-water-wind`
+- **WHEN** 建房者用 `starter`、加入者用 `theme-magic`
 - **THEN** 雙方的手牌都來自各自的牌組
 
 #### Scenario: 房間已滿

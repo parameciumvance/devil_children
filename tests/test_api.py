@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from devil.api.app import app, store
 
-DECKS = ["trial-heat", "trial-water-wind"]
+DECKS = ["starter", "theme-magic"]
 
 
 @pytest.fixture
@@ -50,13 +50,13 @@ def test_same_seed_same_opening(client):
 
 def test_unknown_deck_rejected(client):
     before = len(store.rooms)
-    r = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat", "nope"]})
+    r = client.post("/api/rooms", json={"mode": "local", "decks": ["starter", "nope"]})
     assert r.status_code == 422 and r.json()["code"] == "deck.not_found"
     assert len(store.rooms) == before
 
 
 def test_deck_count_and_mode_rejected(client):
-    r = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat"]})
+    r = client.post("/api/rooms", json={"mode": "local", "decks": ["starter"]})
     assert r.status_code == 422 and r.json()["code"] == "deck.bad_request"
     r = client.post("/api/rooms", json={"mode": "spectate", "decks": DECKS})
     assert r.status_code == 422 and r.json()["code"] == "room.mode_unsupported"
@@ -118,10 +118,10 @@ def test_events_log(client):
 
 def test_decks_and_cards(client):
     listed = client.get("/api/decks").json()
-    assert [d["id"] for d in listed] == ["trial-heat", "trial-water-wind", "attr-heat", "attr-water", "attr-wind",
-                                         "attr-holy", "attr-dark"]                 # 入門組在前:首頁的預設
+    assert [d["id"] for d in listed] == ["starter", "theme-magic", "theme-sleep", "theme-oni", "theme-blade",
+                                         "theme-fusion", "theme-giant"]                 # 入門組在前:首頁的預設
     decks = {d["id"]: d for d in listed}
-    assert decks["trial-heat"]["count"] == 40 and decks["trial-water-wind"]["count"] == 40
+    assert all(d["count"] == 40 for d in listed)
     cards = {c["id"]: c for c in client.get("/api/cards").json()}
     assert cards["FD-053"]["cost"] == {"red": 1, "blue": 0, "white": 1} and cards["FD-053"]["name_ja"] == "ミズチ"
 
@@ -156,7 +156,7 @@ def test_pending_choice_is_answered_with_awaited_players_token(client):
     """等待另一位玩家選擇時:快照帶 pending,要用被等待玩家的 token 送 choose。"""
     from devil.api.app import store
     from devil.engine.state import CardInst
-    data = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat", "trial-water-wind"],
+    data = client.post("/api/rooms", json={"mode": "local", "decks": ["starter", "theme-magic"],
                                            "seed": 0, "first_player": 0}).json()
     g = store.get(data["code"]).game
     st = g.state
@@ -198,7 +198,7 @@ def test_decks_include_card_lists(client):
 
 
 def test_create_room_with_custom_deck(client):
-    res = client.post("/api/rooms", json={"mode": "local", "decks": [CUSTOM, "trial-heat"], "seed": 1})
+    res = client.post("/api/rooms", json={"mode": "local", "decks": [CUSTOM, "starter"], "seed": 1})
     assert res.status_code == 200
     state = res.json()["state"]
     assert len(state["players"][0]["hand"]) + state["players"][0]["deck_count"] == 40
@@ -217,12 +217,12 @@ def test_create_room_with_custom_deck(client):
     ("no-such-deck", "deck.not_found"),
 ])
 def test_create_room_rejects_bad_deck(client, deck, code):
-    res = client.post("/api/rooms", json={"mode": "local", "decks": [deck, "trial-heat"]})
+    res = client.post("/api/rooms", json={"mode": "local", "decks": [deck, "starter"]})
     assert res.status_code == 422 and res.json()["code"] == code
 
 
 def _npc_room(client, **extra):
-    return client.post("/api/rooms", json={"mode": "npc", "decks": ["trial-heat", "trial-water-wind"],
+    return client.post("/api/rooms", json={"mode": "npc", "decks": ["starter", "theme-magic"],
                                            "seed": 3, **extra}).json()
 
 
@@ -293,7 +293,7 @@ def test_frontend_is_always_revalidated(client):
 
 def test_invalid_deck_error_has_structured_params(client):
     deck = {"cards": [{"id": "FD-053", "count": 5}, {"id": "FD-162", "count": 40}]}
-    body = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat", deck]}).json()
+    body = client.post("/api/rooms", json={"mode": "local", "decks": ["starter", deck]}).json()
     assert body["code"] == "deck.invalid" and body["message"]
     assert body["params"] == {"player": 1, "problems": [
         {"key": "deck.too_many_copies", "params": {"name_ja": "ミズチ", "count": 5, "max": 4}}]}
@@ -318,7 +318,7 @@ def test_error_reason_tells_messages_of_same_code_apart(client):
                       headers={"X-Player-Token": body["player_tokens"][other]})
     assert res.status_code == 400
     assert res.json()["code"] == "turn.not_yours" and res.json()["reason"] in ("turn", "awaiting")
-    res = client.post("/api/rooms", json={"mode": "local", "decks": ["trial-heat"]})
+    res = client.post("/api/rooms", json={"mode": "local", "decks": ["starter"]})
     assert res.status_code == 422
     assert (res.json()["code"], res.json()["reason"]) == ("deck.bad_request", "two_decks")
 
