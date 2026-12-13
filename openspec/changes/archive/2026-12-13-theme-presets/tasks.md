@@ -6,4 +6,4 @@
 
 ## 2. 收尾
 
-- [ ] 2.1 `pytest` 全部通過;reconciliation 與歸檔
+- [x] 2.1 `pytest` 全部通過;reconciliation 與歸檔

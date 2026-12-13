@@ -9,7 +9,7 @@
 `POST /api/rooms` SHALL 接受 `{mode: "local", decks: [<牌組>, <牌組>], seed?, first_player?}`,以兩副牌組開局,並回傳房號 `code`、雙方的玩家 token `player_tokens`(索引即玩家)、開局事件 `events` 與觀看者 `all` 的快照 `state`。每副牌組是預組的 id(字串),或自訂牌組 `{name?, cards: [{id, count}]}`。自訂牌組 MUST 由伺服器以構築規則檢查(40 張以上;魔源以外同名卡最多 4 張;卡號存在;張數是正整數),不合法時回 422 `deck.invalid`,訊息列出每一條違規;格式不對回 422 `deck.bad_request`。預組不存在、`decks` 不是兩副(線上房見 `online-room`),或 `mode` 不支援時 MUST 回 4xx 與錯誤碼,且不建立房間。同樣的 `seed` 與 `first_player` MUST 產生相同的開局。
 
 #### Scenario: 建立本機房
-- **WHEN** 以 `{mode: "local", decks: ["trial-heat", "trial-water-wind"], seed: 1}` 建房
+- **WHEN** 以 `{mode: "local", decks: ["starter", "theme-magic"], seed: 1}` 建房
 - **THEN** 回應含 6 碼房號、兩個不同的 token、`first_player_decided` 等開局事件,`state` 的觀看者為 `all`,且雙方手牌都含卡號
 
 #### Scenario: 不存在的預組
@@ -103,7 +103,7 @@
 
 #### Scenario: 列出預組
 - **WHEN** 請求 `GET /api/decks`
-- **THEN** 回應含 `trial-heat` 與 `trial-water-wind`,張數各 40,`cards` 的張數合計等於 `count`
+- **THEN** 回應含 `starter` 與 `theme-magic`,張數各 40,`cards` 的張數合計等於 `count`
 
 #### Scenario: 效果是否已實作
 - **WHEN** 請求 `GET /api/cards`
