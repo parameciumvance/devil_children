@@ -832,9 +832,11 @@ function renderSide(p) {
   const down = manaZone("mana-down", t("ui.mat.mana_down", { n: ps.mana_down.length }), ps.mana_down);
   down.append(el("span", { class: "cycle", title: t("ui.mat.cycle") }, "⟲"));
 
+  // 看得到牌組表(自己的,或本機房的雙方)時牌堆可以點開
+  const deckTitle = t(ps.deck_list ? "ui.mat.deck_view_title" : "ui.mat.deck_title", { n: ps.deck_count });
   const deck = el("div", { class: "area deck" },
-    el("div", { class: "slot-frame" },
-      ps.deck_count ? el("div", { class: "card back deck-pile", "data-anchor": `deck-${p}`, title: t("ui.mat.deck_title", { n: ps.deck_count }) })
+    el("div", ps.deck_list ? { class: "slot-frame viewable", title: deckTitle, onclick: () => showDeckList(p) } : { class: "slot-frame" },
+      ps.deck_count ? el("div", { class: "card back deck-pile", "data-anchor": `deck-${p}`, title: deckTitle })
         : el("div", { class: "deck-pile empty", "data-anchor": `deck-${p}` })),
     el("span", { class: "mat-label caption" }, t("ui.mat.deck", { n: ps.deck_count })));
   const top = ps.trash[ps.trash.length - 1];
@@ -1007,6 +1009,28 @@ function showTrash(p) {
       n.addEventListener("click", () => showDetail(c.uid));
       return n;
     }) : el("span", { class: "muted" }, t("ui.trash.empty"))),
+    el("p", {}, el("button", { onclick: closeModal }, t("ui.close"))));
+}
+
+// 牌組表:每種卡的「牌堆剩餘 / 帶入」張數,依類型分組(同牌組構築頁),牌堆裡沒有的淡化;不透露牌堆的順序
+function showDeckList(p) {
+  const list = S.players[p].deck_list;
+  if (!list) return;
+  const sum = (key) => list.reduce((n, e) => n + e[key], 0);
+  const typeOf = (e) => (CARDS[e.card] || {}).type;
+  const groups = TYPE_ORDER.map((ty) => list.filter((e) => typeOf(e) === ty))
+    .concat([list.filter((e) => !TYPE_ORDER.includes(typeOf(e)))])
+    .filter((g) => g.length);
+  openModal(el("h3", {}, t("ui.decklist.title", { player: P(p), total: sum("total"), left: sum("left") })),
+    ...groups.map((g) => el("div", { class: "decklist-group" },
+      el("div", { class: "muted" }, t("ui.builder.group", { type: TYPE[typeOf(g[0])] || "", n: g.reduce((n, e) => n + e.total, 0) })),
+      el("div", { class: "grid" }, g.map((e) => {
+        const n = cardImg(e.card, e.left ? "" : "gone");
+        n.append(el("span", { class: "decklist-count", title: t("ui.decklist.count", { left: e.left, total: e.total }) }, `${e.left} / ${e.total}`));
+        // 不讓這次點擊冒泡到 #modal,否則剛開的放大檢視會被當成「點外面」關掉
+        n.addEventListener("click", (ev) => { ev.stopPropagation(); zoomCard(e.card); });
+        return n;
+      })))),
     el("p", {}, el("button", { onclick: closeModal }, t("ui.close"))));
 }
 

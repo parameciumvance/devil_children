@@ -109,3 +109,12 @@ def test_set_dice_controls_next_rolls(room):
     for bad in ([], [0], [7], "3", [True], [1] * 21):
         res = room.debug(op="set_dice", values=bad)
         assert res.status_code == 422 and res.json()["code"] == "debug.bad_value"
+
+
+def test_added_card_counts_in_deck_list(room):
+    def entry(snap):
+        return next((e for e in snap["players"][0]["deck_list"] if e["card"] == "FD-039"), {"total": 0, "left": 0})
+    before = entry(room.state())
+    snap = room.debug(op="add_to_hand", player=0, card="FD-039").json()["state"]
+    after = entry(snap)
+    assert after["total"] == before["total"] + 1 and after["left"] == before["left"]

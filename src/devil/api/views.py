@@ -4,6 +4,8 @@ viewer:0 / 1(玩家視角)或 "all"(全知,本機房)。
 """
 from __future__ import annotations
 
+from collections import Counter
+
 from ..engine import Demon, Game, awaited_player, blocked_actions, forecast_attacks, legal_commands
 from ..engine.effects import FINISHERS
 
@@ -36,6 +38,13 @@ def _demon(game: Game, d: Demon) -> dict:
     }
 
 
+def _deck_list(game: Game, p: int) -> list[dict]:
+    """牌組表:該玩家擁有的每種卡(含金手指加入的)與還在牌堆的張數;依卡號排序,不透露牌堆的順序。"""
+    total = Counter(c.card_id for c in game.cards.values() if c.owner == p)
+    left = Counter(game.cards[u].card_id for u in game.state.players[p].deck)
+    return [{"card": cid, "total": n, "left": left[cid]} for cid, n in sorted(total.items())]
+
+
 def _player(game: Game, p: int, viewer: Viewer) -> dict:
     ps = game.state.players[p]
     private = _sees_private(viewer, p)
@@ -48,6 +57,7 @@ def _player(game: Game, p: int, viewer: Viewer) -> dict:
     return {
         "hand": [_card(game, u) for u in ps.hand] if private else {"count": len(ps.hand)},
         "deck_count": len(ps.deck),
+        "deck_list": _deck_list(game, p) if private else None,
         "trash": [_card(game, u) for u in ps.trash],
         "mana_up": [_card(game, u) for u in ps.mana_up],
         "mana_down": [_card(game, u) for u in ps.mana_down],
