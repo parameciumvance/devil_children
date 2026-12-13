@@ -15,5 +15,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 歸檔後 `openspec/specs/game-engine/design.md`:自動挑選的說明改成 D1 的順序,行為決定與理由加一列
-- [ ] 4.2 `openspec validate --all --strict` 通過
+- [x] 4.1 歸檔後 `openspec/specs/game-engine/design.md`:自動挑選的說明改成 D1 的順序,行為決定與理由加一列
+- [x] 4.2 `openspec validate --all --strict` 通過
