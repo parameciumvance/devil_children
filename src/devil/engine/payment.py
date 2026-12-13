@@ -82,6 +82,28 @@ def auto_payment(game: Game, player: int, cost: Mana) -> list[int] | None:
     return picked + coins[:coin_count]
 
 
+def payment_options(game: Game, player: int, cost: Mana) -> list[list[int]]:
+    """所有合法的支付方式(以 payment 指定會被接受的組合),以種類張數區分、每種取上魔力場順序的前幾張。
+    第一種是自動挑選的結果,其餘依金幣少到多、紅寶石多到少;付不起時是空清單。"""
+    auto = auto_payment(game, player, cost)
+    if auto is None:
+        return []
+    cost = after_pool(game, player, cost)
+    by_kind: dict[str, list[int]] = {RED: [], BLUE: [], COIN: []}
+    for u in game.state.players[player].mana_up:
+        by_kind[source_kind(game.card(u))].append(u)
+    reds, blues, coins = by_kind[RED], by_kind[BLUE], by_kind[COIN]
+    spare_r, spare_b, w = len(reds) - cost.red, len(blues) - cost.blue, cost.white
+    combos = []                                    # (紅, 藍, 金幣) 的張數
+    for k in range(max(0, -(-(w - spare_r - spare_b) // 3)), min(len(coins), -(-w // 3)) + 1):
+        g = max(0, w - 3 * k)
+        for r in range(min(spare_r, g), max(0, g - spare_b) - 1, -1):
+            combos.append((cost.red + r, cost.blue + g - r, k))
+    kinds = [source_kind(game.card(u)) for u in auto]
+    first = (kinds.count(RED), kinds.count(BLUE), kinds.count(COIN))
+    return [auto] + [reds[:r] + blues[:b] + coins[:k] for r, b, k in combos if (r, b, k) != first]
+
+
 def resolve_payment(game: Game, player: int, cost: Mana, uids: list[int] | None) -> list[int]:
     if uids is None:
         picked = auto_payment(game, player, cost)
