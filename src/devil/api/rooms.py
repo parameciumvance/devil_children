@@ -42,6 +42,7 @@ class Room:
     game: Game | None                   # 線上房在第二位玩家加入前是 None
     player_tokens: dict[str, int] = field(default_factory=dict)     # token → 玩家
     npc: int | None = None              # NPC 操作的玩家(npc 房)
+    tutorial: int | None = None         # 教學房:目前在步驟表的第幾步(見 tutorial design)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     decks: list = field(default_factory=lambda: [None, None])       # 線上房:雙方的牌組(卡號清單),開局前暫存
     sockets: list = field(default_factory=list)                     # [(websocket, viewer)]
@@ -95,8 +96,8 @@ class RoomStore:
                 return code
 
     def create(self, mode: str, game: Game, npc: int | None = None) -> tuple[Room, list[str]]:
-        """本機房發兩個 token(同一個畫面操作雙方);NPC 房只發真人那一個。"""
-        if mode not in ("local", "npc"):
+        """本機房發兩個 token(同一個畫面操作雙方);NPC 房與教學房只發真人那一個。"""
+        if mode not in ("local", "npc", "tutorial"):
             raise RoomError(422, "room.mode_unsupported", f"尚未支援的模式:{mode}", {"mode": mode})
         self.cleanup_idle()
         room = Room(code=self._new_code(), mode=mode, game=game, npc=npc)

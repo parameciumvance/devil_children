@@ -45,7 +45,7 @@ let picking = null;      // 選擇對象中:{label, cmds, step}(見 startPicking
 const $ = (sel) => document.querySelector(sel);
 const online = () => !!SESSION && SESSION.mode === "online";
 const ME = () => (online() ? SESSION.seat : 0);        // 畫面下方的座位
-const P = (i) => (S && S.npc === i ? t("ui.npc") : online() ? (i === ME() ? t("ui.you") : t("ui.opponent")) : t("ui.player_n", { n: i + 1 }));
+const P = (i) => (S && S.npc === i && !S.tutorial ? t("ui.npc") : online() || (S && S.tutorial) ? (i === ME() ? t("ui.you") : t("ui.opponent")) : t("ui.player_n", { n: i + 1 }));
 const tokenFor = (player) => (SESSION.tokens.length > 1 ? SESSION.tokens[player] : SESSION.tokens[0]);
 
 function el(tag, attrs = {}, ...children) {
@@ -512,10 +512,12 @@ function setBusy(on) {
   refreshEndTurn();
   if (on) setTimeout(() => { if (BUSY) $("#hint").textContent = t("ui.hint.busy"); }, 300);
   else if (S) renderHint();
+  renderTutorial();
 }
 
 async function send(cmd) {
   if (BUSY && !(online() && cmd.type === "choose")) return;
+  if (!tutorialAllows(cmd)) return;
   closeMenu();
   const { player, ...command } = cmd;
   setBusy(true);
@@ -731,6 +733,13 @@ function cardNode(c) {
   return node;
 }
 
+// 看得到內容的封魔:蓋著,所以顯示卡背,角落以小圓圖提示是哪一張
+function sealNode(c) {
+  const back = el("div", { class: `card back${selected === c.uid ? " selected" : ""}`, title: cardTitle(CARDS[c.card]), "data-uid": c.uid,
+    onclick: (ev) => onCardClick(c.uid, ev) });
+  return [back, cardImg(c.card, "mini-card seal-hint")];
+}
+
 function demonNode(d) {
   const node = cardImg(d.cards[d.cards.length - 1]);      // 最上面那張
   if (actionsFor(d.uid).length) node.classList.add("playable");
@@ -804,7 +813,7 @@ function renderSide(p) {
     el("span", { class: "score", "data-anchor": `score-${p}` }, t("ui.score", { score: ps.score })));
 
   let sealCard = null;
-  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: t("ui.mat.seal_hidden") }) : cardNode(ps.seal);
+  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: t("ui.mat.seal_hidden") }) : sealNode(ps.seal);
   const seal = el("div", { class: "area seal" },
     el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}` }, sealCard || el("span", { class: "mat-label" }, t("ui.mat.seal"))));
 
@@ -866,7 +875,7 @@ function fitBoard() {
   const layout = $("#layout"), cs = getComputedStyle(layout), px = (v) => parseFloat(v) || 0;
   const availH = window.innerHeight - (rect.top + window.scrollY) - px(cs.paddingBottom);
   // 可用寬度從外層算(不用 #board 自己的寬度:窄視窗直排時它只有內容那麼寬,會讓比例卡住回不來)
-  let availW = layout.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight);
+  let availW = Math.min(layout.clientWidth, layout.parentElement.clientWidth) - px(cs.paddingLeft) - px(cs.paddingRight);
   if (cs.flexDirection === "row") availW -= $("#panel").offsetWidth + px(cs.columnGap);
   const zoom = Math.max(BOARD_ZOOM_MIN, Math.min(1, availH / naturalH, availW / naturalW));
   if (Math.abs(zoom - BOARD_ZOOM) < 0.004) return;
@@ -901,6 +910,7 @@ function renderBoard() {
   fitBoard();
   positionRing();
   markTargets();
+  markTutorial();
 }
 
 function renderHint() {
@@ -919,8 +929,9 @@ function render() {
   scheduleAutoPass();
   renderPrompt();
   refreshEndTurn();
+  renderTutorial();
   $("#toggle-debug").hidden = S.mode !== "local";
-  $("#forfeit").hidden = S.mode === "local" || over;
+  $("#forfeit").hidden = S.mode === "local" || !!S.tutorial || over;
   const away = !over && S.connected && !S.connected[1 - ME()];
   const absent = !over && !!S.unresponsive && S.unresponsive[1 - ME()];      // 對手被判定沒有回應:由自己決定
   const flagged = !over && !!S.unresponsive && S.unresponsive[ME()];
@@ -930,7 +941,7 @@ function render() {
   $("#auto-pass").hidden = !online();                  // 只有線上房會在不能翻開的時機詢問
   $("#auto-pass-box").checked = autoPassOn();
   if (S.mode !== "local") $("#debug").hidden = true;
-  if (over) {
+  if (over && !S.tutorial) {         // 教學的結尾在教學面板
     const loser = P(1 - S.winner);
     openModal(el("div", { class: "gameover" }, t("ui.gameover.winner", { player: P(S.winner) })),
       el("p", {}, S.win_reason === "forfeit" ? t("ui.gameover.forfeit", { player: loser })
@@ -1500,6 +1511,8 @@ async function init() {
   $("#rules-close").addEventListener("click", closeRules);
   $("#rules").addEventListener("click", (e) => { if (e.target.id === "rules") closeRules(); });
   $("#start").addEventListener("click", startGame);
+  $("#home-tutorial").addEventListener("click", startTutorial);
+  refreshTutorialButton();
   $("#host").addEventListener("click", hostOnline);
   $("#join").addEventListener("click", joinOnline);
   $("#room-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinOnline(); });
