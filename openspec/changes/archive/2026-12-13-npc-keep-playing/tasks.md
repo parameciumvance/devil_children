@@ -14,5 +14,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 歸檔後 `openspec/specs/npc-opponent/design.md`:決策流程加入 D1,實測加入 3.1 的結果,行為決定與理由加兩列(必輸時照常出牌;場上空著時送頭可以不叫,使用者決定)
-- [ ] 4.2 `openspec/capability-map.md` 的 npc-opponent 狀態更新;`openspec validate --all --strict` 通過
+- [x] 4.1 歸檔後 `openspec/specs/npc-opponent/design.md`:決策流程加入 D1,實測加入 3.1 的結果,行為決定與理由加兩列(必輸時照常出牌;場上空著時送頭可以不叫,使用者決定)
+- [x] 4.2 `openspec/capability-map.md` 的 npc-opponent 狀態更新;`openspec validate --all --strict` 通過
