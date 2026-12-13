@@ -206,7 +206,7 @@
 - **THEN** 戰鬥之後的回應時機結束時對局結束(`battle_ended` 之後才是 `game_over`),攻擊方勝利,之後的任何指令拋出錯誤碼 `game.over`
 
 ### Requirement: 尚未支援的卡
-使用沒有登記效果的降魔或仲魔的魔法 MUST 被拒絕,錯誤碼 `effect.unsupported`。降魔殿 FD-001–163 的效果全部已登記(見 card-effects);這個錯誤碼保留給之後收錄、效果還沒實作的卡。合體與交涉以降魔使用,沒有專用的指令。
+使用沒有登記效果的降魔或仲魔的魔法 MUST 被拒絕,錯誤碼 `effect.unsupported`。降魔傳 FD-001–163 的效果全部已登記(見 card-effects);這個錯誤碼保留給之後收錄、效果還沒實作的卡。合體與交涉以降魔使用,沒有專用的指令。
 
 #### Scenario: 使用降魔
 - **WHEN** 回合玩家對沒有登記效果的降魔送出 `cast_spell`

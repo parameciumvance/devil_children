@@ -69,6 +69,16 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
   position: sticky; top: 0; z-index: 5;
 }
 #topbar .spacer { flex: 1; }
+#more { display: none; font-size: 18px; line-height: 1; padding: 4px 10px; }
+/* 面板在盤面下方時(#game.narrow):次要按鈕收進「⋯」,回合資訊縮小,提示換到第二列 */
+#game.narrow #topbar { flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px; }
+#game.narrow #more { display: inline-block; }
+#game.narrow #game-rules, #game.narrow #motion, #game.narrow #toggle-debug, #game.narrow #forfeit { display: none; }
+#game.narrow #turn-info { font-size: 13px; flex: 1 1 0; min-width: 0; }
+#game.narrow #topbar .spacer { display: none; }
+#game.narrow #hint { order: 10; flex-basis: 100%; font-size: 13px; }
+#game.narrow #hint:empty { display: none; }
+#game.narrow #absence, #game.narrow #auto-pass { order: 11; }
 #topbar .icon-button { padding: 2px; border-radius: 50%; line-height: 0; background: none; border-color: transparent; font-size: 20px; }
 #topbar .icon-button img { display: block; border-radius: 50%; }
 #presence { color: var(--danger); }
@@ -168,6 +178,7 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .slot-frame.landscape { width: calc(var(--card-h) + 10px); height: calc(var(--card-w) + 10px); }
 .slot-frame.landscape .card { transform: rotate(90deg); }
 .area.trash .slot-frame { cursor: pointer; }
+.area.deck .slot-frame.viewable, .area.deck .slot-frame.viewable .deck-pile { cursor: pointer; }
 .area.trash .slot-frame .card { pointer-events: none; }
 .deck-pile { box-shadow: 2px 2px 0 #1d1730, 4px 4px 0 #2a2140, 6px 6px 0 #1d1730; cursor: default; }
 .deck-pile.empty { width: var(--card-w); height: var(--card-h); box-shadow: none; }
@@ -266,6 +277,10 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 25; display: flex; align-items: center; justify-content: center; }
 #modal-body { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; max-width: 90vw; max-height: 80vh; overflow: auto; }
 #modal-body .grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.decklist-group { margin-top: 10px; }
+#modal-body .decklist-group .card { position: relative; cursor: zoom-in; }
+#modal-body .decklist-group .card.gone img { opacity: .35; filter: grayscale(1); }
+.decklist-count { position: absolute; right: 2px; bottom: 2px; background: rgba(0,0,0,.75); color: #fff; font-size: 12px; padding: 1px 5px; border-radius: 4px; }
 .gameover { font-size: 22px; text-align: center; }
 
 /* 詳細與金手指 */
@@ -450,11 +465,42 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
 #tutorial .buttons:empty { display: none; }
 #tutorial.waiting { opacity: .5; pointer-events: none; }
 #layout > #tutorial { position: sticky; left: 12px; z-index: 6; width: calc(100vw - 24px); }
-@media (max-width: 1000px) {       /* 盤面比螢幕寬時,面板在橫向捲動後仍留在畫面上 */
-  #game.tutorial #layout { width: max-content; min-width: 100%; }
-  #game.tutorial #panel { width: calc(100vw - 24px); }
-}
+/* 面板在盤面下方時(#game.narrow):盤面比螢幕寬的話,面板在橫向捲動後仍留在畫面上 */
+#game.narrow.tutorial #layout { width: max-content; min-width: 100%; }
+#game.narrow.tutorial #panel { width: calc(100vw - 24px); }
 #game.tutorial .card.playable:not(.tutorial-target) { outline: none; }     /* 教學只標這一步的目標 */
 .tutorial-target { outline: 4px solid #ffd166 !important; animation: tutorial-pulse 1.2s ease-in-out infinite; }
 @keyframes tutorial-pulse { 50% { box-shadow: 0 0 16px 6px rgba(255,209,102,.9); } }
 @media (prefers-reduced-motion: reduce) { .tutorial-target { animation: none; box-shadow: 0 0 12px 4px rgba(255,209,102,.8); } }
+
+/* 直式(battle-ui「直式版面」):墊改成三欄三列,只換 grid 的排法,DOM 不變;縮放與面板位置見 app.js 的 fitBoard() */
+@media (orientation: portrait) {
+  :root {
+    --mana-h: 92px;
+    --mat-w: calc(var(--slot-w) * 2 + var(--pile-w) + var(--mat-gap) * 2 + var(--mat-pad) * 2 + 4px);
+  }
+  .mat {
+    grid-template-columns: var(--slot-w) var(--slot-w) var(--pile-w);
+    grid-template-rows: var(--slot-h) var(--slot-h) var(--mana-h);
+    grid-template-areas: "seal battle deck" "bench bench trash" "mana-up mana-down info";
+  }
+  .mat.top {
+    grid-template-columns: var(--pile-w) var(--slot-w) var(--slot-w);
+    grid-template-rows: var(--mana-h) var(--slot-h) var(--slot-h);
+    grid-template-areas: "info mana-down mana-up" "trash bench bench" "deck battle seal";
+  }
+  /* 上下魔力場左右相鄰:⟲ 放在兩格之間 */
+  .cycle, .mat.top .cycle { top: calc(50% - 14px); bottom: auto; left: calc(var(--mat-gap) / -2 - 11px); right: auto; }
+  .mat.top .cycle { left: auto; right: calc(var(--mat-gap) / -2 - 11px); }
+  .mana-frame { padding: 4px 5px; }
+  .mana-frame .mat-label { letter-spacing: 0; font-size: 10px; line-height: 1.2; }
+  /* 魔源排成一列,放不下時自動互相重疊(盒子縮窄、卡圖維持原寬,後面的蓋住前面的) */
+  .mana-cards { flex-wrap: nowrap; padding-right: 20px; }
+  .mana-cards .mini-card { flex: 0 1 auto; min-width: 8px; overflow: visible; border: none; background: none; }
+  .mana-cards .mini-card img { width: 28px; min-width: 28px; border-radius: 4px; border: 1px solid #555; }
+  .mat-info .score { font-size: 15px; }
+  #game.narrow #layout { align-items: center; }
+  #game.side-panel #layout { flex-direction: row; justify-content: center; }
+  #game.side-panel #board { flex: none; }
+  #game.side-panel #panel { flex: 1 1 0; min-width: 0; width: auto; position: sticky; max-height: calc(100vh - 64px); }
+}

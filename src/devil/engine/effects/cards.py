@@ -67,7 +67,7 @@ register_magic("FD-058", Effect(ANY_DEMON, (ModStat(attack=10),)))
 # ウオッチャー【魔法】ディアラマ:好きな仲魔1体のダメージカウンターを2つ取る。取る数は1つでも良い。
 register_magic("FD-071", Effect(ANY_DEMON, (RemoveUpTo(2),)))
 
-# 魔伝復活(FC)
+# 降魔傳的轉卡機版(FC)
 # クール【魔法】アギラオ:好きな仲魔1体に熱のダメージ30点を与える。
 register_magic("FC-001", Effect(ANY_DEMON, (Damage("heat", 30),)))
 # フロストエース【魔法】ブフーラ:好きな仲魔1体に水のダメージ30点を与える。
@@ -87,7 +87,7 @@ register_magic("FC-011", Effect(ANY_DEMON, (Damage("heat", 10),)))
 
 # ---------------------------------------------------------------- 降魔
 
-# 魔伝復活(FC)
+# 降魔傳的轉卡機版(FC)
 # ハンマ:好きな仲魔１体を聖のダメージで気絶させる。
 register_spell("FC-025", Effect(ANY_DEMON, (FaintTarget("holy"),)))
 # マハンマ:好きなマスター１人の仲魔全部を聖のダメージで気絶させる。ただし得点にはならない。
