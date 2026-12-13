@@ -4,12 +4,13 @@ import json
 import re
 from pathlib import Path
 
+from devil import tutorial
 from devil.cards import _PROBLEM_TEXT, load_card_text, load_cards, load_decks
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 I18N = FRONTEND / "i18n"
-SCRIPTS = ["i18n.js", "app.js", "anim.js", "decks.js"]
+SCRIPTS = ["i18n.js", "app.js", "anim.js", "decks.js", "tutorial.js"]
 KEY_PREFIXES = ("ui", "log", "anim", "prompt", "term", "deck", "error")
 CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿]")
 
@@ -80,6 +81,10 @@ def test_dynamic_keys_are_in_dictionary():
         assert f"ui.motion.{mode}" in d
     for deck_id in load_decks():
         assert f"deck.{deck_id}" in d
+    for key in ("damage", "counter"):
+        assert f"ui.forecast.{key}_barrier" in d
+    for step in tutorial.STEPS:
+        assert f"ui.tutorial.step.{step.id}" in d
     for key in _PROBLEM_TEXT:
         assert key in d
 

@@ -1,0 +1,75 @@
+{
+ "id": "theme-oni",
+ "name": "羅剎狂怒",
+ "order": 40,
+ "cards": [
+  {
+   "id": "FC-003",
+   "count": 4
+  },
+  {
+   "id": "FC-005",
+   "count": 2
+  },
+  {
+   "id": "FD-034",
+   "count": 1
+  },
+  {
+   "id": "FD-071",
+   "count": 1
+  },
+  {
+   "id": "FD-053",
+   "count": 2
+  },
+  {
+   "id": "FD-073",
+   "count": 3
+  },
+  {
+   "id": "FD-050",
+   "count": 1
+  },
+  {
+   "id": "FD-042",
+   "count": 2
+  },
+  {
+   "id": "FD-109",
+   "count": 3
+  },
+  {
+   "id": "FD-110",
+   "count": 1
+  },
+  {
+   "id": "FD-095",
+   "count": 1
+  },
+  {
+   "id": "FD-099",
+   "count": 2
+  },
+  {
+   "id": "FD-146",
+   "count": 1
+  },
+  {
+   "id": "FD-159",
+   "count": 2
+  },
+  {
+   "id": "FD-162",
+   "count": 9
+  },
+  {
+   "id": "FD-163",
+   "count": 4
+  },
+  {
+   "id": "FD-161",
+   "count": 1
+  }
+ ]
+}

@@ -48,6 +48,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 - 仲魔數值直接取引擎的 `attack_of` / `hp_of` / `score_of` / `barrier_of`,前端不自己計算。
 - `pool` 是魔法得到、還沒用掉的魔力(引擎的魔力池),雙方都看得到;`legal` 已經把它算進付不付得起。
 - `legal` 是引擎 `legal_commands` 的結果,只給能代表 `awaited` 玩家的觀看者;付費欄位省略,由引擎自動挑選。前端可做的動作完全來自這裡,規則只有引擎一處。
+- `blocked`(不能做的動作與原因)與 `forecasts`(每個攻擊的預測)是引擎 `hints.py` 的結果,和 `legal` 給同樣的觀看者(見 game-engine design)。
 
 ## 行為決定與理由
 
@@ -82,3 +83,12 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 |---|---|---|
 | `/api/meta` 兼作健康檢查 | Inferred(agent 2026-12-12,照 gash) | 端點已經存在、不碰房間狀態,不需要另一個 |
 | 伺服器自己註冊 `.webp` 的 MIME 類型 | Inferred(agent 2026-12-12) | 本機建置映像檔時發現卡圖的 Content-Type 錯誤 |
+
+## 教學房(change `add-tutorial`)
+
+- `Room.tutorial` 是目前的步驟(從 0 起);`None` 表示不是教學房。`post_command` 先以 `tutorial.accepts()` 檢查再交給引擎,成功後前進一步;`_drive_npc` 對教學房改走 `tutorial.run_opponent()`。步驟表與局面見 tutorial design。
+- 教學的「下一步」是獨立的端點,不是引擎的指令。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| 教學不能棄權,離開就好 | Inferred(agent) | 教學沒有勝負要記 |

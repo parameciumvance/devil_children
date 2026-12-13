@@ -14,7 +14,7 @@ from devil.api.autoplay import default_command
 from devil.cards import load_decks
 from devil.engine import awaited_player, legal_commands, new_game, submit
 
-HEAT, WATER = "trial-heat", "trial-water-wind"
+HEAT, WATER = "starter", "theme-magic"
 DECKS = tuple(load_decks()[d].card_ids() for d in (HEAT, WATER))
 
 

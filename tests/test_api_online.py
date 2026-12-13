@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from devil.api.app import app, store
 
-HEAT, WATER = "trial-heat", "trial-water-wind"
+HEAT, WATER = "starter", "theme-magic"
 
 
 @pytest.fixture

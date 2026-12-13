@@ -1,0 +1,79 @@
+{
+ "id": "theme-giant",
+ "name": "巨神降臨",
+ "order": 70,
+ "cards": [
+  {
+   "id": "FC-007",
+   "count": 2
+  },
+  {
+   "id": "FD-050",
+   "count": 3
+  },
+  {
+   "id": "FD-061",
+   "count": 1
+  },
+  {
+   "id": "FD-053",
+   "count": 2
+  },
+  {
+   "id": "FD-007",
+   "count": 2
+  },
+  {
+   "id": "FD-068",
+   "count": 2
+  },
+  {
+   "id": "FD-019",
+   "count": 1
+  },
+  {
+   "id": "FC-013",
+   "count": 2
+  },
+  {
+   "id": "FD-004",
+   "count": 1
+  },
+  {
+   "id": "FD-103",
+   "count": 2
+  },
+  {
+   "id": "FD-094",
+   "count": 1
+  },
+  {
+   "id": "FD-147",
+   "count": 1
+  },
+  {
+   "id": "FD-159",
+   "count": 1
+  },
+  {
+   "id": "FD-134",
+   "count": 2
+  },
+  {
+   "id": "FC-035",
+   "count": 1
+  },
+  {
+   "id": "FD-162",
+   "count": 8
+  },
+  {
+   "id": "FD-163",
+   "count": 3
+  },
+  {
+   "id": "FD-161",
+   "count": 5
+  }
+ ]
+}

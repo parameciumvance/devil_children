@@ -45,7 +45,7 @@ let picking = null;      // 選擇對象中:{label, cmds, step}(見 startPicking
 const $ = (sel) => document.querySelector(sel);
 const online = () => !!SESSION && SESSION.mode === "online";
 const ME = () => (online() ? SESSION.seat : 0);        // 畫面下方的座位
-const P = (i) => (S && S.npc === i ? t("ui.npc") : online() ? (i === ME() ? t("ui.you") : t("ui.opponent")) : t("ui.player_n", { n: i + 1 }));
+const P = (i) => (S && S.npc === i && !S.tutorial ? t("ui.npc") : online() || (S && S.tutorial) ? (i === ME() ? t("ui.you") : t("ui.opponent")) : t("ui.player_n", { n: i + 1 }));
 const tokenFor = (player) => (SESSION.tokens.length > 1 ? SESSION.tokens[player] : SESSION.tokens[0]);
 
 function el(tag, attrs = {}, ...children) {
@@ -82,13 +82,14 @@ async function api(method, path, body, token) {
 function anyToken() { return SESSION.tokens[0]; }
 
 /* 錯誤的說明:依 error.<code>.<reason>、error.<code> 查字典(以 params 代換),都沒有時用伺服器的 message。 */
-function errorText(err) {
+function errorMessage(err) {
   const params = { ...(err.params || {}) };
   if (err.code === "deck.invalid" && Array.isArray(params.problems)) params.problems = params.problems.map(deckProblemText).join(t("ui.problem_sep"));
   if (err.code === "card.wrong_type" && TYPE[params.expected]) params.expected = TYPE[params.expected];
   const key = [err.reason && `error.${err.code}.${err.reason}`, `error.${err.code}`].find((k) => k && hasText(k));
-  return t("ui.error_with_code", { message: key ? t(key, params) : err.message, code: err.code });
+  return key ? t(key, params) : err.message || err.code;
 }
+function errorText(err) { return t("ui.error_with_code", { message: errorMessage(err), code: err.code }); }
 
 // ------------------------------------------------------------------ 卡名與 uid
 
@@ -379,10 +380,55 @@ function menuItems(acts, x, y) {
       }
       groups.get(key).cmds.push(c);
     } else {
-      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)) });
+      items.push({ label: cmdLabel(c), fn: () => (c.type === "set_seal" ? sealSacrificeMenu(c, x, y) : send(c)),
+        extra: c.type === "attack" ? forecastNode(c) : null });
     }
   }
   return items;
+}
+
+// ------------------------------------------------------------------ 操作提示(快照的 blocked 與 forecasts)
+
+const BLOCKED_LABEL = {
+  place_source: "ui.cmd.place_source", summon: "ui.blocked.summon", harmonize: "ui.blocked.harmonize", equip: "ui.blocked.equip",
+  cast_spell: "ui.cmd.use", set_seal: "ui.cmd.set_seal", attack: "ui.blocked.attack",
+};
+
+// 這張卡現在不能做的動作:選單裡灰色的項目
+function blockedItems(uid) {
+  return S.blocked.filter((b) => b.card === uid || b.demon === uid).map((b) => {
+    const label = b.action !== "use_magic" ? t(BLOCKED_LABEL[b.action])
+      : b.equip !== undefined ? t("ui.pick.equip_effect", { equip: nameOf(b.equip) })
+        : t("ui.pick.magic", { magic: magicText(faceOf(uid).ability.name) });
+    return { label, why: b.code === "payment.insufficient" ? t("ui.blocked.no_mana") : errorMessage(b) };
+  });
+}
+
+// 一次攻擊的預測:[文字, 樣式]
+function forecastLines(f) {
+  const span = ([lo, hi]) => (lo === hi ? `${lo}` : `${lo}–${hi}`);
+  const lines = [];
+  const damage = (key, range, barrier) => lines.push([barrier
+    ? t(`${key}_barrier`, { n: span(range), attr: ATTR[barrier] }) : t(key, { n: span(range) }), ""]);
+  if (f.defender === null) lines.push([t("ui.forecast.direct", { n: span(f.gain) }), "good"]);
+  else {
+    damage("ui.forecast.damage", f.damage, f.barrier);
+    if (f.faints !== "no") lines.push([t(f.faints === "yes" ? "ui.forecast.faint" : "ui.forecast.faint_maybe", { n: f.gain[1] }), "good"]);
+    if (f.counter === "no") lines.push([t("ui.forecast.no_counter"), ""]);
+    else damage("ui.forecast.counter", f.counter_damage, f.counter_barrier);
+    if (f.own_faints !== "no") lines.push([t(f.own_faints === "yes" ? "ui.forecast.own_faint" : "ui.forecast.own_faint_maybe", { n: f.loss[1] }), "bad"]);
+  }
+  if (f.win !== "no") lines.push([t(f.win === "yes" ? "ui.forecast.win" : "ui.forecast.win_maybe"), "good strong"]);
+  if (f.lose !== "no") lines.push([t(f.lose === "yes" ? "ui.forecast.lose" : "ui.forecast.lose_maybe"), "bad strong"]);
+  if (f.dice) lines.push([t("ui.forecast.note_dice"), "note"]);
+  if (f.choice) lines.push([t("ui.forecast.note_choice"), "note"]);
+  if (f.seal) lines.push([t("ui.forecast.note_seal"), "note"]);
+  return lines;
+}
+
+function forecastNode(cmd) {
+  const f = S.forecasts.find((x) => x.target === (cmd.target ?? null));
+  return f ? el("div", { class: "forecast" }, forecastLines(f).map(([text, cls]) => el("div", { class: cls }, text))) : null;
 }
 
 function startPicking(group) {
@@ -442,9 +488,10 @@ function onCardClick(uid, ev) {
   renderBoard();
   if (!$("#debug").hidden) renderDebug();
   const acts = actionsFor(uid);
-  if (!acts.length) { closeMenu(); return; }
   const { clientX: x, clientY: y } = ev;
-  openMenu(x, y, nameOf(uid), menuItems(acts, x, y));
+  const items = [...menuItems(acts, x, y), ...blockedItems(uid)];
+  if (!items.length) { closeMenu(); return; }
+  openMenu(x, y, nameOf(uid), items);
 }
 
 /* 指令送出後到盤面更新完為止是 BUSY,期間不再送其他指令:對 NPC 時伺服器會連 NPC 的回合一起算完才回應,
@@ -465,10 +512,12 @@ function setBusy(on) {
   refreshEndTurn();
   if (on) setTimeout(() => { if (BUSY) $("#hint").textContent = t("ui.hint.busy"); }, 300);
   else if (S) renderHint();
+  renderTutorial();
 }
 
 async function send(cmd) {
   if (BUSY && !(online() && cmd.type === "choose")) return;
+  if (!tutorialAllows(cmd)) return;
   closeMenu();
   const { player, ...command } = cmd;
   setBusy(true);
@@ -638,7 +687,9 @@ function necromaMenu(cmds) {
 function openMenu(x, y, title, items) {
   const menu = $("#menu");
   menu.replaceChildren(el("div", { class: "title" }, title),
-    ...items.map((it) => el("button", { onclick: (e) => { e.stopPropagation(); it.fn(); } }, it.label)));
+    ...items.flatMap((it) => (it.why
+      ? [el("div", { class: "blocked", "aria-disabled": "true", onclick: (e) => e.stopPropagation() }, it.label, el("span", { class: "why" }, it.why))]
+      : [el("button", { onclick: (e) => { e.stopPropagation(); it.fn(); } }, it.label), it.extra].filter(Boolean))));
   menu.hidden = false;
   const w = menu.offsetWidth, h = menu.offsetHeight;
   menu.style.left = `${Math.min(x, window.innerWidth - w - 8)}px`;
@@ -680,6 +731,13 @@ function cardNode(c) {
   if (selected === c.uid) node.classList.add("selected");
   node.addEventListener("click", (ev) => onCardClick(c.uid, ev));
   return node;
+}
+
+// 看得到內容的封魔:蓋著,所以顯示卡背,角落以小圓圖提示是哪一張
+function sealNode(c) {
+  const back = el("div", { class: `card back${selected === c.uid ? " selected" : ""}`, title: cardTitle(CARDS[c.card]), "data-uid": c.uid,
+    onclick: (ev) => onCardClick(c.uid, ev) });
+  return [back, cardImg(c.card, "mini-card seal-hint")];
 }
 
 function demonNode(d) {
@@ -755,7 +813,7 @@ function renderSide(p) {
     el("span", { class: "score", "data-anchor": `score-${p}` }, t("ui.score", { score: ps.score })));
 
   let sealCard = null;
-  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: t("ui.mat.seal_hidden") }) : cardNode(ps.seal);
+  if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: t("ui.mat.seal_hidden") }) : sealNode(ps.seal);
   const seal = el("div", { class: "area seal" },
     el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}` }, sealCard || el("span", { class: "mat-label" }, t("ui.mat.seal"))));
 
@@ -817,7 +875,7 @@ function fitBoard() {
   const layout = $("#layout"), cs = getComputedStyle(layout), px = (v) => parseFloat(v) || 0;
   const availH = window.innerHeight - (rect.top + window.scrollY) - px(cs.paddingBottom);
   // 可用寬度從外層算(不用 #board 自己的寬度:窄視窗直排時它只有內容那麼寬,會讓比例卡住回不來)
-  let availW = layout.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight);
+  let availW = Math.min(layout.clientWidth, layout.parentElement.clientWidth) - px(cs.paddingLeft) - px(cs.paddingRight);
   if (cs.flexDirection === "row") availW -= $("#panel").offsetWidth + px(cs.columnGap);
   const zoom = Math.max(BOARD_ZOOM_MIN, Math.min(1, availH / naturalH, availW / naturalW));
   if (Math.abs(zoom - BOARD_ZOOM) < 0.004) return;
@@ -852,6 +910,7 @@ function renderBoard() {
   fitBoard();
   positionRing();
   markTargets();
+  markTutorial();
 }
 
 function renderHint() {
@@ -870,8 +929,9 @@ function render() {
   scheduleAutoPass();
   renderPrompt();
   refreshEndTurn();
+  renderTutorial();
   $("#toggle-debug").hidden = S.mode !== "local";
-  $("#forfeit").hidden = S.mode === "local" || over;
+  $("#forfeit").hidden = S.mode === "local" || !!S.tutorial || over;
   const away = !over && S.connected && !S.connected[1 - ME()];
   const absent = !over && !!S.unresponsive && S.unresponsive[1 - ME()];      // 對手被判定沒有回應:由自己決定
   const flagged = !over && !!S.unresponsive && S.unresponsive[ME()];
@@ -881,7 +941,7 @@ function render() {
   $("#auto-pass").hidden = !online();                  // 只有線上房會在不能翻開的時機詢問
   $("#auto-pass-box").checked = autoPassOn();
   if (S.mode !== "local") $("#debug").hidden = true;
-  if (over) {
+  if (over && !S.tutorial) {         // 教學的結尾在教學面板
     const loser = P(1 - S.winner);
     openModal(el("div", { class: "gameover" }, t("ui.gameover.winner", { player: P(S.winner) })),
       el("p", {}, S.win_reason === "forfeit" ? t("ui.gameover.forfeit", { player: loser })
@@ -1079,20 +1139,27 @@ function show(section) {
   $("#builder").hidden = section !== "builder";
 }
 
-/* 首頁的牌組選單:預組 + 存在瀏覽器裡、合乎構築規則的自訂牌組。選項的值是 preset:<id> 或 saved:<id>。 */
+const RANDOM_DECK = "random";
+let npcDeck = RANDOM_DECK;            // 對 NPC 時第二個選單的選擇(切到其他模式再回來時還原)
+
+/* 首頁的牌組選單:預組 + 存在瀏覽器裡、合乎構築規則的自訂牌組。選項的值是 preset:<id> 或 saved:<id>;
+ * NPC 的牌組另有 random(預設),開始時才從預組抽一副。 */
 function refreshDeckSelects() {
   const saved = DeckStore.list().filter((d) => validateDeckCards(d.cards).length === 0);
   ["#deck-0", "#deck-1"].forEach((sel, i) => {
-    const before = $(sel).value;
+    const npc = i === 1 && $("#mode").value === "npc";
+    const before = npc ? npcDeck : $(sel).value;
     $(sel).replaceChildren(
+      ...(npc ? [el("option", { value: RANDOM_DECK }, t("ui.deck_option_random"))] : []),
       ...PRESETS.map((d) => el("option", { value: `preset:${d.id}` }, t("ui.deck_option", { name: presetName(d), count: d.count }))),
       ...saved.map((d) => el("option", { value: `saved:${d.id}` }, t("ui.deck_option_saved", { name: d.name, count: deckTotal(d.cards) }))));
     const values = [...$(sel).options].map((o) => o.value);
-    $(sel).value = values.includes(before) ? before : values[Math.min(i, values.length - 1)];
+    $(sel).value = values.includes(before) ? before : values[0];
   });
 }
 
 function deckSpec(value) {
+  if (value === RANDOM_DECK) return PRESETS[Math.floor(Math.random() * PRESETS.length)].id;
   if (value.startsWith("saved:")) {
     const d = DeckStore.get(value.slice(6));
     return { name: d.name, cards: d.cards };
@@ -1101,6 +1168,7 @@ function deckSpec(value) {
 }
 
 function refreshModeLabels() {
+  refreshDeckSelects();
   const mode = $("#mode").value;
   $("#deck-label-0").textContent = mode === "local" ? t("ui.home.deck_of", { player: t("ui.player_n", { n: 1 }) }) : t("ui.home.your_deck");
   $("#deck-label-1").textContent = t("ui.home.deck_of", { player: mode === "npc" ? t("ui.npc") : t("ui.player_n", { n: 2 }) });
@@ -1434,15 +1502,17 @@ async function init() {
   showVersion();
   for (const c of cards) CARDS[c.id] = c;
   PRESETS = decks;
-  refreshDeckSelects();
   refreshModeLabels();
   $("#mode").addEventListener("change", refreshModeLabels);
+  $("#deck-1").addEventListener("change", (e) => { if ($("#mode").value === "npc") npcDeck = e.target.value; });
   $("#open-builder").addEventListener("click", () => Builder.open(null));
   $("#home-rules").addEventListener("click", openRules);
   $("#game-rules").addEventListener("click", openRules);
   $("#rules-close").addEventListener("click", closeRules);
   $("#rules").addEventListener("click", (e) => { if (e.target.id === "rules") closeRules(); });
   $("#start").addEventListener("click", startGame);
+  $("#home-tutorial").addEventListener("click", startTutorial);
+  refreshTutorialButton();
   $("#host").addEventListener("click", hostOnline);
   $("#join").addEventListener("click", joinOnline);
   $("#room-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinOnline(); });

@@ -59,7 +59,8 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #home-lang { position: absolute; top: 12px; right: 16px; }      /* 語言選單:首頁右上角 */
 .deck-pick { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
 .deck-pick label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.home-buttons { display: flex; gap: 12px; }
+.home-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.home-buttons button { white-space: nowrap; }
 
 /* 對戰畫面 */
 #topbar {
@@ -207,6 +208,11 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .mat.top .demon { grid-template-columns: var(--equip-w) var(--card-h); grid-template-areas: "eq art" "stats stats" "badges badges"; }
 .demon .art { grid-area: art; position: relative; display: flex; align-items: center; justify-content: center; }
 .card.mini-card { --card-w: 28px; --card-h: 41px; }
+.area.seal .slot-frame { position: relative; }
+/* 封魔的提示:小圓,只露出卡圖上半的圖案(避開卡名),不像另一張卡 */
+.area.seal .card.seal-hint { position: absolute; right: 4px; bottom: 4px; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; transform: none; pointer-events: none; border: 2px solid #c4a1ff; box-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.area.seal .card.seal-hint img { position: absolute; left: -9%; top: -20%; width: 118%; height: auto; max-width: none; }
+.mat.top .area.seal .card.seal-hint img { top: auto; bottom: -20%; }
 .demon .equips { grid-area: eq; display: flex; flex-direction: column; align-items: center; gap: 2px; overflow: hidden; }
 .demon .equips:has(> :nth-child(3)) .equip-item + .equip-item { margin-top: -20px; }   /* 3 張以上時重疊,露出上緣的加減值 */
 .equip-item { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -245,6 +251,14 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 }
 #menu .title { font-size: 12px; color: var(--muted); padding: 2px 4px; }
 #menu button { text-align: left; }
+#menu { max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; }
+#menu .blocked { color: var(--muted); padding: 4px 10px; border: 1px dashed var(--line); border-radius: 6px; cursor: not-allowed; }
+#menu .blocked .why { display: block; font-size: 12px; }
+#menu .forecast { font-size: 12px; line-height: 1.5; padding: 0 10px 4px; border-left: 2px solid var(--line); margin-left: 6px; }
+#menu .forecast .good { color: #8fd694; }
+#menu .forecast .bad { color: #ff8f8f; }
+#menu .forecast .strong { font-weight: bold; }
+#menu .forecast .note { color: var(--muted); }
 #toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 30;
   background: #5e2b2b; border: 1px solid var(--danger); padding: 8px 16px; border-radius: 8px;
@@ -426,3 +440,21 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
   #rules-toc button { white-space: nowrap; }
   #rules-body { padding: 0 14px 24px; }
 }
+
+/* 教學:寬螢幕在右側欄最上面;窄螢幕貼在頂列下方 */
+#tutorial { border-color: var(--accent); flex: none; }
+#tutorial .head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+#tutorial p { margin: 8px 0; line-height: 1.6; }
+#tutorial .task { color: var(--accent); font-weight: 700; }
+#tutorial .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+#tutorial .buttons:empty { display: none; }
+#tutorial.waiting { opacity: .5; pointer-events: none; }
+#layout > #tutorial { position: sticky; left: 12px; z-index: 6; width: calc(100vw - 24px); }
+@media (max-width: 1000px) {       /* 盤面比螢幕寬時,面板在橫向捲動後仍留在畫面上 */
+  #game.tutorial #layout { width: max-content; min-width: 100%; }
+  #game.tutorial #panel { width: calc(100vw - 24px); }
+}
+#game.tutorial .card.playable:not(.tutorial-target) { outline: none; }     /* 教學只標這一步的目標 */
+.tutorial-target { outline: 4px solid #ffd166 !important; animation: tutorial-pulse 1.2s ease-in-out infinite; }
+@keyframes tutorial-pulse { 50% { box-shadow: 0 0 16px 6px rgba(255,209,102,.9); } }
+@media (prefers-reduced-motion: reduce) { .tutorial-target { animation: none; box-shadow: 0 0 12px 4px rgba(255,209,102,.8); } }
