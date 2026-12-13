@@ -11,5 +11,5 @@
 
 ## 3. Reconciliation
 
-- [ ] 3.1 歸檔後 `openspec/specs/battle-ui/design.md`:操作模型的選擇對象加上提示條與凸顯,行為決定與理由加列
-- [ ] 3.2 `openspec/capability-map.md` 的 battle-ui 狀態;`openspec validate --all --strict` 通過
+- [x] 3.1 歸檔後 `openspec/specs/battle-ui/design.md`:操作模型的選擇對象加上提示條與凸顯,行為決定與理由加列
+- [x] 3.2 `openspec/capability-map.md` 的 battle-ui 狀態;`openspec validate --all --strict` 通過
