@@ -611,6 +611,8 @@ function onCardClick(uid, ev) {
   showDetail(uid);
   renderBoard();
   if (!$("#debug").hidden) renderDebug();
+  // 指令處理中(BUSY)盤面還是舊的快照,選單的動作與支付預覽會過時:只看資料,不開選單
+  if (BUSY) { closeMenu(); return; }
   const acts = actionsFor(uid);
   const { clientX: x, clientY: y } = ev;
   clearPayChoice();
@@ -1158,6 +1160,7 @@ function applyUpdate(state, events, animate = false) {
   rememberUids(state);
   picking = null;
   chosen = new Set();
+  closeMenu();                        // 選單依舊快照組成(動作、支付預覽),快照換了就失效
   if (!animate || !S || Anim.mode() === "off") {
     S = state;
     noteTurnChange(events);
@@ -1561,6 +1564,8 @@ function enterGame(state, events) {
   $("#log").replaceChildren();
   S = null;
   selected = null;
+  // 右側詳細清回空白:上一局(例如教學)最後點的卡不屬於這一局
+  $("#detail").replaceChildren(el("p", { class: "muted", "data-i18n": "ui.detail.empty" }, t("ui.detail.empty")));
   closeModal();
   seatLayout();
   show("game");
