@@ -523,11 +523,56 @@ function pickingKey() {
   return picking ? pickKeys(picking.cmds[0])[picking.step] : null;
 }
 
-function pickHint() {
+// 選擇對象的提示條(battle-ui「選擇對象的提示」):來源 + 要選的種類;等待中的選擇標明被問的玩家、不能取消
+function pickWhat() {
   const key = pickingKey();
-  if (S.pending && S.pending.kind === "demon") return t("ui.pick.hint_demon", { player: P(S.pending.player), label: picking.label });
-  const what = t(key === "target_player" ? "ui.pick.what_player" : key === "attack_target" ? "ui.pick.what_attack" : "ui.pick.what_target");
-  return t("ui.pick.hint", { label: picking.label, what });
+  if (key === "target_player") return "player";
+  if (key === "attack_target") return "attack";
+  const kinds = new Set(picking.cmds.map((c) => {
+    const v = c[key];
+    if (demonByUid(v)) return "demon";
+    if (S.players.some((ps) => [...ps.mana_up, ...ps.mana_down].some((m) => m.uid === v))) return "source";
+    return "equip";
+  }));
+  return kinds.size === 1 ? [...kinds][0] : "any";
+}
+
+function pickSource() {
+  const c = picking.cmds[0];
+  if (c.type === "cast_spell") return nameOf(c.card);
+  if (c.type === "use_magic") {
+    if (c.equip !== undefined) return nameOf(c.equip);
+    const def = faceOf(c.demon);
+    return magicText(def && def.ability ? def.ability.name : "");
+  }
+  return picking.label;
+}
+
+function renderPickBanner() {
+  const banner = $("#pick-banner");
+  const on = !!(S && picking && pickingKey() && S.phase !== "game_over");
+  $("#board").classList.toggle("picking", on);
+  banner.hidden = !on;
+  if (!on) return;
+  const args = { source: pickSource(), what: t(`ui.pick.one.${pickWhat()}`) };
+  const text = S.pending ? t("ui.pick.banner_wait", { ...args, player: P(S.pending.player) }) : t("ui.pick.banner", args);
+  banner.replaceChildren(el("strong", {}, text),
+    ...(S.pending ? [] : [el("span", { class: "cancel-hint" }, t("ui.pick.cancel_hint")),
+      el("button", { onclick: (e) => { e.stopPropagation(); endPicking(); } }, t("ui.cancel"))]));
+  placePickBanner();
+}
+
+// 放在頂列(與教學面板,如果釘在上方)的下面
+function placePickBanner() {
+  const banner = $("#pick-banner");
+  if (banner.hidden) return;
+  let top = $("#topbar").getBoundingClientRect().bottom;
+  const tut = $("#tutorial");
+  if (!tut.hidden) {                               // 窄畫面的教學面板釘在頂列下、橫跨畫面中央時排在它下面(寬畫面在右側欄,不用)
+    const r = tut.getBoundingClientRect(), mid = window.innerWidth / 2;
+    if (r.top <= top + 16 && r.bottom > top && r.left < mid && r.right > mid) top = r.bottom;
+  }
+  banner.style.top = `${Math.round(top + 6)}px`;
 }
 
 // 點了一個對象:縮小候選,只剩一個指令時送出
@@ -1037,7 +1082,7 @@ function renderBoard() {
 }
 
 function renderHint() {
-  $("#hint").textContent = S.phase === "game_over" ? "" : picking ? pickHint()
+  $("#hint").textContent = S.phase === "game_over" || picking ? ""
     : BUSY ? t("ui.hint.busy")
     : S.pending ? t("ui.hint.waiting", { player: P(S.pending.player) })
     : S.must_place_source ? t("ui.hint.place_source") : "";
@@ -1049,6 +1094,7 @@ function render() {
   $("#turn-info").textContent = over ? t("ui.turn.over", { player: P(S.winner) }) : t("ui.turn.info", { turn: S.turn, player: P(S.turn_player) })
     + (S.lands.length ? t("ui.turn.lands", { lands: listText(S.lands.map((a) => t("term.land", { attr: ATTR[a] }))) }) : "");
   renderHint();
+  renderPickBanner();
   scheduleAutoPass();
   renderPrompt();
   refreshEndTurn();
@@ -1698,7 +1744,8 @@ async function init() {
     motionBtn.textContent = MOTION_LABEL(Anim.mode());
   });
   $("#toggle-debug").addEventListener("click", () => { $("#debug").hidden = !$("#debug").hidden; if (!$("#debug").hidden) renderDebug(); });
-  window.addEventListener("resize", () => { fitBoard(); positionRing(); });
+  window.addEventListener("resize", () => { fitBoard(); positionRing(); placePickBanner(); });
+  window.addEventListener("scroll", placePickBanner, { passive: true });
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || $("#modal").classList.contains("zoom")) closeModal(); });
   document.addEventListener("click", (e) => { if (!$("#menu").contains(e.target)) { closeMenu(); endPicking(); } });
   document.addEventListener("keydown", (e) => {
