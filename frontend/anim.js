@@ -193,9 +193,7 @@ const Anim = (() => {
     if (tokens) tokens.replaceWith(damageTokens(total));
     const stats = node.querySelector(".stats");
     if (!stats) return;
-    stats.textContent = t("ui.stats", { attack: d.attack, hp: d.hp - total });
-    if (total) stats.append(Object.assign(document.createElement("span"), { className: "dmg", textContent: t("ui.stats_damage", { n: total }) }));
-    stats.append(t("ui.stats_score", { n: d.score }));
+    stats.replaceChildren(...statsNodes(d, total));
   }
 
   async function hit(uid, text, cls, total) {

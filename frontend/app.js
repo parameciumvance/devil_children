@@ -751,7 +751,6 @@ function demonNode(d) {
   if (actionsFor(d.uid).length) node.classList.add("playable");
   if (selected === d.uid) node.classList.add("selected");
   node.addEventListener("click", (ev) => onCardClick(d.uid, ev));
-  const left = d.hp - d.damage;
   const badges = [];
   if (d.cards.length > 1) badges.push(el("span", { class: "badge" }, t("ui.badge.harmonize", { n: d.cards.length })));
   if (STATUS[d.status]) badges.push(el("span", { class: "badge status" }, STATUS[d.status]));
@@ -764,9 +763,16 @@ function demonNode(d) {
   return el("div", { class: `demon ${d.status}`, "data-uid": d.uid },
     el("div", { class: "art" }, node, damageTokens(d.damage)),
     el("div", { class: "equips" }, d.equips.map(equipNode)),
-    el("div", { class: "stats" }, t("ui.stats", { attack: d.attack, hp: left }), d.damage ? el("span", { class: "dmg" }, t("ui.stats_damage", { n: d.damage })) : "",
-      t("ui.stats_score", { n: d.score })),
+    el("div", { class: "stats" }, statsNodes(d, d.damage)),
     el("div", { class: "badges" }, badges));
+}
+
+// 攻擊力 / HP 一行:受傷時 HP 寫「剩餘/上限」,剩餘值標紅(anim.js 的 patchStats 也用)
+function statsNodes(d, damage) {
+  const mark = "\u0001";
+  const [before, after] = t("ui.stats", { attack: d.attack, hp: mark }).split(mark);
+  const hp = damage ? [el("span", { class: "dmg" }, String(d.hp - damage)), t("ui.stats_hp_max", { max: d.hp })] : [String(d.hp)];
+  return [before, ...hp, after ?? "", t("ui.stats_score", { n: d.score })];
 }
 
 // 傷害標示:一個 = 10 點(card-effects 的 Project Decision);不是 10 的倍數時(只有金手指會)無條件進位
