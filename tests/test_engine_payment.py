@@ -55,3 +55,44 @@ def test_source_once_per_turn(board):
     board.do(type="end_turn")
     board.do(type="end_turn")
     board.do(type="place_source", card=b)            # 下一個自己的回合可以再放
+
+
+GARUDA = "FD-037"                                    # ガルーダ:白 2 + 紅 2
+
+
+def test_auto_payment_does_not_overpay_gems_with_coin(board):
+    red1, red2, blue, coin = board.mana(0, RED, RED, BLUE, COIN)
+    uid = board.hand(0, GARUDA)
+    events = board.do(type="summon", card=uid, zone="battle")
+    paid = next(e for e in events if e["type"] == "mana_paid")["sources"]
+    assert sorted(paid) == sorted([red1, red2, coin])
+    assert board.p(0).mana_up == [blue] and coin in board.p(0).trash
+
+
+def test_auto_payment_keeps_coin_when_gems_suffice(board):
+    reds, blues, coin = board.mana(0, RED, RED), board.mana(0, BLUE, BLUE), board.mana(0, COIN)
+    uid = board.hand(0, GARUDA)
+    board.do(type="summon", card=uid, zone="battle")
+    assert board.p(0).mana_up == coin and sorted(board.p(0).mana_down) == sorted(reds + blues)
+
+
+def test_auto_payment_always_passes_explicit_check(board):
+    """付得起的每一種組合:自動挑出的魔源以 payment 指定時一定被接受(不多付、不少付)。"""
+    from itertools import product
+
+    from devil.cards import Mana
+    from devil.engine.payment import auto_payment, check_payment
+
+    ps = board.p(0)
+    checked = 0
+    for r, b, c, cr, cb, cw, pr, pb in product(range(4), range(4), range(3), range(3), range(3), range(7), range(2), range(2)):
+        ps.mana_up.clear()
+        board.mana(0, *[RED] * r, *[BLUE] * b, *[COIN] * c)
+        ps.pool.update(red=pr, blue=pb)
+        cost = Mana(cr, cb, cw)
+        picked = auto_payment(board.g, 0, cost)
+        if picked is None:
+            continue
+        check_payment(board.g, 0, cost, picked)
+        checked += 1
+    assert checked > 1000
