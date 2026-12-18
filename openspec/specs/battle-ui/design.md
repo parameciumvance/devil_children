@@ -302,6 +302,18 @@ Anim.play(events, prev, next, render)        每批排隊,前一批播完才播�
 | NPC 的牌組有隨機選項,預設隨機 | Project Decision(使用者 2026-12-13) | — |
 | 隨機只從預組抽、不顯示抽到哪一副 | Inferred(agent 2026-12-13) | 玩家存的牌組可能是半成品;對手的牌組本來就不公開 |
 
+## 首頁的隨機生成(change `random-deck`)
+
+- 兩個牌組選單(所有模式)都有 `generate`(「隨機生成」),排在 NPC 的 `random` 之後、預組之前;`refreshDeckSelects` 的預設跳過它(原本的預設不變:自己是第一副預組、NPC 是 `random`)。
+- `deckSpec` 是 `async`:`generate` 時 `generateDeck()` 呼叫 `GET /api/random-deck`,回 `{name: ui.deck_generated_name, cards}`。開局、線上建房與加入都 `await`;`startGame` 的 deck spec 在 `try` 內組,生成失敗時顯示在首頁的錯誤列。
+- 驗收:繁中 1400、日文 390、英文 768 以臨時的瀏覽器腳本驗過(對 NPC 開局並查看牌組、本機雙方各生成一副且不同、構築頁);線上房沒有實測。
+
+| 決定 | 狀態 | 理由 |
+|---|---|---|
+| 首頁與構築頁都有隨機生成 | Project Decision(使用者 2026-12-18) | — |
+| NPC 的預設維持「隨機」(從預組抽) | Project Decision(使用者 2026-12-18) | 預組有主題,NPC 打起來比較像樣 |
+| 隨機生成不當選單的預設 | Inferred(agent 2026-12-18) | 排在預組之前時會變成自己的預設,改變原本的行為 |
+
 ## 封魔的提示(change `add-tutorial`)
 
 - 觀看者看得到內容的封魔由 `sealNode()` 畫成卡背(保留 uid 與點選),角落疊一個不接受點擊的小圓圖 `.seal-hint`,只取卡圖上半的圖案。看不到內容的只有卡背。
