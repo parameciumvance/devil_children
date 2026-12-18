@@ -113,3 +113,8 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 | 決定 | 狀態 | 理由 |
 |---|---|---|
 | 支付方式由伺服器算、以平行陣列附在快照 | Inferred(agent 2026-12-13,使用者核准提案) | 前端不重做規則(調和加白 1、魔力池);以費用為鍵的話前端還要自己算費用 |
+
+## 隨機生成牌組(change `random-deck`)
+
+- `GET /api/random-deck?seed=<int>` → `{count, cards: [{id, count}]}`,依卡號排序;生成在 `src/devil/deckgen.py` 的 `generate_deck(rng, cards)`(見 deck-builder design)。不帶 `seed` 時用 `random.Random(None)`(系統亂數);`seed` 不是整數時是 FastAPI 的 422。
+- 生成的牌組不保存、不另設名稱;前端以自訂牌組 `{name, cards}` 建房,伺服器照一般自訂牌組檢查。

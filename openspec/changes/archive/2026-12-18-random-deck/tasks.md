@@ -17,5 +17,5 @@
 
 ## 4. Reconciliation
 
-- [ ] 4.1 歸檔後更新 `deck-builder`、`battle-api`、`battle-ui` 的 design.md,行為決定與理由加列(比例 Inferred)
-- [ ] 4.2 `openspec/capability-map.md` 的狀態;`openspec validate --all --strict` 通過
+- [x] 4.1 歸檔後更新 `deck-builder`、`battle-api`、`battle-ui` 的 design.md,行為決定與理由加列(比例 Inferred)
+- [x] 4.2 `openspec/capability-map.md` 的狀態;`openspec validate --all --strict` 通過

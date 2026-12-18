@@ -32,6 +32,15 @@ localStorage["dc-decks"] = [{ id, name, cards: [{id: 卡號, count}], updated_at
 | 牌組存 localStorage,伺服器零儲存;牌組碼是純文字 | Pending Confirmation(agent 2026-11-21) | 沿用 gash_card_battle;沒有帳號系統。見 `docs/pending-decisions.md` K 節 |
 | 同名卡以日文卡名計(魔源不限) | Pending Confirmation(agent 2026-11-21) | 說明書寫「同名卡」;為之後的再版卡預留 |
 | 沒有張數上限 | Pending Confirmation(agent 2026-11-21) | 說明書只寫 40 張以上 |
+| 隨機生成的比例:仲魔 16(費用 7 / 6 / 3)、降魔 6、魔裝 3、封魔 1、魔源 14(金幣 1,寶石依紅藍費用比例) | Inferred(agent 2026-12-18,使用者核准提案) | 取自 7 副預組的平均;使用者要「合理比例」 |
+| 隨機生成不考慮屬性、主題與卡片搭配 | Project Decision(使用者 2026-12-18 核准提案) | 使用者要的是合法、比例合理;搭配列為不做 |
+
+## 隨機生成(change `random-deck`)
+
+- 生成在伺服器 `src/devil/deckgen.py`:`generate_deck(rng, cards)` 依 `SLOTS`(類型、召喚費用合計的範圍、張數)逐格填:洗亂該格的卡池,依序取還沒選過的日文卡名,每種 1 或 2 張(不超過該格剩下的張數),填滿為止。仲魔 1–2 / 3–4 / 5 以上 = 7 / 6 / 3,降魔 6、魔裝 3、封魔 1。
+- 魔源:金幣 1 張;紅 / 藍寶石 13 張,紅 = `round(13 × R / (R + B))`(R、B 是其他 26 張的紅、藍費用合計),限制在 3–10;R + B = 0 時紅 7。卡號取該種魔源依卡號的第一張。
+- 同名只選一種卡號、每種最多 2 張,所以不會違反同名上限;`tests/test_deckgen.py` 以 200 個種子驗證合法與比例。
+- 構築頁的選單在「(新牌組)」之後有「隨機生成一副」:選了(有未儲存的變更時先確認)呼叫 `generateDeck()`,`deck = {name, cards}`、`dirty = true`;重畫後選單回到「(新牌組)」,所以可以再選一次重新生成。
 
 ## 驗收方式
 
