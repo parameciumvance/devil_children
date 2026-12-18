@@ -6,5 +6,5 @@
 
 ## 2. Reconciliation
 
-- [ ] 2.1 歸檔後更新 `npc-opponent` 的 design.md,行為決定與理由加列
-- [ ] 2.2 `openspec/capability-map.md` 的狀態;`openspec validate --all --strict` 通過
+- [x] 2.1 歸檔後更新 `npc-opponent` 的 design.md,行為決定與理由加列
+- [x] 2.2 `openspec/capability-map.md` 的狀態;`openspec validate --all --strict` 通過
