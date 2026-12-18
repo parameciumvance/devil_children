@@ -19,6 +19,7 @@ OPTION_CAP = 40         # 一次決策最多評估幾個非收尾的指令
 NESTED_CAP = 8          # 複本中自己的選擇最多比較幾個選項
 FOLLOW_CAP = 12         # 得到魔力之後,最多再試幾個接著做的行動
 TERMINAL = ("attack", "end_turn")
+LATER = 0.9             # 推演中越晚分出的勝負打越多折:必輸時拖延(給對手失誤的機會),能贏時當場贏
 HAND_PLAYS = ("place_source", "summon", "harmonize", "equip", "cast_spell", "set_seal")     # 會讓手牌減少的行動
 
 
@@ -45,7 +46,7 @@ def choose_command(game: Game, me: int, rng: random.Random | None = None) -> dic
     value, _, best = max(scored, key=lambda t: (t[0], -t[1]))
     if value > base + EPS:
         return best
-    if base <= -WIN:                                # 怎麼做都輸:不放棄,照常出牌
+    if base <= -WIN * LATER ** 2:                   # 怎麼做都輸(不論遠近):不放棄,照常出牌
         return _keep_playing(game, me, others, rng) or best_end
     return best_end
 
@@ -153,7 +154,8 @@ def _attack_lines(sim: Game, player: int, me: int):
 
 
 def _after_reply(sim: Game, me: int) -> float:
-    """輪到對手且沒有等待中的選擇:對手挑對我最不利的收尾,之後我方再挑最好的一次攻擊(或不攻擊)。"""
+    """輪到對手且沒有等待中的選擇:對手挑對我最不利的收尾,之後我方再挑最好的一次攻擊(或不攻擊)。
+    這時才分出的勝負依遠近打折(對手的收尾 × LATER,之後我方的攻擊 × LATER²)。"""
     opp = 1 - me
     st = sim.state
     if st.turn_player != opp or st.must_place_source or st.pending is not None:
@@ -162,9 +164,10 @@ def _after_reply(sim: Game, me: int) -> float:
     for s in _attack_lines(sim, opp, me):
         if s.state.phase == "game_over" or s.state.turn_player != me or s.state.must_place_source \
                 or s.state.pending is not None:
-            value = evaluate(s, me)
+            value = evaluate(s, me) * (LATER if s.state.phase == "game_over" else 1)
         else:
-            value = max(evaluate(s2, me) for s2 in _attack_lines(s, me, me))
+            value = max(evaluate(s2, me) * (LATER ** 2 if s2.state.phase == "game_over" else 1)
+                        for s2 in _attack_lines(s, me, me))
         worst = min(worst, value)
     return worst
 
