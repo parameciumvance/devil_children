@@ -84,6 +84,18 @@ def test_does_not_attack_into_certain_loss(board):
     assert npc(board)["type"] != "attack"
 
 
+BYAKKO = "FD-065"       # 風 40/30 【結界水】
+HOUOU = "FD-070"        # 熱 20/10 【結界風】
+
+
+def test_does_not_hand_over_the_win_when_loss_is_certain(board):
+    """必輸時選較晚才輸的走法:攻擊會被結界擋下、反擊打倒ビャッコ讓對手當場獲勝;結束回合則要到對手下回合才輸。"""
+    board.demon(0, BYAKKO, damage=20)
+    board.demon(1, HOUOU)
+    board.p(1).score = 20 - load_cards()[BYAKKO].score
+    assert npc(board)["type"] == "end_turn"
+
+
 def test_flips_guard_capsule_to_save_demon(board):
     board.seal(1, GUARD)
     d = board.demon(1, MIZUCHI)
