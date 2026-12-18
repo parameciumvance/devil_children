@@ -329,3 +329,22 @@ def test_card_text_api(client):
     assert "name_zh" not in client.get("/api/cards").json()[0]
     res = client.get("/api/card-text/xx")
     assert res.status_code == 404 and res.json()["code"] == "lang.not_found" and res.json()["params"] == {"lang": "xx"}
+
+
+def test_random_deck_same_seed(client):
+    first = client.get("/api/random-deck?seed=7")
+    assert first.status_code == 200
+    body = first.json()
+    assert body == client.get("/api/random-deck?seed=7").json()
+    assert body["count"] == 40 and sum(c["count"] for c in body["cards"]) == 40
+    assert [c["id"] for c in body["cards"]] == sorted(c["id"] for c in body["cards"])
+
+
+def test_random_deck_without_seed_starts_room(client):
+    deck = client.get("/api/random-deck").json()
+    res = client.post("/api/rooms", json={"mode": "npc", "decks": [{"cards": deck["cards"]}, "starter"]})
+    assert res.status_code == 200
+
+
+def test_random_deck_bad_seed(client):
+    assert client.get("/api/random-deck?seed=abc").status_code == 422

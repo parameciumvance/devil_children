@@ -1,6 +1,6 @@
 /* 牌組構築(見 deck-builder design)。
  * 牌組存在瀏覽器的 localStorage,伺服器不儲存;開局時把卡表直接送給伺服器,由伺服器的 validate_deck 做最後裁決。
- * 依賴 i18n.js 的 t、langSelect 與 app.js 的全域:CARDS、PRESETS、el、cardImg、cardName、presetName、zoomCard、toast、show、TYPE、ATTR、
+ * 依賴 i18n.js 的 t、langSelect 與 app.js 的全域:CARDS、PRESETS、generateDeck、errorText、el、cardImg、cardName、presetName、zoomCard、toast、show、TYPE、ATTR、
  * refreshDeckSelects。
  */
 "use strict";
@@ -186,7 +186,13 @@ const Builder = {
     const pick = el("select", { id: "builder-pick", onchange: (e) => {
       const v = e.target.value;
       if (this.dirty && !window.confirm(t("ui.builder.switch_confirm"))) { e.target.value = deck.id || ""; return; }
-      if (v.startsWith("preset:")) {
+      if (v === "generate") {                   // 每選一次重新生成;render 後選單回到(新牌組),可以再選
+        generateDeck().then((d) => {
+          this.deck = { name: d.name, cards: d.cards };
+          this.dirty = true;
+          this.render();
+        }, (err) => { toast(errorText(err)); this.render(); });
+      } else if (v.startsWith("preset:")) {
         const p = PRESETS.find((x) => x.id === v.slice(7));
         this.deck = { name: t("ui.builder.copy_name", { name: presetName(p) }), cards: p.cards.map((c) => ({ ...c })) };
         this.dirty = true;
@@ -194,6 +200,7 @@ const Builder = {
       } else this.open(v || null);
     } },
     el("option", { value: "", selected: deck.id ? null : "" }, t("ui.builder.new_option")),
+    el("option", { value: "generate" }, t("ui.builder.generate_option")),
     saved.map((d) => el("option", { value: d.id, selected: d.id === deck.id ? "" : null }, d.name)),
     PRESETS.map((p) => el("option", { value: `preset:${p.id}` }, t("ui.builder.copy_option", { name: presetName(p) }))));
     const name = el("input", { id: "builder-name", value: deck.name, maxlength: 30, placeholder: t("ui.builder.name"),

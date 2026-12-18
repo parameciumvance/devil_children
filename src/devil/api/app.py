@@ -9,6 +9,7 @@ import copy
 import asyncio
 import logging
 import mimetypes
+import random
 import os
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -24,6 +25,7 @@ from ..cards import CardDataError, Deck, load_card_text, load_cards, load_decks,
 from ..engine.effects import is_implemented
 from ..engine import IllegalCommand, awaited_player, forfeit, legal_commands, new_game, submit
 from .. import tutorial
+from ..deckgen import generate_deck
 from ..npc import choose_command
 from . import debug, rooms
 from .autoplay import default_command
@@ -165,6 +167,13 @@ def get_meta():
 def get_decks():
     return [{"id": d.id, "name": d.name, "count": len(d.card_ids()),
              "cards": [{"id": cid, "count": n} for cid, n in d.cards]} for d in load_decks().values()]
+
+
+@app.get("/api/random-deck")
+def get_random_deck(seed: int | None = None):
+    """隨機生成一副合法牌組(deck-builder「隨機生成牌組」);同一個 seed 得到同一副,不帶時每次不同。"""
+    cards = generate_deck(random.Random(seed), load_cards())
+    return {"count": sum(n for _, n in cards), "cards": [{"id": cid, "count": n} for cid, n in cards]}
 
 
 @app.get("/api/card-text/{lang}")

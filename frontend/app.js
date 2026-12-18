@@ -1338,9 +1338,10 @@ function show(section) {
 }
 
 const RANDOM_DECK = "random";
+const GENERATE_DECK = "generate";     // 隨機生成:開始時才向伺服器要一副(見 deck-builder「隨機生成牌組」)
 let npcDeck = RANDOM_DECK;            // 對 NPC 時第二個選單的選擇(切到其他模式再回來時還原)
 
-/* 首頁的牌組選單:預組 + 存在瀏覽器裡、合乎構築規則的自訂牌組。選項的值是 preset:<id> 或 saved:<id>;
+/* 首頁的牌組選單:隨機生成 + 預組 + 存在瀏覽器裡、合乎構築規則的自訂牌組。選項的值是 generate、preset:<id> 或 saved:<id>;
  * NPC 的牌組另有 random(預設),開始時才從預組抽一副。 */
 function refreshDeckSelects() {
   const saved = DeckStore.list().filter((d) => validateDeckCards(d.cards).length === 0);
@@ -1349,14 +1350,21 @@ function refreshDeckSelects() {
     const before = npc ? npcDeck : $(sel).value;
     $(sel).replaceChildren(
       ...(npc ? [el("option", { value: RANDOM_DECK }, t("ui.deck_option_random"))] : []),
+      el("option", { value: GENERATE_DECK }, t("ui.deck_option_generate")),
       ...PRESETS.map((d) => el("option", { value: `preset:${d.id}` }, t("ui.deck_option", { name: presetName(d), count: d.count }))),
       ...saved.map((d) => el("option", { value: `saved:${d.id}` }, t("ui.deck_option_saved", { name: d.name, count: deckTotal(d.cards) }))));
     const values = [...$(sel).options].map((o) => o.value);
-    $(sel).value = values.includes(before) ? before : values[0];
+    $(sel).value = values.includes(before) ? before : values.find((v) => v !== GENERATE_DECK);   // 隨機生成不當預設
   });
 }
 
-function deckSpec(value) {
+async function generateDeck() {
+  const data = await api("GET", "/api/random-deck");
+  return { name: t("ui.deck_generated_name"), cards: data.cards };
+}
+
+async function deckSpec(value) {
+  if (value === GENERATE_DECK) return generateDeck();
   if (value === RANDOM_DECK) return PRESETS[Math.floor(Math.random() * PRESETS.length)].id;
   if (value.startsWith("saved:")) {
     const d = DeckStore.get(value.slice(6));
@@ -1394,10 +1402,10 @@ function seatLayout() {
 }
 
 async function startGame() {
-  const first = $("#first").value;
-  const body = { mode: $("#mode").value, decks: [deckSpec($("#deck-0").value), deckSpec($("#deck-1").value)] };
-  if (first !== "") body.first_player = Number(first);
+  const firstPlayer = $("#first").value;
   try {
+    const body = { mode: $("#mode").value, decks: [await deckSpec($("#deck-0").value), await deckSpec($("#deck-1").value)] };
+    if (firstPlayer !== "") body.first_player = Number(firstPlayer);
     const data = await api("POST", "/api/rooms", body);
     SESSION = { code: data.code, tokens: data.player_tokens, mode: data.mode, seat: 0 };
     saveSession();
@@ -1414,7 +1422,7 @@ async function startGame() {
 async function hostOnline() {
   try {
     const timer = $("#timer-choice").value;
-    const data = await api("POST", "/api/rooms", { mode: "online", decks: [deckSpec($("#deck-0").value)],
+    const data = await api("POST", "/api/rooms", { mode: "online", decks: [await deckSpec($("#deck-0").value)],
       timer_seconds: timer === "" ? null : Number(timer) });
     SESSION = { code: data.code, tokens: data.player_tokens, mode: "online", seat: data.seat };
     saveSession();
@@ -1428,7 +1436,7 @@ async function joinOnline() {
   const code = $("#room-code").value.trim().toUpperCase();
   if (!code) { $("#home-error").textContent = t("ui.home.need_code"); return; }
   try {
-    const data = await api("POST", `/api/rooms/${code}/join`, { deck: deckSpec($("#deck-0").value) });
+    const data = await api("POST", `/api/rooms/${code}/join`, { deck: await deckSpec($("#deck-0").value) });
     SESSION = { code: data.code, tokens: data.player_tokens, mode: "online", seat: data.seat };
     saveSession();
     history.replaceState(null, "", location.pathname);          // 用過的加入連結不留在網址列
