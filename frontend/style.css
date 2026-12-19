@@ -252,6 +252,7 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 .badge { background: #3a3546; border-radius: 4px; padding: 0 4px; }
 .badge.equip { background: #24465e; }
 .badge.status { background: #5e2b2b; }
+.badge.guard { background: #2b5e46; }
 
 
 /* 浮動選單、提示、對話框 */
@@ -343,11 +344,11 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 /* 選擇對象(魔法、降魔) */
 .demon.targetable .art > .card { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); cursor: crosshair; }
 .card.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 12px 3px rgba(214,168,255,.85); cursor: crosshair; }
-.mat-info.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); border-radius: 6px; cursor: crosshair; }
+.mat-info.targetable, .slot-frame.targetable { outline: 3px solid #d6a8ff; box-shadow: 0 0 14px 4px rgba(214,168,255,.85); border-radius: 6px; cursor: crosshair; }
 /* 選擇對象中(battle-ui「選擇對象的提示」):對象呼吸發光、其他的卡變暗 */
 @keyframes pick-pulse { 50% { box-shadow: 0 0 22px 8px rgba(214,168,255,1); outline-color: #fff; } }
 #board.picking .targetable, #board.picking .demon.targetable .art > .card { animation: pick-pulse 1.2s ease-in-out infinite; }
-#board.picking .card:not(.targetable):not(.demon.targetable .card) { opacity: .45; transition: opacity .15s; }
+#board.picking .card:not(.targetable):not(.demon.targetable .card):not(.slot-frame.targetable .card) { opacity: .45; transition: opacity .15s; }
 #pick-banner {
   position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 8; pointer-events: none;
   display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px 12px;

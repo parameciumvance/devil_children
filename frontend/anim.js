@@ -253,7 +253,10 @@ const Anim = (() => {
     mana_paid: (e) => Promise.all(e.sources.filter((u) => paidTo(u) === "trash").map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
     // 以降魔發動的攻擊:降魔先飛進墓地,再演出戰鬥(使用者要求)
     attack_declared: async (e) => { await finishSpell(); await lunge(e.attacker, e.target, e.player); },
-    counterattack: (e) => lunge(e.attacker, e.target, e.player),
+    counterattack: async (e) => {
+      if (e.first) await Promise.all([glow(byUid(e.attacker)), floatText(byUid(e.attacker), t("anim.first_strike"), "magic")]);
+      await lunge(e.attacker, e.target, e.player);
+    },
     damage_dealt: (e) => hit(e.demon, `−${e.amount}`, "dmg", e.total),
     damage_removed: (e) => hit(e.demon, `+${e.amount}`, "heal", e.total),
     magic_used: async (e) => {
@@ -289,7 +292,10 @@ const Anim = (() => {
       ]);
     },
     // 效果送墓地(連續的 card_trashed 由 GROUPS 一起演出)
-    card_trashed: (e) => flyToTrash(byUid(e.card), UIDS[e.card], e.owner),
+    card_trashed: (e) => {
+      const slot = e.zone === "seal" ? anchor(`seal-${e.player}`) : null;       // 蓋著的卡:看不到內容時沒有 uid
+      return flyToTrash(slot ? slot.querySelector(".card") : byUid(e.card), UIDS[e.card], e.owner);
+    },
     hand_discarded: (e) => Promise.all(e.cards.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
     // 牌堆上方的卡依序翻開飛進墓地
     deck_discarded: async (e) => {
@@ -329,6 +335,21 @@ const Anim = (() => {
       if (from) for (const u of e.cards) ctx.origins[u] = from;      // 重繪後由 FLIP 從場上移到手牌
       await Promise.all(e.trashed.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player)));
     },
+    // 放回牌堆:魔裝飛進墓地,卡縮回牌堆(所有者的)
+    demon_to_deck: async (e) => {
+      const node = byUid(e.demon);
+      await glow(node);
+      const from = rectOf(node), found = demonByUid(e.demon);
+      const to = rectOf(anchor(`deck-${found ? found.demon.owner : e.player}`));
+      await Promise.all(e.trashed.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player)));
+      if (!from || !to) return;
+      hide(node);
+      const g = cardGhost(UIDS[e.cards[e.cards.length - 1]], from);
+      await moveTo(g, from, to, ms("fly"));
+      g.remove();
+    },
+    demon_granted: (e) => Promise.all([glow(byUid(e.demon), e.what === "guard" ? "fx-barrier" : "fx-glow"),
+      floatText(byUid(e.demon), t(`anim.${e.what}`), "magic")]),
     equip_returned: (e) => glow(byUid(e.card)),
     effect_faint: async (e) => {
       const node = byUid(e.demon);

@@ -34,6 +34,7 @@ def _demon(game: Game, d: Demon) -> dict:
         "barriers": sorted(game.barriers_of(d)),
         "owner": game.owner(d.uid),
         "temp": d.temp,
+        "guard": game.guarded(d),       # 這回合不受傷害(ホーリーバリア)
         "finisher": game.face(d).id in FINISHERS,
     }
 

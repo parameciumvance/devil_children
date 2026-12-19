@@ -22,7 +22,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ..cards import CardDataError, Deck, load_card_text, load_cards, load_decks, problem_message, validate_deck
-from ..engine.effects import is_implemented
+from ..engine.effects import SPELLS, is_implemented
+from ..engine.effects.registry import SEALED_PLAYER
 from ..engine import IllegalCommand, awaited_player, forfeit, legal_commands, new_game, submit
 from .. import tutorial
 from ..deckgen import generate_deck
@@ -187,7 +188,9 @@ def get_card_text(lang: str):
 
 @app.get("/api/cards")
 def get_cards():
-    return [dict(asdict(c), implemented=is_implemented(c)) for c in load_cards().values()]
+    # targets_seal:這張降魔的 target_player 指的是封魔區(畫面上要點封魔區,不是點魔力戰士)
+    return [dict(asdict(c), implemented=is_implemented(c),
+                 targets_seal=c.id in SPELLS and SPELLS[c.id].target is SEALED_PLAYER) for c in load_cards().values()]
 
 
 @app.post("/api/rooms")

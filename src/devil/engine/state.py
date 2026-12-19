@@ -35,7 +35,7 @@ class Demon:
     damage: int = 0
     status: str = READY
     equips: list[int] = field(default_factory=list)
-    mods: list[dict] = field(default_factory=list)     # 暫時的數值變化:{attack, hp, until: turn | battle}
+    mods: list[dict] = field(default_factory=list)     # 暫時的變化:{attack, hp, guard, first_strike, until: turn | battle}
     temp: bool = False                                  # 以デビライザー應戰的仲魔:回合結束時送墓地
 
 
@@ -75,6 +75,7 @@ class GameState:
     battle_snapshot: list | None = None     # 本回合的戰鬥開始結算前雙方的盤面(スモークボム回溯用)
     defer_win: bool = False             # 戰鬥到回合結束前的回應時機為止,得點達標先不判勝負
     departed: list[dict] = field(default_factory=list)     # 離場時有效果、還沒問控制者的仲魔(ガネーシャ)
+    dice: dict | None = None            # 剛擲出、還在等回應的骰子:{player, by, value}(マモンの要求會改寫 value)
     seal_ask_always: bool = False       # 線上房:蓋著的卡在這個時機沒有合法用法也詢問(見 game-engine design)
 
 
@@ -99,14 +100,24 @@ class Game:
 
     def attack_of(self, d: Demon) -> int:
         """攻擊力不會是負的:依魔裝、加減值的先後逐一加減,每一步最低 0(官方 Q&A)。"""
-        value = sum(self.card(u).attack for u in d.stack)
-        for delta in [self.card(u).attack_mod or 0 for u in d.equips] + [m.get("attack", 0) for m in d.mods]:
-            value = max(0, value + delta)
+        value = self._worn_stats(d)[0]
+        for m in d.mods:
+            value = max(0, value + m.get("attack", 0))
         return value + 20 * self.state.lands.count(self.attribute_of(d))
 
     def hp_of(self, d: Demon) -> int:
-        base = sum(self.card(u).hp for u in d.stack)
-        return base + sum(self.card(u).hp_mod or 0 for u in d.equips) + sum(m.get("hp", 0) for m in d.mods)
+        return self._worn_stats(d)[1] + sum(m.get("hp", 0) for m in d.mods)
+
+    def _worn_stats(self, d: Demon) -> tuple[int, int]:
+        """疊放的卡加上魔裝的 (攻擊力, HP)。裝著奇數張死者の天秤時互換;回合內的加減值、必殺、ランド在互換之後才加。"""
+        from .effects.registry import SWAP_EQUIPS
+        attack = sum(self.card(u).attack for u in d.stack)
+        for u in d.equips:
+            attack = max(0, attack + (self.card(u).attack_mod or 0))
+        hp = sum(self.card(u).hp for u in d.stack) + sum(self.card(u).hp_mod or 0 for u in d.equips)
+        if sum(self.cards[u].card_id in SWAP_EQUIPS for u in d.equips) % 2:
+            return max(0, hp), attack
+        return attack, hp
 
     def score_of(self, d: Demon) -> int:
         return sum(self.card(u).score for u in d.stack)
@@ -126,11 +137,27 @@ class Game:
         worn = {EQUIP_BARRIERS.get(self.cards[u].card_id) for u in d.equips}
         return frozenset((own | worn) - {None} - set(self.state.lands))
 
-    def roll(self, batch: list[dict], player: int, by: int) -> int:
+    def guarded(self, d: Demon) -> bool:
+        """這回合不受傷害(ホーリーバリア)。"""
+        return any(m.get("guard") for m in d.mods)
+
+    def damage_block(self, d: Demon, attribute: str | None, seal: bool = False) -> dict | None:
+        """擋下這個傷害(包括「以傷害使氣絕」)的原因,沒有擋下時是 None。
+        不是傷害的效果(送墓、沉睡、沒寫「ダメージ」的氣絕)不要用這個判斷。"""
+        from .effects.registry import SEAL_PROOF
+        if attribute in self.barriers_of(d):
+            return {"barrier": attribute}
+        if self.guarded(d):
+            return {"reason": "guard"}
+        if seal and self.face(d).id in SEAL_PROOF:
+            return {"reason": "seal_proof"}
+        return None
+
+    def roll(self, batch: list[dict], player: int, by: int, **extra) -> int:
         """擲一顆骰子(1–6)並發出 dice_rolled。"""
         st = self.state
         value = st.dice_queue.pop(0) if st.dice_queue else self.rng.randint(1, 6)
-        self.emit(batch, "dice_rolled", player=player, value=value, by=by)
+        self.emit(batch, "dice_rolled", player=player, value=value, by=by, **extra)
         return value
 
     def find_demon(self, uid: int) -> tuple[int, Demon] | None:

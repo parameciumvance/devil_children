@@ -63,7 +63,7 @@ def worn(board, player, demon_id, card_id, zone="battle", **kw):
 
 def test_all_maohfuin_cards_are_implemented():
     mine = [c for c in load_cards().values() if "maohfuin" in c.sets]
-    assert len(mine) == 81 and [c.id for c in mine if not is_implemented(c)] == []
+    assert len(mine) == 104 and [c.id for c in mine if not is_implemented(c)] == []
 
 
 # ---------------------------------------------------------------- 捨牌堆

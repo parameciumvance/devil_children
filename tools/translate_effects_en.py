@@ -65,6 +65,35 @@ RULES: list[tuple[str, str]] = [
     (F + r"なら自分の仲魔全部を気絶させる。", "On a {f}, all of your Demons faint."),
     (DICE, "Roll the die. On a {f}, " + LC),
     # 真王封印(SD、SC)
+    (r"攻撃より先に反撃出来る。", "This Demon can counterattack before the attack."),
+    (r"好きな仲魔1体は攻撃よりも先に反撃出来る。", "Any 1 Demon can counterattack before the attack."),
+    (r"封魔によるダメージを無効にする。", "Nullifies damage from Seals."),
+    (r"伏せてある封魔1つをトラッシュに送る。", "Put 1 face-down Seal into the Trash."),
+    (r"封魔によって割り込む事が出来ない。", "Seals cannot be used in response."),
+    (r"アタックとHPの数値が入れ替わる。", "Swap the values of Attack and HP."),
+    (r"魔装の分も入れ替わる。", "Bonuses from Equips are swapped too."),
+    (r"攻撃に対し自分の手札からアタックを\+(?P<n>\d+)した仲魔1体を出して応戦する。",
+     "When attacked, put 1 Demon from your hand onto the field with Attack +{n} to fight back."),
+    (r"出した仲魔が気絶しなくてもターンの終わりにトラッシュに送る、この場合は得点にはならない。",
+     "Even if that Demon does not faint, put it into the Trash at the end of the turn. This scores no points."),
+    (r"好きな" + A + r"の仲魔1体は、このターンの間ダメージを受けない。", "Any 1 {a} Demon takes no damage this turn."),
+    (A + r"の仲魔が攻撃された時、攻撃した仲魔を(?P<b>[聖闇熱風水])のダメージで気絶させる。",
+     "When a {a} Demon is attacked, the attacking Demon faints from {b} damage."),
+    (r"好きな" + A + r"の仲魔1体のHPを\+(?P<n>\d+)する。", "Any 1 {a} Demon gets HP +{n}."),
+    (r"好きな" + A + r"の仲魔1体のアタックを\+(?P<n>\d+)する。", "Any 1 {a} Demon gets Attack +{n}."),
+    (A + r"の仲魔が攻撃された時、攻撃した仲魔を所有者の山札の上に置く。",
+     "When a {a} Demon is attacked, put the attacking Demon on top of its owner's Deck."),
+    (r"魔装はトラッシュに送り、ハーモナイズは全部戻す。",
+     "Its Equips go to the Trash, and all harmonized cards are returned."),
+    (r"今出された魔装をトラッシュに送る。", "Put the Equip that was just played into the Trash."),
+    (r"攻撃した" + A + r"の仲魔1体をトラッシュに送る。", "Put 1 attacking {a} Demon into the Trash."),
+    (A + r"の仲魔が攻撃したとき、そのマスターの魔源を(?P<n>\d+)つトラッシュに送る。",
+     "When a {a} Demon attacks, put {n} of that Master's Sources into the Trash."),
+    (r"トラッシュに送る魔源は1つでも良い。", "You may choose to put only 1 Source into the Trash."),
+    (r"攻撃した" + A + r"の仲魔1体を所有者の手札に戻す。", "Return 1 attacking {a} Demon to its owner's hand."),
+    (r"攻撃した" + A + r"の仲魔1体を気絶させる。", "1 attacking {a} Demon faints."),
+    (r"攻撃した" + A + r"の仲魔1体を所有者の山札の上に置く。", "Put 1 attacking {a} Demon on top of its owner's Deck."),
+    (r"今振ったダイスを無効にして、もう一度振りなおす。", "Nullify the die just rolled and roll it again."),
     (r"【ランクアップ　(?P<k>クール|ベール|スフィンクス)】", "[Rank Up: {k}]"),
     (r"自分の場に出ている(?P<k>クール|ベール|スフィンクス)をトラッシュして手札からこの仲魔を場に出せる。",
      "You may put {k} on your field into the Trash to put this Demon from your hand onto the field."),
@@ -252,6 +281,8 @@ def _fill(template: str, m: re.Match) -> str:
     values = dict(g)
     if "a" in g:
         values["a"] = ATTR[g["a"]]
+    if "b" in g:
+        values["b"] = ATTR[g["b"]]
     if "r" in g:
         values["r"] = RACE[g["r"]]
     if "c" in g:

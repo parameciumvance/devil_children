@@ -34,7 +34,8 @@ def clone(game: Game, rng: random.Random) -> Game:
                       phase=st.phase, must_place_source=st.must_place_source, winner=st.winner,
                       win_reason=st.win_reason, stack=copy.deepcopy(st.stack), pending=copy.deepcopy(st.pending),
                       lands=list(st.lands), dice_queue=[], battle_snapshot=snapshot, defer_win=st.defer_win,
-                      seal_ask_always=st.seal_ask_always, departed=[dict(x) for x in st.departed])
+                      seal_ask_always=st.seal_ask_always, departed=[dict(x) for x in st.departed],
+                      dice=dict(st.dice) if st.dice else None)
     return Game(state=state, cards=game.cards, db=game.db, rng=new_rng, log=[])
 
 
