@@ -26,12 +26,15 @@ def clone(game: Game, rng: random.Random) -> Game:
     st = game.state
     new_rng = random.Random(rng.random())
     players = [_player(ps) for ps in st.players]
-    for ps in players:
+    # 戰鬥前的盤面(スモークボム會還原成它)也要複製,牌堆一樣重新洗過
+    snapshot = [_player(ps) for ps in st.battle_snapshot] if st.battle_snapshot is not None else None
+    for ps in players + (snapshot or []):
         new_rng.shuffle(ps.deck)
     state = GameState(players=players, first_player=st.first_player, turn=st.turn, turn_player=st.turn_player,
                       phase=st.phase, must_place_source=st.must_place_source, winner=st.winner,
                       win_reason=st.win_reason, stack=copy.deepcopy(st.stack), pending=copy.deepcopy(st.pending),
-                      lands=list(st.lands), dice_queue=[], seal_ask_always=st.seal_ask_always)
+                      lands=list(st.lands), dice_queue=[], battle_snapshot=snapshot, defer_win=st.defer_win,
+                      seal_ask_always=st.seal_ask_always)
     return Game(state=state, cards=game.cards, db=game.db, rng=new_rng, log=[])
 
 

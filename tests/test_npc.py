@@ -200,3 +200,19 @@ def test_npc_beats_random_player(decks):
             submit(g, cmd)
         wins += g.state.winner == 0
     assert wins >= 14
+
+
+def test_npc_can_weigh_smoke_bomb_after_damage(board):
+    """反擊之前、戰鬥之後被問要不要翻開スモークボム:試跑的複本也要能把盤面還原(曾因複本沒有戰鬥前的盤面而出錯)。"""
+    board.seal(1, "FD-160")
+    board.demon(0, "FD-053")
+    board.demon(1, "FD-053", extra=2)
+    board.do(type="attack")
+    asked = []
+    while board.pending is not None and board.pending["player"] == 1 and len(asked) < 5:
+        asked.append(board.pending["trigger"])
+        before = copy.deepcopy(board.st)
+        cmd = choose_command(board.g, 1, random.Random(0))
+        assert board.st == before and cmd["type"] == "choose"
+        board.choose(use=False)
+    assert "counter" in asked
