@@ -21,6 +21,8 @@
 - 繁中效果文(`cards.zh-TW.json` 的 `effect`)由 `tools/translate_effects.py` 以規則式替換從 `effect_ja` 產生(整句對照,數字與屬性帶入);有沒譯到的假名就報錯,所以新增卡片後要重跑並補規則。使用者回報譯文不順時改腳本裡的規則再重跑,不要直接改 `cards.zh-TW.json`。FC 卡原本有 9 張手寫的譯文,i18n-foundation 補了規則後全部由工具產生;唯一的字面差異是 FC-030 地返しの玉「轉為直立」→「轉回直立」(與 FD 一致,使用者 2026-12-11 合併時未提異議)。`magic` 是與降魔卡同名時換成代理版卡名的魔法名,`race` 維持日文;畫面的魔法名從 add-en 起依目前語言讀 `magic`(見 battle-ui design)。對戰畫面與構築頁的卡片詳細先顯示中譯,下面以較淡的字附原文。
 - 卡圖由 `tools/sync_card_images.py` 依 `download_manifest.csv` 複製到 `frontend/assets/cards/`(git 忽略)。
 
+- 收錄產品(change `product-filter`,2026-12-19):每張卡的 `sets` 是產品代號清單(一張卡可以屬於多個),代號清單是 `cards.py` 的 `SETS`,載入時驗證。目前只有 `goumaden`(降魔傳),205 張都是。加新系列時:`SETS`、`sets`、`frontend/decks.js` 的 `PRODUCTS`、產品圖 `frontend/products/<代號>.webp`、i18n 的 `product.<代號>` 一起補。產品圖進 git 與映像檔(同 gash),卡圖仍然不進。
+
 ## 卡面圖示的讀法
 
 - 費用:左上直排圖示,白圈=白、紅色長方塊=紅、藍色水滴=藍。目前收錄的卡中,仲魔費用都是白 + 紅,降魔與魔裝都是白 + 藍。
@@ -97,3 +99,4 @@ NPC 只有一步前瞻,幾乎不用重置類的卡(地返しの玉、ニケー)�
 | 英文效果文以規則式工具產生 | Inferred(agent 2026-12-12) | 與繁中一致;新增卡片沒譯到會報錯 |
 | 英文卡名沿用女神轉生系列的英文名,原創的意譯或音譯 | Inferred(agent 2026-12-12) | 沒有官方英文版 |
 | 屬性「熱」譯成 Fire;種族 God / Angel / Fiend / Yoma / Spirit / Oni / Dragon / Mute / Boss | Project Decision(使用者 2026-12-12) | 系列英文版的火炎屬性是 Fire;アクマ譯 Fiend 以免和 Demon 撞名 |
+| 起始包(黑之傳承、赤之傳承)與轉卡機版都併入「降魔傳」一個產品,不另外列 | Project Decision(使用者 2026-12-19) | 起始包的完整卡表找不到;代理版卡表也把黑之傳承與降魔傳合列 |

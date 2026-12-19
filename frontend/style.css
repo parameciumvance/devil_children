@@ -395,6 +395,19 @@ body:has(#game.narrow) #pick-banner { padding: 6px 10px; font-size: 14px; }
 .builder-filters > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 3px 10px; border-radius: 999px; font-size: 13px; }
 .chip.on { background: #5a4214; border-color: var(--accent); }
+.builder-filters > .product-filter { position: relative; }
+#builder-product { display: inline-flex; align-items: center; gap: 6px; }
+#builder-product img { height: 22px; }
+.product-panel {
+  position: absolute; left: 0; top: calc(100% + 4px); z-index: 20; max-width: 100%; box-sizing: border-box; padding: 10px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+}
+.product-panel[hidden] { display: none; }
+.product-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.product-tile { padding: 8px 16px; }
+.product-tile.on { background: #5a4214; border-color: var(--accent); }
+.product-grid .product-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; min-width: 120px; }
+.product-grid img { height: 140px; max-width: 100%; object-fit: contain; }
 .builder-pool {
   flex: 1; min-height: 0; overflow: auto; display: grid; gap: 8px; align-content: start;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); padding: 4px;

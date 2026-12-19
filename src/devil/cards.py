@@ -13,6 +13,7 @@ DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 TYPES = {"demon", "spell", "equip", "seal", "source"}
 ATTRIBUTES = {"holy", "dark", "heat", "wind", "water"}
 ABILITY_KINDS = {"magic", "finisher", "barrier"}
+SETS = ("goumaden",)      # 收錄產品的代號;顯示名稱與產品圖在前端
 COLORS = ("red", "blue", "white")
 MIN_DECK_SIZE = 40
 MAX_COPIES = 4
@@ -59,6 +60,7 @@ class CardDef:
     effect_ja: str
     verified: bool
     verified_basis: str | None = None   # image:讀不準的欄位由人對照卡圖確認;official:沒有讀不準的欄位,與官方卡表一致
+    sets: tuple[str, ...] = ()          # 收錄產品的代號(SETS)
 
 
 @dataclass(frozen=True)
@@ -137,12 +139,16 @@ def _card(raw: dict) -> CardDef:
     if bool(raw["verified"]) != (basis is not None):
         raise CardDataError(f"{cid}: verified 為 true 時必須有 verified_basis,為 false 時必須是 null")
 
+    sets = raw.get("sets")
+    if not isinstance(sets, list) or not sets or len(set(sets)) != len(sets) or not set(sets) <= set(SETS):
+        raise CardDataError(f"{cid}: sets 必須是不重複的產品代號清單,且至少一個")
+
     return CardDef(
         id=cid, name_ja=raw["name_ja"], type=t, attribute=attr,
         race=raw.get("race"), cost=cost, attack=raw.get("attack"), hp=raw.get("hp"),
         score=raw.get("score"), attack_mod=raw.get("attack_mod"), hp_mod=raw.get("hp_mod"),
         ability=ability, source_gain=gain, effect_ja=raw["effect_ja"],
-        verified=bool(raw["verified"]), verified_basis=basis,
+        verified=bool(raw["verified"]), verified_basis=basis, sets=tuple(sets),
     )
 
 

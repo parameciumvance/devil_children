@@ -168,3 +168,23 @@ def test_starter_can_break_through_every_barrier():
         assert any(d.ability and d.ability.barrier_attribute == attribute for d in demons)
         assert any(c.type == "spell" and c.attribute == attribute for c in used)
     assert {c.type for c in used} == {"demon", "spell", "equip", "seal", "source"}
+
+
+def test_card_sets():
+    assert len(load_cards()) == 205
+    assert {c.sets for c in load_cards().values()} == {("goumaden",)}     # 起始包與轉卡機版都併入降魔傳
+
+
+@pytest.mark.parametrize("sets", [None, [], "goumaden", ["nope"], ["goumaden", "goumaden"]])
+def test_bad_sets_rejected(sets):
+    bad = raw_card("FD-053")
+    bad["sets"] = sets
+    with pytest.raises(CardDataError, match="FD-053.*sets"):
+        parse_cards([bad])
+
+
+def test_missing_sets_rejected():
+    bad = raw_card("FD-053")
+    bad.pop("sets", None)
+    with pytest.raises(CardDataError, match="FD-053.*sets"):
+        parse_cards([bad])
