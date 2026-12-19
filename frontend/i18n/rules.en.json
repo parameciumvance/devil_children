@@ -43,10 +43,13 @@
    {"table": {"head": ["Source", "Can pay"], "rows": [
     ["Magnetite", "1 Red or 1 White"],
     ["Life Stone", "1 Blue or 1 White"],
-    ["Macca", "Up to 3 White, but it is put into the Trash"]
+    ["Macca", "Up to 3 White, but it is put into the Trash"],
+    ["Natural Stone", "Up to 2 White, then it returns to your hand and can be placed again"],
+    ["Red Crystal", "1 Red and 1 White (the Red can also pay White), but it is put into the Trash"],
+    ["Blue Crystal", "1 Blue and 1 White (the Blue can also pay White), but it is put into the Trash"]
    ]}},
-   {"p": "The Sources used are chosen automatically, with Magnetite and Life Stones used first. Macca is used only when they are not enough, and never more than needed. When there are other ways to pay, use \"Change payment\" in the menu to pick the Sources (for example, to keep your Macca or to spend it first)."},
-   {"note": "Anything left over from a payment is lost. Some Magic gives you mana: it is used first the next time you pay a cost, and the rest is lost. It also disappears after you set a Seal and at the end of the turn."}
+   {"p": "The Sources used are chosen automatically, with Magnetite and Life Stones used first. When they are not enough, Natural Stones come next, then Macca and Crystals, and never more than needed. When there are other ways to pay, use \"Change payment\" in the menu to pick the Sources (for example, to keep your Macca or to spend it first)."},
+   {"note": "Anything left over from a payment is lost. Some Magic gives you mana: it is used first the next time you pay a cost, and the rest is lost. It also disappears after you set a Seal and at the end of the turn. You can also select a Natural Stone to return it to your hand first and gain 2 White. If you have not placed a Source this turn, you can place it and return it once more."}
   ]},
   {"id": "setup", "title": "Setup", "blocks": [
    {"list": [
@@ -58,7 +61,7 @@
   ]},
   {"id": "turn", "title": "Turn order", "blocks": [
    {"list": [
-    "Start of turn: Sources return to the Upper Mana Field, Tapped Demons become Untapped, and Asleep Demons become Tapped. “Start of turn” effects resolve, then you draw 1 card.",
+    "Start of turn: Sources return to the Upper Mana Field, Tapped Demons become Untapped, and Asleep Demons become Tapped. “Start of turn” effects resolve, then you draw 1 card, plus any extra cards given by Demons on the field.",
     "Main part: place a Source, summon, use cards and so on, in any order.",
     "Battle: you may attack once with the Demon in your Battle Circle, or choose not to.",
     "End of turn: temporary effects from Spells, Magic and Seals used this turn end, and the opponent's turn begins."
@@ -70,7 +73,7 @@
    {"list": [
     "Place a Source: put 1 from your hand into the Upper Mana Field.",
     "Summon a Demon: pay its summoning cost and put it into an empty spot in the Battle Circle or on the Bench.",
-    "Harmonize: stack a Demon with the same name from your hand to make it stronger (see “Harmonize, Fusion and Negotiation”).",
+    "Harmonize: stack a Demon with the same name from your hand to make it stronger (see “Harmonize, Rank Up, Fusion and Negotiation”).",
     "Swap: switch the Demons in the Battle Circle and on the Bench, or move one to an empty spot. This is free and unlimited.",
     "Cast a Spell: pay its cost and resolve its effect.",
     "Use an Equip: pay its cost and attach it to a Demon on the field. An Equip that names an attribute can only go on a Demon of that attribute.",
@@ -118,9 +121,10 @@
     ["Asleep", "From a card effect", "Becomes Tapped at the start of its controller's next turn, then Untapped at the start of the turn after that"]
    ]}}
   ]},
-  {"id": "special", "title": "Harmonize, Fusion and Negotiation", "blocks": [
+  {"id": "special", "title": "Harmonize, Rank Up, Fusion and Negotiation", "blocks": [
    {"p": "Harmonize: stack a Demon from your hand onto a Demon with the same name on your field, up to 3 cards in total. The cost is the summoning cost of the card from your hand plus 1 White. Attack, HP and points are all added together, and damage, state and Equips stay."},
    {"figure": "harmonize", "items": ["Attack 20, HP 20, Points 2", "Attack 20, HP 20, Points 2", "Attack 40, HP 40, Points 4"]},
+   {"p": "Rank Up: a Demon with [Rank Up] can enter from your hand for free when you put the named Demon on your field into the Trash, and you draw 1 card. The named Demon can be Tapped, Asleep or just summoned, and there is no limit per turn. The new Demon enters Untapped with no damage; the old damage and Equips are not kept, and the opponent does not score. You can also summon it normally by paying its cost, but then you do not draw."},
    {"p": "Fusion: use “Suspicious Mansion” or “Mysterious Laboratory” to put 2 or 3 of your Demons into the Trash, then put a stronger Demon from your hand onto the field for free. Its summoning cost can be at most the total summoning cost of the Demons you gave up, plus the number of them. For example, giving up Demons that cost 2 and 3 lets you bring out one that costs 7 or less."},
    {"p": "Negotiation: cast a Negotiation Spell and roll the die. If it succeeds, choose an opposing Demon and move it to your field. Its state, damage and Equips stay. You cannot use it while you already have 3 Demons."},
    {"note": "A harmonized Demon uses only the top card for its attribute, summoning cost and abilities. Fusion ignores cost colors and counts a harmonized Demon as 1; the opponent does not score for Demons given up this way. A Demon gained by Negotiation is not returned at the end of the turn. When it leaves the field, it goes to its original owner's Trash or hand."}

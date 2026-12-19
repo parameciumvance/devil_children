@@ -6237,6 +6237,44 @@
   ]
  },
  {
+  "id": "SC-001",
+  "name_ja": "デススフィンクス",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 5,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "デザートリドラ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【ランクアップ　スフィンクス】\n自分の場に出ているスフィンクスをトラッシュして手札からこの仲魔を場に出せる。\nこの時自分の山札の上から１枚引く。\nトラッシュした仲魔は得点にはならない。\n【魔法】デザートリドラ\n自分の山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
   "id": "SC-002",
   "name_ja": "ハクリュウ",
   "type": "demon",
@@ -6284,6 +6322,73 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-004",
+  "name_ja": "ヴァンオー",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "タンタン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】タンタン\n自分の山札の上から１枚めくって全部のマスターに見せる。\nそれが魔源なら手札に加える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-005",
+  "name_ja": "ビビサナ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "場に出たときに自分の山札の上から２枚引く。\n召喚かハーモナイズに使う。",
   "sets": [
    "maohfuin"
   ],
@@ -6536,6 +6641,62 @@
   ]
  },
  {
+  "id": "SC-014",
+  "name_ja": "ラセツ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "場に出たときに自分の山札の上から１枚引く。\n召喚かハーモナイズに使う。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-015",
+  "name_ja": "ラセツオー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "場に出たときに自分の山札の上から１枚引く。\n召喚かハーモナイズに使う。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SC-016",
   "name_ja": "シュラオー",
   "type": "demon",
@@ -6740,6 +6901,34 @@
   ]
  },
  {
+  "id": "SC-022",
+  "name_ja": "ゴールデン盗賊団",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から１枚めくって見る。\nその後捨てるか元に戻す。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SC-023",
   "name_ja": "マグナ",
   "type": "spell",
@@ -6814,6 +7003,34 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "全部のマスターは山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-026",
+  "name_ja": "イシスのピラミッド",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から３枚めくって見る。",
   "sets": [
    "maohfuin"
   ],
@@ -7256,6 +7473,169 @@
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
    "attack/hp/score: 燙金卡面反光,數值不易辨識",
    "race: 卡面看不清楚,依 megatenwiki 卡表(Divine)記テンシ"
+  ]
+ },
+ {
+  "id": "SD-007",
+  "name_ja": "デスケルベロス",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギラオ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【ランクアップ　クール】\n自分の場に出ているクールをトラッシュして手札からこの仲魔を場に出せる。\nこの時自分の山札の上から１枚引く。\nトラッシュした仲魔は得点にはならない。\n【魔法】アギラオ\n好きな仲魔１体に熱のダメージ３０点を与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-008",
+  "name_ja": "デスグリフォン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "アクマ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディアラハン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【ランクアップ　ベール】\n自分の場に出ているベールをトラッシュして手札からこの仲魔を場に出せる。\nこの時自分の山札の上から１枚引く。\nトラッシュした仲魔は得点にはならない。\n【魔法】ディアラハン\n好きな仲魔１体のダメージカウンターを全部取る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-009",
+  "name_ja": "アスモデウス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターはターンの初めに山札の上から１枚多く引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-010",
+  "name_ja": "ダイアナ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターはターンの初めに山札の上から１枚多く引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-011",
+  "name_ja": "ガネーシャ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "このガネーシャが場からトラッシュに送られる時に、自分の手札から１枚捨てて所有者の手札に戻せる。\nハーモナイズしていた時は１枚だけ戻す。\n気絶した時の得点は取られる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
   ]
  },
  {
@@ -7734,6 +8114,62 @@
   ]
  },
  {
+  "id": "SD-030",
+  "name_ja": "メシアの角",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の山札の上から３枚めくって見る。\nその後好きな順番で戻す。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-031",
+  "name_ja": "メシアの瞳",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "相手マスター１人の山札の上から３枚めくって見る。\nその後好きな順番で戻す。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SD-032",
   "name_ja": "まやかしの森",
   "type": "spell",
@@ -7818,6 +8254,34 @@
   ]
  },
  {
+  "id": "SD-035",
+  "name_ja": "ユグドラシル",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の山札の上から１枚めくって全部のマスターに見せる。\nそれが魔源ならば手札に加える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SD-036",
   "name_ja": "スピードカプセル",
   "type": "spell",
@@ -7892,6 +8356,34 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振って１、２、３が出たら、好きなマスター１人の山札の上から４枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-041",
+  "name_ja": "金のリンゴパイ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の手札からマグネタイトか魔石を１枚多く場に出せる。",
   "sets": [
    "maohfuin"
   ],
@@ -8144,6 +8636,102 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "聖の仲魔に魔装する。\n【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-059",
+  "name_ja": "天然石",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 0,
+   "white": 2
+  },
+  "effect_ja": "魔力場から手札に戻して魔力〔白〕〔白〕を手に入れる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-060",
+  "name_ja": "紅水晶",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "effect_ja": "魔力場からトラッシュに送って魔力〔赤〕〔白〕を手に入れる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-061",
+  "name_ja": "蒼水晶",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "effect_ja": "魔力場からトラッシュに送って魔力〔青〕〔白〕を手に入れる。",
   "sets": [
    "maohfuin"
   ],

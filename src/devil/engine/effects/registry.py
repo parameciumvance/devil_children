@@ -76,6 +76,11 @@ SEALS: dict[str, Effect] = {}       # 封魔卡號 -> 效果
 FINISHERS: dict[str, object] = {}   # 仲魔卡號 -> 【必殺】
 # 仲魔卡號 -> 控制者回合開始時的效果 f(game, batch, player, demon, ctx);要問控制者時回傳 pending(答案寫進 ctx[key])
 TURN_START: dict[str, object] = {}
+# 【ランクアップ】仲魔卡號 -> 要送墓的仲魔的日文卡名(完全相符)
+RANK_UP: dict[str, str] = {}
+ENTER_DRAW: dict[str, int] = {}     # 仲魔卡號 -> 以召喚或調和出場時抽的張數
+TURN_DRAW: dict[str, int] = {}      # 仲魔卡號 -> 在場時,每位玩家回合開始多抽的張數
+SALVAGE: set[str] = set()           # 從場上送進墓地時,控制者可以捨 1 張手牌把牠收回所有者手牌的仲魔
 EQUIP_FLAGS: dict[str, str] = {}    # 魔裝卡號 -> 持續效果的旗標(necroma / no_untap / no_attack)
 EQUIP_ATTRIBUTE: dict[str, str] = {}        # 魔裝卡號 -> 只能裝在這個屬性的仲魔上(效果文「Xの仲魔に魔装する」)
 EQUIP_BARRIERS: dict[str, str] = {}         # 魔裝卡號 -> 給魔裝的仲魔的【結界】屬性
@@ -127,7 +132,7 @@ def is_implemented(card: CardDef) -> bool:
                 or card.id in EQUIP_MAGIC or card.id in EQUIP_BARRIERS)
     if card.type == "demon":
         if card.ability is None:
-            return not card.effect_ja or card.id in TURN_START
+            return not card.effect_ja or any(card.id in t for t in (TURN_START, ENTER_DRAW, TURN_DRAW, SALVAGE))
         if card.ability.kind == "barrier":
             return True
         return card.id in (MAGIC if card.ability.kind == "magic" else FINISHERS)

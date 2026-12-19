@@ -5,7 +5,7 @@
  * 離場的東西(氣絕、用完的降魔、送墓的魔源)在時間軸以複製品演出;出場與換位置的東西在重繪後
  * 由前後位置差補移動。動畫只讀事件與前後兩份快照,規則判斷一律在伺服器。
  * 任何中斷(跳過、逾時、例外)都以重繪收尾。
- * 依賴 app.js 的全域:cardImg、damageTokens、UIDS、CARDS。
+ * 依賴 app.js 的全域:cardImg、damageTokens、UIDS、CARDS、paidTo。
  */
 "use strict";
 
@@ -223,12 +223,6 @@ const Anim = (() => {
     node.remove();
   }
 
-  // 只產生白色魔力的魔源(マッカ)付費時直接進墓地
-  const isCoin = (uid) => {
-    const g = CARDS[UIDS[uid]] && CARDS[UIDS[uid]].source_gain;
-    return Boolean(g && g.white && !g.red && !g.blue);
-  };
-
   // ---------------------------------------------------------------- 事件對應表
 
   const STEPS = {
@@ -255,7 +249,8 @@ const Anim = (() => {
       if (e.target_player !== undefined) await glow(anchor(`score-${e.target_player}`));
       else await glow(byUid(e.target));
     },
-    mana_paid: (e) => Promise.all(e.sources.filter(isCoin).map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
+    // 金幣、水晶飛進墓地;寶石與回手牌的天然石由重繪後的 FLIP 移動
+    mana_paid: (e) => Promise.all(e.sources.filter((u) => paidTo(u) === "trash").map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
     // 以降魔發動的攻擊:降魔先飛進墓地,再演出戰鬥(使用者要求)
     attack_declared: async (e) => { await finishSpell(); await lunge(e.attacker, e.target, e.player); },
     counterattack: (e) => lunge(e.attacker, e.target, e.player),
@@ -304,6 +299,22 @@ const Anim = (() => {
         await flyToTrash(deck, UIDS[u], trashOf(u) ?? e.player, false);
       }));
     },
+    deck_peeked: (e) => glow(anchor(`deck-${e.player}`)),
+    deck_reordered: (e) => glow(anchor(`deck-${e.player}`)),
+    // 翻開給雙方看:加入手牌的留在中央、重繪後滑進手牌,其他的飛回牌堆
+    deck_revealed: async (e) => {
+      const deck = anchor(`deck-${e.player}`);
+      const at = rectOf(deck);
+      await showcase(e.cards[0], e.card_ids[0], null, e.taken ? "flip" : deck);
+      if (!e.taken && at) delete ctx.origins[e.cards[0]];
+    },
+    // 從墓地收回:重繪後由 FLIP 從墓地移到手牌
+    demon_salvaged: (e) => {
+      const from = rectOf(anchor(`trash-${e.owner}`));
+      if (from) ctx.origins[e.card] = from;
+      return glow(anchor(`trash-${e.owner}`));
+    },
+    mana_gained: (e) => (e.color === "white" ? floatText(byUid(e.by), t("anim.mana_white", { n: e.amount }), "magic") : undefined),
     scores_reset: () => {
       for (const p of [0, 1]) {
         const node = anchor(`score-${p}`);

@@ -1229,6 +1229,12 @@
   "magic": null,
   "race": null
  },
+ "SC-001": {
+  "name": "Death Sphinx",
+  "effect": "[Rank Up: Sphinx]\nYou may put Sphinx on your field into the Trash to put this Demon from your hand onto the field.\nWhen you do, draw 1 card from the top of your Deck.\nThe trashed Demon scores no points.\n[Magic] Desert Ridra\nDraw 2 cards from the top of your Deck.",
+  "magic": "Desert Ridra",
+  "race": "Boss"
+ },
  "SC-002": {
   "name": "Hakuryū",
   "effect": "",
@@ -1240,6 +1246,18 @@
   "effect": "",
   "magic": null,
   "race": "Akuma"
+ },
+ "SC-004": {
+  "name": "Van King",
+  "effect": "[Magic] Tan-Tan\nTurn over the top card of your Deck and show it to every Master.\nIf it is a Source, add it to your hand.",
+  "magic": "Tan-Tan",
+  "race": "Akuma"
+ },
+ "SC-005": {
+  "name": "Vibhishana",
+  "effect": "When this Demon enters the field, draw 2 cards from the top of your Deck.\nApplies to a summon or a harmonize.",
+  "magic": null,
+  "race": "Boss"
  },
  "SC-006": {
   "name": "Vritra",
@@ -1283,6 +1301,18 @@
   "magic": null,
   "race": "God"
  },
+ "SC-014": {
+  "name": "Rakshasa",
+  "effect": "When this Demon enters the field, draw 1 card from the top of your Deck.\nApplies to a summon or a harmonize.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "SC-015": {
+  "name": "Rasetsu King",
+  "effect": "When this Demon enters the field, draw 1 card from the top of your Deck.\nApplies to a summon or a harmonize.",
+  "magic": null,
+  "race": "Oni"
+ },
  "SC-016": {
   "name": "Shura King",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
@@ -1319,6 +1349,12 @@
   "magic": null,
   "race": null
  },
+ "SC-022": {
+  "name": "Golden Bandits",
+  "effect": "Look at the top card of any 1 Master's Deck.\nThen discard it or put it back.",
+  "magic": null,
+  "race": null
+ },
  "SC-023": {
   "name": "Magna",
   "effect": "Roll the die. On a 1 or 2, deal 30 Fire damage to any 1 Demon.",
@@ -1334,6 +1370,12 @@
  "SC-025": {
   "name": "Speed Incense",
   "effect": "Every Master draws 2 cards from the top of their Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-026": {
+  "name": "Pyramid of Isis",
+  "effect": "Look at the top 3 cards of any 1 Master's Deck.",
   "magic": null,
   "race": null
  },
@@ -1420,6 +1462,36 @@
   "effect": "[Barrier: Dark] Nullify Dark attacks, Magic and damage.",
   "magic": null,
   "race": "Divine"
+ },
+ "SD-007": {
+  "name": "Death Cerberus",
+  "effect": "[Rank Up: Cool]\nYou may put Cool on your field into the Trash to put this Demon from your hand onto the field.\nWhen you do, draw 1 card from the top of your Deck.\nThe trashed Demon scores no points.\n[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon.",
+  "magic": "Agilao",
+  "race": "Akuma"
+ },
+ "SD-008": {
+  "name": "Death Gryphon",
+  "effect": "[Rank Up: Veil]\nYou may put Veil on your field into the Trash to put this Demon from your hand onto the field.\nWhen you do, draw 1 card from the top of your Deck.\nThe trashed Demon scores no points.\n[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
+  "magic": "Diarahan",
+  "race": "Akuma"
+ },
+ "SD-009": {
+  "name": "Asmodeus",
+  "effect": "Every Master draws 1 extra card from the top of their Deck at the start of their turn.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SD-010": {
+  "name": "Diana",
+  "effect": "Every Master draws 1 extra card from the top of their Deck at the start of their turn.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SD-011": {
+  "name": "Ganesha",
+  "effect": "When this Ganesha is put from the field into the Trash, you may discard 1 card from your hand to return it to its owner's hand.\nIf it was harmonized, return only 1 card.\nThe points for its fainting are still taken.",
+  "magic": null,
+  "race": "Mute"
  },
  "SD-012": {
   "name": "Caladcholg",
@@ -1511,6 +1583,18 @@
   "magic": null,
   "race": null
  },
+ "SD-030": {
+  "name": "Horn of the Messiah",
+  "effect": "Look at the top 3 cards of your Deck.\nThen put them back in any order.",
+  "magic": null,
+  "race": null
+ },
+ "SD-031": {
+  "name": "Eye of the Messiah",
+  "effect": "Look at the top 3 cards of 1 opposing Master's Deck.\nThen put them back in any order.",
+  "magic": null,
+  "race": null
+ },
  "SD-032": {
   "name": "Forest of Illusions",
   "effect": "Discard 2 cards from the top of any 1 Master's Deck.",
@@ -1529,6 +1613,12 @@
   "magic": null,
   "race": null
  },
+ "SD-035": {
+  "name": "Yggdrasil",
+  "effect": "Turn over the top card of your Deck and show it to every Master.\nIf it is a Source, add it to your hand.",
+  "magic": null,
+  "race": null
+ },
  "SD-036": {
   "name": "Speed Capsule",
   "effect": "Every Master draws 1 card from the top of their Deck.",
@@ -1544,6 +1634,12 @@
  "SD-040": {
   "name": "Belial's Trap",
   "effect": "Roll the die. On a 1, 2 or 3, discard 4 cards from the top of any 1 Master's Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-041": {
+  "name": "Golden Apple Pie",
+  "effect": "You may play 1 extra Magnetite or Life Stone from your hand.",
   "magic": null,
   "race": null
  },
@@ -1598,6 +1694,24 @@
  "SD-050": {
   "name": "Seraph Bra",
   "effect": "Equip only to a Holy Demon.\n[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": null
+ },
+ "SD-059": {
+  "name": "Natural Stone",
+  "effect": "Return this from the Mana Field to your hand to gain 2 White mana.",
+  "magic": null,
+  "race": null
+ },
+ "SD-060": {
+  "name": "Red Crystal",
+  "effect": "Put this from the Mana Field into the Trash to gain 1 Red and 1 White mana.",
+  "magic": null,
+  "race": null
+ },
+ "SD-061": {
+  "name": "Blue Crystal",
+  "effect": "Put this from the Mana Field into the Trash to gain 1 Blue and 1 White mana.",
   "magic": null,
   "race": null
  }

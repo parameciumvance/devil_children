@@ -51,7 +51,8 @@ class PlayerState:
     seal: int | None = None
     score: int = 0
     source_placed: bool = False
-    pool: dict = field(default_factory=lambda: {"red": 0, "blue": 0})    # 魔法產生、還沒用掉的魔力
+    pool: dict = field(default_factory=lambda: {"red": 0, "blue": 0, "white": 0})    # 魔法或 draw_mana 得到、還沒用掉的魔力
+    extra_sources: int = 0              # 這回合還能多放幾張マグネタイト或魔石(金のリンゴパイ)
 
     def demons(self) -> list[Demon]:
         return ([self.battle] if self.battle else []) + list(self.bench)
@@ -73,6 +74,7 @@ class GameState:
     dice_queue: list[int] = field(default_factory=list)    # 指定接下來的骰子點數(測試與金手指用)
     battle_snapshot: list | None = None     # 本回合的戰鬥開始結算前雙方的盤面(スモークボム回溯用)
     defer_win: bool = False             # 戰鬥到回合結束前的回應時機為止,得點達標先不判勝負
+    departed: list[dict] = field(default_factory=list)     # 離場時有效果、還沒問控制者的仲魔(ガネーシャ)
     seal_ask_always: bool = False       # 線上房:蓋著的卡在這個時機沒有合法用法也詢問(見 game-engine design)
 
 

@@ -25,6 +25,11 @@ def _ask(ctx: dict, key: str, kind: str, player: int, reason: str, **spec) -> di
     return {"kind": kind, "player": player, "key": key, "source": ctx["source"], "reason": reason, **spec}
 
 
+def _ids(game: Game, uids: list[int]) -> list[str]:
+    """給看得到的人的卡號:手牌與牌堆裡的卡,畫面只靠 uid 認不出是哪一張。"""
+    return [game.cards[u].card_id for u in uids]
+
+
 def _hand_others(game: Game, ctx: dict, player: int) -> list[int]:
     """player 的手牌,不含正在使用的那張降魔。"""
     return [u for u in game.state.players[player].hand if u != ctx["source"]]
@@ -118,7 +123,8 @@ class Mill:
 
 @dataclass(frozen=True)
 class MillForDamage:
-    """使用者選一個數量(至少 1,Inferred),把自己牌堆上方這麼多張送進墓地,對目標造成 張數 × mult 的傷害。"""
+    """使用者選一個數量(至少 1,Inferred),把自己牌堆上方這麼多張送進墓地;看了之後可以再追加(官方 Q&A:
+    不用先宣告張數),直到選 0 或牌堆空了,再對目標造成 合計張數 × mult 的一次傷害。"""
     attribute: str
     mult: int = 10
 
@@ -128,14 +134,96 @@ class MillForDamage:
             raise IllegalCommand("spell.no_effect", "自己的牌堆是空的", reason="own_no_deck")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
-        most = len(game.state.players[ctx["player"]].deck)
+        ps = game.state.players[ctx["player"]]
         if "count" not in ctx:
-            if most == 1:
-                ctx["count"] = 1
-            else:
-                return _ask(ctx, "count", "count", ctx["player"], "mill_damage", min=1, max=most, demon=ctx["target"])
-        _mill(game, batch, ctx["player"], ctx["count"], ctx["source"])
-        return Damage(self.attribute, ctx["count"] * self.mult).run(game, batch, ctx)
+            if len(ps.deck) > 1:
+                return _ask(ctx, "count", "count", ctx["player"], "mill_damage", min=1, max=len(ps.deck),
+                            demon=ctx["target"])
+            ctx["count"] = 1
+        count = ctx["count"]
+        if count:
+            _mill(game, batch, ctx["player"], count, ctx["source"])
+            ctx["total"] = ctx.get("total", 0) + count
+            if ps.deck:
+                return _ask(ctx, "count", "count", ctx["player"], "mill_more", min=0, max=len(ps.deck),
+                            demon=ctx["target"], total=ctx["total"])
+        return Damage(self.attribute, ctx["total"] * self.mult).run(game, batch, ctx)
+
+
+@dataclass(frozen=True)
+class PeekDeck:
+    """使用者看一副牌堆最上面的 count 張(不到就看剩下的全部),內容只有使用者知道。
+    whose:own / opponent / target(target_player)。then:None = 照原樣放回;order = 以任意順序放回;
+    trash = 送進墓地或放回。空的牌堆不能看(Confirmed,使用者 2026-12-19)。"""
+    count: int
+    whose: str
+    then: str | None = None
+
+    def _player(self, ctx: dict) -> int:
+        return {"own": ctx["player"], "opponent": 1 - ctx["player"], "target": ctx["target_player"]}[self.whose]
+
+    def check(self, game: Game, ctx: dict) -> None:
+        if game.state.players[self._player(ctx)].deck:
+            return
+        if self.whose == "own":
+            raise IllegalCommand("spell.no_effect", "自己的牌堆是空的", reason="own_no_deck")
+        raise IllegalCommand("spell.no_effect", "該魔力戰士的牌堆是空的", reason="player_no_deck")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict):
+        p = self._player(ctx)
+        ps = game.state.players[p]
+        if "peeked" not in ctx:
+            ctx["peeked"] = ps.deck[:self.count]
+            game.emit(batch, "deck_peeked", player=p, to=ctx["player"], cards=list(ctx["peeked"]),
+                      card_ids=_ids(game, ctx["peeked"]))
+        cards = ctx["peeked"]
+        if self.then == "order" and len(cards) > 1:
+            if "order" not in ctx:
+                return _ask(ctx, "order", "order", ctx["player"], "reorder", cards=list(cards),
+                            card_ids=_ids(game, cards), deck=p)
+            # 以 uid 放回最上面,不假設看過的卡還在原位(NPC 試跑的複本會重洗牌堆)
+            ps.deck = ctx["order"] + [u for u in ps.deck if u not in cards]
+            game.emit(batch, "deck_reordered", player=p, by=ctx["source"], count=len(cards))
+        elif self.then == "trash":
+            if "option" not in ctx:
+                return _ask(ctx, "option", "option", ctx["player"], "peek_trash", options=["trash", "keep"],
+                            cards=list(cards), card_ids=_ids(game, cards), deck=p)
+            if ctx["option"] == "trash":
+                ps.deck = list(cards) + [u for u in ps.deck if u not in cards]
+                _mill(game, batch, p, len(cards), ctx["source"])
+        return None
+
+
+@dataclass(frozen=True)
+class RevealTop:
+    """翻開使用者牌堆最上面 1 張給雙方看:是魔源就一定加入手牌,不是就放回最上面(官方 Q&A)。"""
+
+    def check(self, game: Game, ctx: dict) -> None:
+        if not game.state.players[ctx["player"]].deck:
+            raise IllegalCommand("spell.no_effect", "自己的牌堆是空的", reason="own_no_deck")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        self.check(game, ctx)
+        ps = game.state.players[ctx["player"]]
+        uid = ps.deck[0]
+        taken = game.card(uid).type == "source"
+        if taken:
+            ps.hand.append(ps.deck.pop(0))
+        game.emit(batch, "deck_revealed", player=ctx["player"], cards=[uid], card_ids=_ids(game, [uid]),
+                  by=ctx["source"], taken=taken)
+
+
+@dataclass(frozen=True)
+class ExtraSource:
+    """使用者這回合可以多放 1 張マグネタイト或魔石(可以累加,回合結束時消失)。"""
+
+    def check(self, game: Game, ctx: dict) -> None:
+        pass
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        ps = game.state.players[ctx["player"]]
+        ps.extra_sources += 1
+        game.emit(batch, "extra_source_allowed", player=ctx["player"], by=ctx["source"], count=ps.extra_sources)
 
 
 @dataclass(frozen=True)
@@ -428,8 +516,7 @@ class GainMana:
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         pool = game.state.players[ctx["player"]].pool
         pool[self.color] += 1
-        game.emit(batch, "mana_gained", player=ctx["player"], color=self.color, by=ctx["source"],
-                  red=pool["red"], blue=pool["blue"])
+        game.emit(batch, "mana_gained", player=ctx["player"], color=self.color, amount=1, by=ctx["source"], **pool)
 
 
 @dataclass(frozen=True)
@@ -798,7 +885,8 @@ class RevealHand:
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         p = ctx["target_player"]
-        game.emit(batch, "hand_revealed", player=p, to=ctx["player"], cards=_hand_others(game, ctx, p))
+        cards = _hand_others(game, ctx, p)
+        game.emit(batch, "hand_revealed", player=p, to=ctx["player"], cards=cards, card_ids=_ids(game, cards))
 
 
 @dataclass(frozen=True)
@@ -1089,11 +1177,11 @@ class TrashPlacedSource:
 @dataclass(frozen=True)
 class TrashSummoned:
     """今出された仲魔1体をトラッシュに送る(不給得點)。封魔在仲魔出場之前結算:
-    正要召喚或調和的那張卡直接進墓地,沒有出過場;調和時場上原本的仲魔不受影響。"""
+    正要召喚、調和或升階的那張卡直接進墓地,沒有出過場;調和、升階時場上原本的仲魔不受影響。"""
 
     def _play(self, game: Game, ctx: dict):
         f = _frame(game, "play", uid=ctx["trigger"].get("card"))
-        return f if f is not None and f["action"] in ("summon", "harmonize") and not f["trashed"] else None
+        return f if f is not None and f["action"] in ("summon", "harmonize", "rank_up") and not f["trashed"] else None
 
     def check(self, game: Game, ctx: dict) -> None:
         if self._play(game, ctx) is None:

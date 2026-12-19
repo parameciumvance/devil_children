@@ -12,10 +12,10 @@ const TERM_KEYS = {
   state: ["ready", "tapped", "asleep"],
   type: ["demon", "spell", "equip", "seal", "source"],
   win_reason: ["score", "deck_out", "forfeit", "absent"],
-  trash_reason: ["fusion", "seal", "necroma", "temp", "sacrifice"],
+  trash_reason: ["fusion", "seal", "necroma", "temp", "sacrifice", "rank_up"],
   color: ["red", "blue", "white", "coin"],
   trigger: ["source", "summon", "equip", "spell", "magic", "set_seal", "end_turn", "attack", "counter"],
-  play_action: ["summon", "harmonize", "equip", "necroma", "spell"],
+  play_action: ["summon", "harmonize", "rank_up", "equip", "necroma", "spell"],
 };
 let ATTR = {}, ZONE = {}, STATUS = {}, STATE_NAME = {}, TYPE = {}, WIN_REASON = {}, TRASH_REASON = {}, MANA_COLOR = {},
   TRIGGER = {}, PLAY_ACTION = {};
@@ -87,6 +87,7 @@ function errorMessage(err) {
   if (err.code === "deck.invalid" && Array.isArray(params.problems)) params.problems = params.problems.map(deckProblemText).join(t("ui.problem_sep"));
   if (err.code === "card.wrong_type" && TYPE[params.expected]) params.expected = TYPE[params.expected];
   if (err.code === "equip.attribute" && ATTR[params.attribute]) params.attribute = ATTR[params.attribute];
+  if (err.code === "rank_up.name") params.name = nameByJa(params.name);
   const key = [err.reason && `error.${err.code}.${err.reason}`, `error.${err.code}`].find((k) => k && hasText(k));
   return key ? t(key, params) : err.message || err.code;
 }
@@ -106,6 +107,10 @@ function cardTitle(def) {     // 卡片的滑鼠提示:目前語言的卡名(與
   return name === def.name_ja ? name : t("ui.card_title", { name, ja: def.name_ja });
 }
 function nameOfCard(id) { return CARDS[id] ? cardName(CARDS[id]) : id; }
+function nameByJa(ja) {     // 日文卡名(規則用的識別)→ 目前語言的卡名
+  const def = Object.values(CARDS).find((d) => d.name_ja === ja);
+  return def ? cardName(def) : ja;
+}
 function nameOf(uid) { const c = cardOf(uid); return c ? cardName(c) : `#${uid}`; }
 
 function rememberUids(state) {
@@ -121,6 +126,11 @@ function rememberUids(state) {
       d.equips.forEach(add);
     }
   }
+}
+
+// 事件與等待中的選擇附的卡號(看到的手牌、牌堆的卡不在快照裡)
+function rememberShown(items) {
+  for (const it of items) if (it && it.cards && it.card_ids) it.cards.forEach((uid, i) => { UIDS[uid] = it.card_ids[i]; });
 }
 
 function demonByUid(uid) {
@@ -143,6 +153,7 @@ function faceOf(uid) {
 // ------------------------------------------------------------------ 行動記錄
 
 /* 每種事件一個句型 log.<type>(有變化時 log.<type>.<variant>);句中可有可無的片段也是 key(log.frag.*)。 */
+const poolOf = (p) => ({ red: p.red, blue: p.blue, white: p.white });
 function describe(e) {
   const pl = e.player !== undefined && e.player !== null ? P(e.player) : "";
   const L = (key, params = {}) => t(key, { player: pl, ...params });
@@ -169,8 +180,15 @@ function describe(e) {
     case "first_turn_no_source": return L("log.first_turn_no_source");
     case "source_placed": return L("log.source_placed", { card: nameOf(e.card) });
     case "mana_paid": return L("log.mana_paid", { sources: listText(e.sources.map(nameOf)) });
-    case "mana_gained": return L("log.mana_gained", { color: MANA_COLOR[e.color], red: e.red, blue: e.blue });
-    case "mana_pool_cleared": return L(e.reason === "cost" ? "log.mana_pool_cleared.cost" : "log.mana_pool_cleared", { red: e.red, blue: e.blue });
+    case "extra_source_allowed": return L("log.extra_source_allowed", { by: nameOf(e.by), count: e.count });
+    case "demon_salvaged": return L("log.demon_salvaged", { card: nameOf(e.card), owner: P(e.owner) });
+    case "deck_peeked": return e.cards ? L("log.deck_peeked.cards", { to: P(e.to), count: e.cards.length, cards: listText(e.cards.map(nameOf)) })
+      : L("log.deck_peeked", { to: P(e.to) });
+    case "deck_reordered": return L("log.deck_reordered", { by: nameOf(e.by), count: e.count });
+    case "deck_revealed": return L(e.taken ? "log.deck_revealed.taken" : "log.deck_revealed", { by: nameOf(e.by), cards: listText(e.cards.map(nameOf)) });
+    case "mana_gained": if (e.color === "white") return L("log.mana_gained.drawn", { card: nameOf(e.by), amount: e.amount, ...poolOf(e) });
+      return L("log.mana_gained", { color: MANA_COLOR[e.color], ...poolOf(e) });
+    case "mana_pool_cleared": return L(e.reason === "cost" ? "log.mana_pool_cleared.cost" : "log.mana_pool_cleared", poolOf(e));
     case "demon_summoned": {
       const p = { by: e.by !== undefined ? nameOf(e.by) : "", card: nameOf(e.card), zone: ZONE[e.zone] };
       if (e.temp) return L("log.demon_summoned.temp", p);
@@ -298,6 +316,7 @@ function cmdLabel(c) {
     case "place_source": return t("ui.cmd.place_source");
     case "summon": return t("ui.cmd.summon", { zone: ZONE[c.zone] });
     case "harmonize": return t("ui.cmd.harmonize", { target: nameOf(c.target), zone: ZONE[target.zone] });
+    case "draw_mana": return t("ui.cmd.draw_mana", { n: cardOf(c.source).source_gain.white });
     case "equip": return target ? t("ui.cmd.equip", { player: P(target.player), target: nameOf(c.target) })
       : t("ui.cmd.equip_trash", { target: nameOf(c.target), zone: ZONE[c.zone] });
     case "set_seal": return t(c.bluff ? "ui.cmd.set_seal_bluff" : "ui.cmd.set_seal");
@@ -329,7 +348,7 @@ function actionsFor(uid) {
   const acts = S.legal.filter((c) => {
     if (c.type === "end_turn") return false;
     if (c.type === "use_magic") return c.demon === uid;
-    if (c.card === uid) return true;
+    if (c.card === uid || c.source === uid) return true;
     if (c.type === "swap") return c.target === uid;
     if (c.type === "attack") return own.battle && own.battle.uid === uid;
     return false;
@@ -369,24 +388,30 @@ function withPayment(c, payment) {
   return pay ? { ...c, payment: pay } : c;
 }
 
-const isCoin = (uid) => { const g = CARDS[UIDS[uid]] && CARDS[UIDS[uid]].source_gain; return !!(g && g.white); };
+// 付完的去處:寶石到下魔力場(down)、天然石(白 2)回手牌(hand)、金幣與水晶進墓地(trash);與引擎的 payment.py 一致
+function paidTo(uid) {
+  const g = CARDS[UIDS[uid]] && CARDS[UIDS[uid]].source_gain;
+  if (!g || !g.white) return "down";
+  return g.white === 2 && !g.red && !g.blue ? "hand" : "trash";
+}
 function sourcesText(uids) {
   const counts = new Map();
-  // 固定紅、藍、金幣的順序(不跟著 uid 的順序)
-  const rank = (u) => { const g = (CARDS[UIDS[u]] && CARDS[UIDS[u]].source_gain) || {}; return g.red ? 0 : g.blue ? 1 : 2; };
+  // 固定紅、藍、金幣、其他的順序(不跟著 uid 的順序)
+  const rank = (u) => { const g = (CARDS[UIDS[u]] && CARDS[UIDS[u]].source_gain) || {}; return (g.red ? 0 : g.blue ? 1 : 2) + (g.white && g.white < 3 ? 3 : 0); };
   for (const u of [...uids].sort((a, b) => rank(a) - rank(b))) counts.set(UIDS[u], (counts.get(UIDS[u]) || 0) + 1);
   return [...counts].map(([id, n]) => t("ui.pay.count", { card: nameOfCard(id), n })).join(t("ui.pay.sep"));
 }
 function payText(option) {
   const left = S.players[S.turn_player].mana_up.map((c) => c.uid).filter((u) => !option.includes(u));
   return t("ui.pay.preview", { paid: sourcesText(option), left: left.length ? sourcesText(left) : t("ui.pay.none_left") })
-    + (option.some(isCoin) ? t("ui.pay.coin_trash") : "");
+    + ["trash", "hand"].map((to) => [to, option.filter((u) => paidTo(u) === to)]).filter(([, us]) => us.length)
+      .map(([to, us]) => t(`ui.pay.to_${to}`, { cards: listText([...new Set(us.map(nameOf))]) })).join("");
 }
 
 // 費用全由魔法得到的魔力支付(快照的 payments 是 null,但這個動作本來要付費)
 function paidByPool(c) {
   const pool = S.players[S.turn_player].pool;
-  if (!pool || !(pool.red || pool.blue)) return false;
+  if (!pool || !(pool.red || pool.blue || pool.white)) return false;
   const total = (m) => (m ? m.red + m.blue + m.white : 0);
   if (c.type === "harmonize") return true;
   if (["summon", "equip", "cast_spell"].includes(c.type)) return total(CARDS[UIDS[c.card]] && CARDS[UIDS[c.card]].cost) > 0;
@@ -428,7 +453,7 @@ function withPayPreviews(items, refresh) {
 
 // 有對象的魔法與降魔:選單只列一項,選了之後到畫面上點對象(使用者要求)。
 // 對象欄位依序比對:target(仲魔 / 魔源 / 魔裝)或 target_player(魔力戰士),再來 attack_target。
-const PICK_TYPES = new Set(["use_magic", "cast_spell"]);
+const PICK_TYPES = new Set(["use_magic", "cast_spell", "rank_up"]);
 const PICK_KEYS = ["target", "target_player", "attack_target"];
 const pickKeys = (c) => PICK_KEYS.filter((k) => c[k] !== undefined);
 
@@ -439,7 +464,7 @@ function pickLabel(c) {
     if (c.equip !== undefined) return t("ui.pick.equip_effect", { equip: nameOf(c.equip) });
     return t("ui.pick.magic", { magic: magicText(def && def.ability ? def.ability.name : "") });
   }
-  return t("ui.cmd.use");
+  return t(c.type === "rank_up" ? "ui.cmd.rank_up" : "ui.cmd.use");
 }
 
 function menuItems(acts, x, y, refresh) {
@@ -468,7 +493,7 @@ function menuItems(acts, x, y, refresh) {
 // ------------------------------------------------------------------ 操作提示(快照的 blocked 與 forecasts)
 
 const BLOCKED_LABEL = {
-  place_source: "ui.cmd.place_source", summon: "ui.blocked.summon", harmonize: "ui.blocked.harmonize", equip: "ui.blocked.equip",
+  place_source: "ui.cmd.place_source", summon: "ui.blocked.summon", harmonize: "ui.blocked.harmonize", rank_up: "ui.blocked.rank_up", equip: "ui.blocked.equip",
   cast_spell: "ui.cmd.use", set_seal: "ui.cmd.set_seal", attack: "ui.blocked.attack",
 };
 
@@ -542,7 +567,7 @@ function pickWhat() {
 
 function pickSource() {
   const c = picking.cmds[0];
-  if (c.type === "cast_spell") return nameOf(c.card);
+  if (c.type === "cast_spell" || c.type === "rank_up") return nameOf(c.card);
   if (c.type === "use_magic") {
     if (c.equip !== undefined) return nameOf(c.equip);
     const def = faceOf(c.demon);
@@ -684,6 +709,14 @@ function choose(fields) {
   return send({ type: "choose", player: S.pending.player, ...fields });
 }
 
+// 選擇面板上「看到的牌堆的卡」:點了看資料,或做指定的事
+function shownCard(uid, onclick = () => (panelBelow() ? zoomCard(UIDS[uid]) : showDetail(uid))) {
+  const n = cardImg(UIDS[uid]);
+  n.dataset.choice = uid;
+  n.addEventListener("click", (e) => { e.stopPropagation(); onclick(); });
+  return n;
+}
+
 /* 依 pending 的種類在盤面下方顯示選擇面板(見 battle-ui design「等待中的選擇」)。
  * 選仲魔 / 封魔的對象沿用盤面上的點選(picking);其他種類在面板上選。 */
 function renderPrompt() {
@@ -717,6 +750,22 @@ function renderPrompt() {
   } else if (p.kind === "retarget") {
     parts.push(el("span", {}, tNodes("prompt.retarget", { source: el("b", {}, nameOf(p.source)), text: promptText(p.reason, "prompt.retarget_default") })),
       btn(t("prompt.pick_new_target"), pick, "primary"), btn(t("prompt.give_up"), () => choose({ use: false })));
+  } else if (p.kind === "option" && p.reason === "peek_trash") {
+    parts.push(el("span", {}, t("prompt.peek_trash", { player: P(p.deck) })), el("div", { class: "prompt-cards" }, p.cards.map((uid) => shownCard(uid))),
+      btn(t("prompt.peek_keep"), () => choose({ option: "keep" }), "primary"),
+      btn(t("prompt.peek_discard"), () => choose({ option: "trash" })));
+  } else if (p.kind === "order") {
+    const order = [...chosen];        // 點選的順序就是從上到下的順序
+    const toggle = (uid) => { if (!chosen.delete(uid)) chosen.add(uid); showDetail(uid); renderPrompt(); };
+    parts.push(el("span", {}, t("prompt.order", { player: P(p.deck) })),
+      el("div", { class: "prompt-cards order" }, p.cards.map((uid) => {
+        const n = shownCard(uid, () => toggle(uid)), i = order.indexOf(uid);
+        if (i >= 0) { n.classList.add("selected"); n.append(el("span", { class: "order-no" }, i ? String(i + 1) : t("prompt.order_top"))); }
+        return n;
+      })),
+      el("button", { class: "primary", disabled: order.length === p.cards.length ? null : "",
+        onclick: (e) => { e.stopPropagation(); choose({ order }); } }, t("prompt.confirm")),
+      btn(t("prompt.order_keep"), () => choose({ order: [...p.cards] })));
   } else if (p.kind === "option") {
     parts.push(el("span", {}, t("prompt.mulligan")),
       btn(t("prompt.redraw"), () => choose({ option: "redraw" }), "primary"), btn(t("prompt.keep"), () => choose({ option: "keep" })));
@@ -724,7 +773,7 @@ function renderPrompt() {
     parts.push(el("span", {}, promptText(p.reason, "prompt.default.player")),
       p.candidates.map((t) => btn(P(t), () => choose({ target_player: t }))));
   } else if (p.kind === "count") {
-    const text = promptText(p.reason, "prompt.default.count");
+    const text = p.reason === "mill_more" ? t("prompt.reason.mill_more", { total: p.total }) : promptText(p.reason, "prompt.default.count");
     parts.push(el("span", {}, p.demon ? t("prompt.count_demon", { text, demon: nameOf(p.demon) }) : text));
     for (let n = p.min; n <= p.max; n++) parts.push(btn(String(n), () => choose({ count: n })));
   } else if (p.kind === "zone") {
@@ -737,7 +786,8 @@ function renderPrompt() {
     const ok = chosen.size >= p.min && chosen.size <= p.max
       && (!p.combos || p.combos.some((c) => key(c) === key(chosen)));     // 合體:只有叫得出仲魔的組合可以選
     const hint = p.reason === "fusion_materials" && p.min === 0 ? t("prompt.no_fusion_hint") : "";
-    parts.push(el("span", {}, t("prompt.cards", { text: promptText(p.reason, "prompt.default.cards"), range, count: chosen.size, hint })),
+    const text = p.reason === "salvage" ? t("prompt.reason.salvage", { card: nameOf(p.card) }) : promptText(p.reason, "prompt.default.cards");
+    parts.push(el("span", {}, t("prompt.cards", { text, range, count: chosen.size, hint })),
       el("div", { class: "prompt-cards" }, p.candidates.map((uid) => {
         const n = cardImg(UIDS[uid], chosen.has(uid) ? "selected" : "");
         n.dataset.choice = uid;
@@ -750,7 +800,8 @@ function renderPrompt() {
         });
         return n;
       })),
-      el("button", { class: "primary", disabled: ok ? null : "", onclick: (e) => { e.stopPropagation(); choose({ cards: [...chosen] }); } }, t("prompt.confirm")));
+      el("button", { class: "primary", disabled: ok ? null : "", onclick: (e) => { e.stopPropagation(); choose({ cards: [...chosen] }); } }, t("prompt.confirm")),
+      p.reason === "salvage" ? btn(t("prompt.no_salvage"), () => choose({ cards: [] })) : []);
   }
   box.hidden = false;
   box.replaceChildren(...parts.flat());
@@ -973,7 +1024,8 @@ function renderSide(p) {
     el("div", { class: "mana-frame" },
       el("div", { class: "mat-label" }, label),
       el("div", { class: "mana-cards", "data-anchor": `${key}-${p}` }, list.map(sourceChip))));
-  const pool = ps.pool && (ps.pool.red || ps.pool.blue) ? t("ui.mat.pool", { red: ps.pool.red, blue: ps.pool.blue }) : "";
+  const pool = (ps.pool && (ps.pool.red || ps.pool.blue || ps.pool.white) ? t("ui.mat.pool", poolOf(ps.pool)) : "")
+    + (ps.extra_sources ? t("ui.mat.extra_sources", { n: ps.extra_sources }) : "");
   const up = manaZone("mana-up", t("ui.mat.mana_up", { summary: manaSummary(ps.mana_up), pool }), ps.mana_up);
   const down = manaZone("mana-down", t("ui.mat.mana_down", { n: ps.mana_down.length }), ps.mana_down);
   down.append(el("span", { class: "cycle", title: t("ui.mat.cycle") }, "⟲"));
@@ -1161,6 +1213,7 @@ function noteTurnChange(events) {
 
 function applyUpdate(state, events, animate = false) {
   rememberUids(state);
+  rememberShown([...events, state.pending]);
   picking = null;
   chosen = new Set();
   closeMenu();                        // 選單依舊快照組成(動作、支付預覽),快照換了就失效
@@ -1169,9 +1222,24 @@ function applyUpdate(state, events, animate = false) {
     noteTurnChange(events);
     appendLog(events);
     render();
+    showPeeked(events);
     return Promise.resolve();
   }
-  return Anim.play(events, S, state, { log: appendLog, render: () => { S = state; noteTurnChange(events); render(); } });
+  return Anim.play(events, S, state, { log: appendLog, render: () => { S = state; noteTurnChange(events); render(); showPeeked(events); } });
+}
+
+// 看了牌堆、不用再選什麼的時候(イシスのピラミッド、只剩 1 張)把看到的卡列出來;要重排或決定捨留時由選擇面板顯示
+function showPeeked(events) {
+  const e = events.find((x) => x.type === "deck_peeked" && x.card_ids);
+  if (!e || S.phase === "game_over" || (S.pending && S.pending.card_ids)) return;
+  openModal(el("h3", {}, t("ui.peek.title", { player: P(e.player), n: e.cards.length })),
+    el("p", { class: "muted" }, t("ui.peek.order")),
+    el("div", { class: "grid" }, e.card_ids.map((id) => {
+      const n = cardImg(id);
+      n.addEventListener("click", (ev) => { ev.stopPropagation(); zoomCard(id); });
+      return n;
+    })),
+    el("p", {}, el("button", { onclick: closeModal }, t("ui.close"))));
 }
 
 function showTrash(p) {

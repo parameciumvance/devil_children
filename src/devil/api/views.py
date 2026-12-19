@@ -61,7 +61,8 @@ def _player(game: Game, p: int, viewer: Viewer) -> dict:
         "trash": [_card(game, u) for u in ps.trash],
         "mana_up": [_card(game, u) for u in ps.mana_up],
         "mana_down": [_card(game, u) for u in ps.mana_down],
-        "pool": dict(ps.pool),          # 魔法產生、還沒用掉的魔力
+        "pool": dict(ps.pool),          # 魔法或 draw_mana 得到、還沒用掉的魔力
+        "extra_sources": ps.extra_sources,      # 這回合還能多放幾張マグネタイト或魔石
         "battle": _demon(game, ps.battle) if ps.battle else None,
         "bench": [_demon(game, d) for d in ps.bench],
         "seal": seal,
@@ -114,6 +115,8 @@ def filter_events(events: list[dict], viewer: Viewer) -> list[dict]:
         if e["type"] == "card_drawn" and not _sees_private(viewer, e["player"]):
             e = {k: v for k, v in e.items() if k != "card"}
         elif e["type"] == "hand_revealed" and viewer not in ("all", e["player"], e["to"]):
-            e = {k: v for k, v in e.items() if k != "cards"}
+            e = {k: v for k, v in e.items() if k not in ("cards", "card_ids")}
+        elif e["type"] == "deck_peeked" and not _sees_private(viewer, e["to"]):     # 牌堆的主人也看不到
+            e = {k: v for k, v in e.items() if k not in ("cards", "card_ids")}
         out.append(e)
     return out

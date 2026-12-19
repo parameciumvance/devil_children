@@ -99,10 +99,11 @@ def test_first_player_first_turn_no_draw_and_source_first(decks):
 
 def test_first_player_without_source_turn_ends(decks):
     g = _first_turn_game(decks, with_source=False)
-    from devil.engine.engine import _start_turn
+    from devil.engine.engine import _run, _start_turn
     g.state.turn = 0
     batch: list[dict] = []
     _start_turn(g, batch, 0)
+    _run(g, batch)
     assert "first_turn_no_source" in types(batch)
     assert g.state.turn_player == 1 and g.state.turn == 2
     assert len(g.state.players[0].hand) == 7
@@ -187,7 +188,8 @@ def test_random_self_play_with_all_cards():
     used = set()
     for seed in range(300):
         r = random.Random(seed)
-        decks = tuple(r.sample(pool, 26) + ["FD-162"] * 8 + ["FD-163"] * 8 + ["FD-161"] * 2 for _ in range(2))
+        decks = tuple(r.sample(pool, 26) + ["FD-162"] * 8 + ["FD-163"] * 8
+                      + r.choices(["FD-161", "SD-059", "SD-060", "SD-061"], k=2) for _ in range(2))
         g = new_game(decks, seed=seed)
         for _ in range(4000):
             if g.state.phase == "game_over":
@@ -204,5 +206,5 @@ def test_random_self_play_with_all_cards():
             if key:
                 used.add(g.card(e.get("equip", e[key])).id)        # 魔裝給的效果記在魔裝上
     expected = set(SPELLS) | set(MAGIC) | set(SEALS) | set(FINISHERS) | set(EQUIP_FLAGS) | set(EQUIP_MAGIC)
-    # ゼブル費用 10,隨機局幾乎到不了場上;バステト、タタリモッケ的必殺要對上闇屬性仲魔(都由單元測試覆蓋)
-    assert expected - used <= {"FD-003", "FD-077", "FC-024"}
+    # ゼブル費用 10,隨機局幾乎到不了場上;バステト、タタリモッケ、デーバオー的必殺要對上闇屬性仲魔(都由單元測試覆蓋)
+    assert expected - used <= {"FD-003", "FD-077", "FC-024", "SC-013"}
