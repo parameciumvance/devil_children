@@ -37,7 +37,7 @@ MAGIC = {
     "フラスティー": "Frusty", "ブロークンハート": "Broken Heart", "エグザーストガス": "Exhaust Gas",
 }
 # 「自分を含め全部の〜」「好きな〜1つ」的對象
-THINGS = {"魔源": ("Source", "Sources"), "魔装": ("Equip", "Equips"), "魔石": ("Magic Stone", "Magic Stones"),
+THINGS = {"魔源": ("Source", "Sources"), "魔装": ("Equip", "Equips"), "魔石": ("Life Stone", "Life Stones"),
           "マグネタイト": ("Magnetite", "Magnetite"), "マッカ": ("Macca", "Macca")}
 WIDE = str.maketrans("０１２３４５６７８９＋－（）", "0123456789+-()")
 NON_LATIN = re.compile(r"[　-〿぀-ヿ㐀-䶿一-鿿＀-￯]")

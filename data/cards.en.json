@@ -24,7 +24,7 @@
   "race": "Yoma"
  },
  "FC-005": {
-  "name": "Bael",
+  "name": "Veil",
   "effect": "[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
   "magic": "Diarahan",
   "race": "Fiend"
@@ -138,25 +138,25 @@
   "race": "God"
  },
  "FC-024": {
-  "name": "Tatarimokke",
+  "name": "Tatari-mokke",
   "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
   "magic": null,
   "race": "God"
  },
  "FC-025": {
-  "name": "Hanma",
+  "name": "Hama",
   "effect": "Make any 1 Demon faint with Holy damage.",
   "magic": null,
   "race": null
  },
  "FC-026": {
-  "name": "Mahanma",
+  "name": "Mahama",
   "effect": "Make all Demons of any 1 Master faint with Holy damage.\nHowever, no points are scored.",
   "magic": null,
   "race": null
  },
  "FC-027": {
-  "name": "Self-Destruct",
+  "name": "Last Resort",
   "effect": "Put 1 of your Demons into the Trash and make any 1 Demon faint.\nNeither scores points.",
   "magic": null,
   "race": null
@@ -169,12 +169,12 @@
  },
  "FC-029": {
   "name": "Straw Doll",
-  "effect": "Put all Magic Stones into the Trash, including your own.",
+  "effect": "Put all Life Stones into the Trash, including your own.",
   "magic": null,
   "race": null
  },
  "FC-030": {
-  "name": "Earth-Return Bead",
+  "name": "Revival Bead",
   "effect": "Untap any 1 Demon.",
   "magic": null,
   "race": null
@@ -228,13 +228,13 @@
   "race": null
  },
  "FC-039": {
-  "name": "Cursed Blade Nihil",
+  "name": "Nihil Sword",
   "effect": "-10 HP.",
   "magic": null,
   "race": null
  },
  "FC-040": {
-  "name": "Knockout Cap",
+  "name": "Knockout Hat",
   "effect": "+10 HP.",
   "magic": null,
   "race": null
@@ -324,7 +324,7 @@
   "race": "Spirit"
  },
  "FD-013": {
-  "name": "Seigyukai",
+  "name": "Qing Niuguai",
   "effect": "[Magic] Seisuigeki\nDeal 50 Water damage to any 1 Demon.",
   "magic": "Seisuigeki",
   "race": "God"
@@ -336,7 +336,7 @@
   "race": "Boss"
  },
  "FD-015": {
-  "name": "Bael",
+  "name": "Veil",
   "effect": "[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
   "magic": "Diarahan",
   "race": "Fiend"
@@ -354,7 +354,7 @@
   "race": "Yoma"
  },
  "FD-018": {
-  "name": "Mecchi",
+  "name": "Mechi",
   "effect": "[Finisher]\nCannot be counterattacked.",
   "magic": null,
   "race": "Mute"
@@ -504,7 +504,7 @@
   "race": "Dragon"
  },
  "FD-043": {
-  "name": "Kudagitsune",
+  "name": "Kudakitsune",
   "effect": "",
   "magic": null,
   "race": "Yoma"
@@ -522,7 +522,7 @@
   "race": "Angel"
  },
  "FD-046": {
-  "name": "Issun-boshi",
+  "name": "Issun-boushi",
   "effect": "[Finisher]\nRoll the die. On a 1, 3 or 5, +10 Attack.",
   "magic": null,
   "race": "Oni"
@@ -552,7 +552,7 @@
   "race": "Spirit"
  },
  "FD-051": {
-  "name": "Imp",
+  "name": "Koakuma",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
   "race": "Fiend"
@@ -570,7 +570,7 @@
   "race": "Dragon"
  },
  "FD-054": {
-  "name": "Silver Fox",
+  "name": "Gingitsune",
   "effect": "",
   "magic": null,
   "race": "Spirit"
@@ -600,7 +600,7 @@
   "race": "Spirit"
  },
  "FD-059": {
-  "name": "Kijimuna",
+  "name": "Kijimunaa",
   "effect": "",
   "magic": null,
   "race": "Yoma"
@@ -624,13 +624,13 @@
   "race": "Oni"
  },
  "FD-063": {
-  "name": "Hippou",
+  "name": "Bi Fang",
   "effect": "",
   "magic": null,
   "race": "God"
  },
  "FD-064": {
-  "name": "Sekiryu",
+  "name": "Chi Long",
   "effect": "",
   "magic": null,
   "race": "Dragon"
@@ -660,13 +660,13 @@
   "race": "Spirit"
  },
  "FD-069": {
-  "name": "Koropokkur",
+  "name": "Koropokkuru",
   "effect": "",
   "magic": null,
   "race": "Mute"
  },
  "FD-070": {
-  "name": "Houou",
+  "name": "Feng Huang",
   "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
   "magic": null,
   "race": "God"
@@ -756,7 +756,7 @@
   "race": null
  },
  "FD-085": {
-  "name": "Ancient Words",
+  "name": "Words of the Ancients",
   "effect": "Roll the die. On a 1, 3 or 5, make all Demons of any 1 Master faint.\nOn a 2, 4 or 6, all of your Demons faint.\nHowever, no points are scored.",
   "magic": null,
   "race": null
@@ -774,31 +774,31 @@
   "race": null
  },
  "FD-088": {
-  "name": "Magatama of Judgment",
+  "name": "Judgment Magatama",
   "effect": "Destroy any 1 Source.",
   "magic": null,
   "race": null
  },
  "FD-089": {
-  "name": "Magatama of Gaia",
+  "name": "Gaia Magatama",
   "effect": "Put any 1 Magnetite into the Trash.",
   "magic": null,
   "race": null
  },
  "FD-090": {
-  "name": "Magatama of Grudges",
-  "effect": "Put any 1 Magic Stone into the Trash.",
+  "name": "Resentment Magatama",
+  "effect": "Put any 1 Life Stone into the Trash.",
   "magic": null,
   "race": null
  },
  "FD-091": {
-  "name": "Mudora",
+  "name": "Mudola",
   "effect": "Make any 1 Demon faint with Dark damage.",
   "magic": null,
   "race": null
  },
  "FD-092": {
-  "name": "Vinecon",
+  "name": "Vinecom",
   "effect": "Discard your whole hand, then draw 5 cards from the top of your Deck.",
   "magic": null,
   "race": null
@@ -810,7 +810,7 @@
   "race": null
  },
  "FD-094": {
-  "name": "Takajo Zett",
+  "name": "Zed Takajō",
   "effect": "Draw 2 cards from the top of your Deck.",
   "magic": null,
   "race": null
@@ -870,7 +870,7 @@
   "race": null
  },
  "FD-104": {
-  "name": "Come With Me!",
+  "name": "Join Me!",
   "effect": "[Negotiate]\nRoll the die. On a 1, 2, 3 or 4, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
@@ -894,13 +894,13 @@
   "race": null
  },
  "FD-108": {
-  "name": "Glad to Be Working With You",
+  "name": "Let's stay in touch",
   "effect": "[Negotiate]\nRoll the die. On a 1, 2, 3, 4 or 5, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
  },
  "FD-109": {
-  "name": "Jiai",
+  "name": "Benevolence",
   "effect": "Move as many damage counters as you like from any 1 Demon to 1 of your Demons.",
   "magic": null,
   "race": null
@@ -972,7 +972,7 @@
   "race": null
  },
  "FD-121": {
-  "name": "Mysterious Mansion",
+  "name": "Suspicious Mansion",
   "effect": "[Fusion]\nYou may put 2 or 3 of your Demons on the field into the Trash to put 1 Demon from your hand onto the field.\nAdd the total summon cost of the trashed Demons to their number, and choose a Demon whose summon cost is that sum or less. Any color of mana counts. For a harmonized Demon, count the summon cost of only 1 card. The trashed Demons score no points.",
   "magic": null,
   "race": null
@@ -984,19 +984,19 @@
   "race": null
  },
  "FD-123": {
-  "name": "Now You're One of Us",
+  "name": "Now you're one of us",
   "effect": "[Negotiate]\nRoll the die. On a 1, 2 or 3, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
  },
  "FD-124": {
-  "name": "Aren't We Friends?",
+  "name": "Aren't we friends?",
   "effect": "[Negotiate]\nRoll the die. On a 1 or 2, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
  },
  "FD-125": {
-  "name": "Please Join Me",
+  "name": "Please be my friend",
   "effect": "[Negotiate]\nRoll the die. On a 1, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
@@ -1038,7 +1038,7 @@
   "race": null
  },
  "FD-132": {
-  "name": "Deviphone",
+  "name": "DeviPhone",
   "effect": "Return 1 of your Demons to its owner's hand.",
   "magic": null,
   "race": null
@@ -1068,13 +1068,13 @@
   "race": null
  },
  "FD-137": {
-  "name": "Kusanagi Sword",
+  "name": "Kusanagi no Tsurugi",
   "effect": "+50 Attack, +50 HP.",
   "magic": null,
   "race": null
  },
  "FD-138": {
-  "name": "Nyan-Nyan Claw",
+  "name": "Meow Meow Claw",
   "effect": "+30 Attack, +10 HP.",
   "magic": null,
   "race": null
@@ -1116,7 +1116,7 @@
   "race": null
  },
  "FD-145": {
-  "name": "Jibabu",
+  "name": "Shibaboo",
   "effect": "Cannot take part in attacks.",
   "magic": null,
   "race": null
@@ -1134,7 +1134,7 @@
   "race": null
  },
  "FD-148": {
-  "name": "Divine Arrow Bow",
+  "name": "Divine Bow",
   "effect": "+20 Attack, +10 HP.",
   "magic": null,
   "race": null
@@ -1152,13 +1152,13 @@
   "race": null
  },
  "FD-151": {
-  "name": "Nyoibo",
+  "name": "Riyu Bang",
   "effect": "+10 Attack, +10 HP.",
   "magic": null,
   "race": null
  },
  "FD-152": {
-  "name": "Devilizer",
+  "name": "Deviliser",
   "effect": "When attacked, put 1 Demon from your hand onto the field with +30 HP to intercept.\nPut that Demon into the Trash at the end of the turn even if it did not faint. In this case, no points are scored.\nThis Seal can be used even if you have 3 Demons on the field.",
   "magic": null,
   "race": null
@@ -1170,7 +1170,7 @@
   "race": null
  },
  "FD-154": {
-  "name": "Warding Charm",
+  "name": "Demon-Warding Ofuda",
   "effect": "Put the 1 Demon just played into the Trash.\nNo points are scored.\nUse this against a summon or a harmonize.",
   "magic": null,
   "race": null
@@ -1182,19 +1182,19 @@
   "race": null
  },
  "FD-156": {
-  "name": "Spartan House",
+  "name": "Sparta House",
   "effect": "Give any 1 Demon +30 Attack and +20 HP.\nIf it faints when its HP returns to normal at the end of the turn, no points are scored.",
   "magic": null,
   "race": null
  },
  "FD-157": {
-  "name": "Heaven's Judgment",
+  "name": "Recalcitrant Execution",
   "effect": "Roll the die. On a 1, 2, 3 or 4, make any 1 Demon faint with Holy damage.",
   "magic": null,
   "race": null
  },
  "FD-158": {
-  "name": "Magatama of Ice",
+  "name": "Ice Magatama",
   "effect": "Deal 30 Water damage to any 1 Demon.",
   "magic": null,
   "race": null
@@ -1224,13 +1224,13 @@
   "race": null
  },
  "FD-163": {
-  "name": "Magic Stone",
+  "name": "Life Stone",
   "effect": "Move this from the Upper to the Lower Mana Field to gain 1 Blue mana.",
   "magic": null,
   "race": null
  },
  "SC-002": {
-  "name": "Hakuryu",
+  "name": "Hakuryū",
   "effect": "",
   "magic": null,
   "race": "Dragon"
@@ -1308,7 +1308,7 @@
   "race": "Dragon"
  },
  "SC-020": {
-  "name": "Mahamudo",
+  "name": "Mamudo",
   "effect": "Roll the die. On a 1, 2, 3 or 4, make all Demons of any 1 Master faint with Dark damage.\nHowever, no points are scored.",
   "magic": null,
   "race": null
@@ -1344,7 +1344,7 @@
   "race": null
  },
  "SC-028": {
-  "name": "Jewel",
+  "name": "Bead",
   "effect": "Equip only to a Holy Demon.\n[Barrier: Dark] Nullify Dark attacks, Magic and damage.",
   "magic": null,
   "race": null
@@ -1395,7 +1395,7 @@
   "name": "Lucifer Frost",
   "effect": "[Magic] Hell Blizzard\nPut any number of cards from the top of your Deck into the Trash, then deal Water damage equal to that number ×10 to any 1 Demon.",
   "magic": "Hell Blizzard",
-  "race": null
+  "race": "Mute"
  },
  "SD-001": {
   "name": "Azel",
@@ -1428,7 +1428,7 @@
   "race": "Oni"
  },
  "SD-015": {
-  "name": "Seiryu",
+  "name": "Qing Long",
   "effect": "",
   "magic": null,
   "race": "Dragon"
@@ -1518,13 +1518,13 @@
   "race": null
  },
  "SD-033": {
-  "name": "Won't You Come With Me?",
+  "name": "Won't you come with me?",
   "effect": "[Negotiate]\nRoll the die. On a 1, 2 or 3, put any 1 Demon worth 2 points or less on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
  },
  "SD-034": {
-  "name": "I Need Your Power",
+  "name": "I need your power",
   "effect": "[Negotiate]\nRoll the die. On a 1, 2 or 3, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
   "magic": null,
   "race": null
@@ -1560,7 +1560,7 @@
   "race": null
  },
  "SD-044": {
-  "name": "Belphegor Ring",
+  "name": "Feghor Ring",
   "effect": "Equip only to a Dark Demon.\n+40 Attack, -10 HP.",
   "magic": null,
   "race": null
@@ -1596,7 +1596,7 @@
   "race": null
  },
  "SD-050": {
-  "name": "Archangel's Bra",
+  "name": "Seraph Bra",
   "effect": "Equip only to a Holy Demon.\n[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
   "magic": null,
   "race": null

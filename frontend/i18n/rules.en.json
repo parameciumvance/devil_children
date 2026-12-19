@@ -39,13 +39,13 @@
   ]},
   {"id": "mana", "title": "Sources and costs", "blocks": [
    {"p": "Costs come in Red, Blue and White. To pay, move Sources from the Upper Mana Field to the Lower Mana Field. At the start of your next turn they return to the Upper Mana Field and can be used again."},
-   {"figure": "sources", "items": ["Magnetite", "Magic Stone", "Macca"]},
+   {"figure": "sources", "items": ["Magnetite", "Life Stone", "Macca"]},
    {"table": {"head": ["Source", "Can pay"], "rows": [
     ["Magnetite", "1 Red or 1 White"],
-    ["Magic Stone", "1 Blue or 1 White"],
+    ["Life Stone", "1 Blue or 1 White"],
     ["Macca", "Up to 3 White, but it is put into the Trash"]
    ]}},
-   {"p": "The Sources used are chosen automatically, with Magnetite and Magic Stones used first. Macca is used only when they are not enough, and never more than needed. When there are other ways to pay, use \"Change payment\" in the menu to pick the Sources (for example, to keep your Macca or to spend it first)."},
+   {"p": "The Sources used are chosen automatically, with Magnetite and Life Stones used first. Macca is used only when they are not enough, and never more than needed. When there are other ways to pay, use \"Change payment\" in the menu to pick the Sources (for example, to keep your Macca or to spend it first)."},
    {"note": "Anything left over from a payment is lost. Some Magic gives you mana: it is used first the next time you pay a cost, and the rest is lost. It also disappears after you set a Seal and at the end of the turn."}
   ]},
   {"id": "setup", "title": "Setup", "blocks": [
@@ -121,7 +121,7 @@
   {"id": "special", "title": "Harmonize, Fusion and Negotiation", "blocks": [
    {"p": "Harmonize: stack a Demon from your hand onto a Demon with the same name on your field, up to 3 cards in total. The cost is the summoning cost of the card from your hand plus 1 White. Attack, HP and points are all added together, and damage, state and Equips stay."},
    {"figure": "harmonize", "items": ["Attack 20, HP 20, Points 2", "Attack 20, HP 20, Points 2", "Attack 40, HP 40, Points 4"]},
-   {"p": "Fusion: use “Mysterious Mansion” or “Mysterious Laboratory” to put 2 or 3 of your Demons into the Trash, then put a stronger Demon from your hand onto the field for free. Its summoning cost can be at most the total summoning cost of the Demons you gave up, plus the number of them. For example, giving up Demons that cost 2 and 3 lets you bring out one that costs 7 or less."},
+   {"p": "Fusion: use “Suspicious Mansion” or “Mysterious Laboratory” to put 2 or 3 of your Demons into the Trash, then put a stronger Demon from your hand onto the field for free. Its summoning cost can be at most the total summoning cost of the Demons you gave up, plus the number of them. For example, giving up Demons that cost 2 and 3 lets you bring out one that costs 7 or less."},
    {"p": "Negotiation: cast a Negotiation Spell and roll the die. If it succeeds, choose an opposing Demon and move it to your field. Its state, damage and Equips stay. You cannot use it while you already have 3 Demons."},
    {"note": "A harmonized Demon uses only the top card for its attribute, summoning cost and abilities. Fusion ignores cost colors and counts a harmonized Demon as 1; the opponent does not score for Demons given up this way. A Demon gained by Negotiation is not returned at the end of the turn. When it leaves the field, it goes to its original owner's Trash or hand."}
   ]},
