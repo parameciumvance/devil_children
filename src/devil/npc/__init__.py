@@ -242,7 +242,7 @@ def _default_answer(sim: Game, p: dict, options: list[dict]) -> dict:
         return dict(base, use=False)
     if kind == "retarget":                                          # 對象消失:改選第一個可以選的
         return next((c for c in options if c.get("use")), options[0])
-    if kind == "count" and p.get("reason") == "finisher_counters":
+    if kind == "count" and p.get("reason") in ("finisher_counters", "mill_damage"):
         return _best_for_chooser(sim, p, options)
     if kind == "count":
         return dict(base, count=p["max"])
@@ -255,7 +255,7 @@ def _default_answer(sim: Game, p: dict, options: list[dict]) -> dict:
 
 
 def _best_for_chooser(sim: Game, p: dict, options: list[dict]) -> dict:
-    """オニ放幾個傷害標示:「取最大」會讓オニ自己氣絕。改成逐一試跑,
+    """オニ放幾個傷害標示、ルシファーフロスト捨幾張牌堆:「取最大」會害到自己。改成逐一試跑,
     取被問的玩家自己評估最好的(戰鬥裡其餘的選擇用預設答法)。"""
     best, best_value = options[0], None
     for c in options:

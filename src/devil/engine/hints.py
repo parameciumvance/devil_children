@@ -7,7 +7,7 @@ from dataclasses import replace
 
 from ..cards import Mana
 from . import engine as _e
-from .effects import EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SPELLS, equip_flag
+from .effects import EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SPELLS, equip_flag
 from .errors import IllegalCommand
 from .payment import auto_payment
 from .state import FIELD_LIMIT, GAME_OVER, READY, STACK_LIMIT, WIN_SCORE, Game
@@ -90,6 +90,8 @@ def _card_reason(game: Game, p: int, uid: int) -> tuple:
         return ("summon.field_full", None, {})
     if card.type == "equip":
         if EQUIP_FLAGS.get(card.id) != "necroma":
+            if card.id in EQUIP_ATTRIBUTE and any(side.demons() for side in game.state.players):      # 沒有符合屬性的
+                return ("equip.attribute", None, {"attribute": EQUIP_ATTRIBUTE[card.id]})
             return ("spell.no_effect", "no_demon", {})
         return ("summon.field_full", None, {}) if full else ("spell.no_effect", "no_demon_in_trash", {})
     if card.id not in SPELLS:

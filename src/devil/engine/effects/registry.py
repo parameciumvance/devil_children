@@ -77,6 +77,8 @@ FINISHERS: dict[str, object] = {}   # 仲魔卡號 -> 【必殺】
 # 仲魔卡號 -> 控制者回合開始時的效果 f(game, batch, player, demon, ctx);要問控制者時回傳 pending(答案寫進 ctx[key])
 TURN_START: dict[str, object] = {}
 EQUIP_FLAGS: dict[str, str] = {}    # 魔裝卡號 -> 持續效果的旗標(necroma / no_untap / no_attack)
+EQUIP_ATTRIBUTE: dict[str, str] = {}        # 魔裝卡號 -> 只能裝在這個屬性的仲魔上(效果文「Xの仲魔に魔装する」)
+EQUIP_BARRIERS: dict[str, str] = {}         # 魔裝卡號 -> 給魔裝的仲魔的【結界】屬性
 EQUIP_MAGIC: dict[str, Effect] = {}     # 魔裝卡號 -> 把魔裝的仲魔橫置來使用的效果(由該仲魔的控制者使用)
 
 
@@ -111,13 +113,18 @@ def equip_flag(game, demon, flag: str) -> int | None:
     return next((u for u in demon.equips if EQUIP_FLAGS.get(game.cards[u].card_id) == flag), None)
 
 
+def fits_equip(game, card_id: str, demon) -> bool:
+    """這張魔裝能不能裝在這隻仲魔上(看仲魔目前的屬性)。"""
+    return EQUIP_ATTRIBUTE.get(card_id) in (None, game.attribute_of(demon))
+
+
 def is_implemented(card: CardDef) -> bool:
     if card.type == "source":
         return True
     if card.type == "equip":
         # 只有數值加減的魔裝不需要登記;有效果文的要有旗標或登記效果
         return (card.attack_mod is not None or card.hp_mod is not None or card.id in EQUIP_FLAGS
-                or card.id in EQUIP_MAGIC)
+                or card.id in EQUIP_MAGIC or card.id in EQUIP_BARRIERS)
     if card.type == "demon":
         if card.ability is None:
             return not card.effect_ja or card.id in TURN_START

@@ -6235,5 +6235,1922 @@
    "effect_ja: inline blue-drop icon after 魔力 rendered as 〔青〕 placeholder",
    "name hint said Life Stone in filename; printed name is 魔石"
   ]
+ },
+ {
+  "id": "SC-002",
+  "name_ja": "ハクリュウ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 50,
+  "hp": 60,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-003",
+  "name_ja": "クラーケン",
+  "type": "demon",
+  "attribute": "water",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 20,
+  "hp": 80,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-006",
+  "name_ja": "ヴリトラ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 50,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-007",
+  "name_ja": "ガルガリン",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 30,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-008",
+  "name_ja": "スチュパリデス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "エグザーストガス",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】エグザーストガス\n好きな山札の上から２枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-009",
+  "name_ja": "ヘルハウンド",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 0,
+  "hp": 50,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-010",
+  "name_ja": "インドラ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 50,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-012",
+  "name_ja": "デーバ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-013",
+  "name_ja": "デーバオー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-016",
+  "name_ja": "シュラオー",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-017",
+  "name_ja": "フレスベルク",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-018",
+  "name_ja": "ユキオンナ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-019",
+  "name_ja": "ファフニール",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-020",
+  "name_ja": "マハムド",
+  "type": "spell",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 5
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２、３、４が出たら、好きなマスター１人の仲魔全部を闇のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-021",
+  "name_ja": "緊急突撃",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の手札から好きなだけ捨てて、山札の上からその数だけ引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-023",
+  "name_ja": "マグナ",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２が出たら好きな仲魔１体に熱のダメージ３０点を与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-024",
+  "name_ja": "マグナス",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２が出たら好きな仲魔１体に熱のダメージ４０点を与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-025",
+  "name_ja": "スピードの御香",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターは山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-027",
+  "name_ja": "ゴーストタウン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-028",
+  "name_ja": "宝玉",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界闇】闇の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-029",
+  "name_ja": "吹雪のオーラ",
+  "type": "equip",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔に魔装する。\n魔装した仲魔を横にして好きなマスター１人の手札を１枚捨てる。\n捨てるカードは手札を見ないで選べる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-030",
+  "name_ja": "フロスト人形",
+  "type": "equip",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔に魔装する。\n魔装した仲魔を横にして自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-031",
+  "name_ja": "ウリエルの鎧",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-032",
+  "name_ja": "天使の翼",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-034",
+  "name_ja": "太陽の指輪",
+  "type": "equip",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "熱の仲魔に魔装する。\nアタックを＋４０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-035",
+  "name_ja": "ドラゴンの牙",
+  "type": "equip",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 60,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "熱の仲魔に魔装する。\nアタックを＋６０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-036",
+  "name_ja": "スィームルグの羽",
+  "type": "equip",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 30,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "風の仲魔に魔装する。\nアタックを＋３０、ＨＰを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-000",
+  "name_ja": "ルシファーフロスト",
+  "type": "demon",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ジゴクノゴウセツ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ジゴクノゴウセツ\n自分の山札の上からトラッシュに送り、その数×１０だけ好きな仲魔１体に水のダメージを与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "race: 卡面上找不到種族標示,記 null"
+  ]
+ },
+ {
+  "id": "SD-001",
+  "name_ja": "アゼル",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 7
+  },
+  "attack": 80,
+  "hp": 80,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack: 讀作 80,也可能是 60"
+  ]
+ },
+ {
+  "id": "SD-002",
+  "name_ja": "ベリアル",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 60,
+  "hp": 60,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ダムプロト",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ダムプロト\n好きなマスター１人の山札の上から４枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-005",
+  "name_ja": "イシス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 0,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ウィズダーク",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ウィズダーク\n好きな山札の上から３枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識",
+   "race: 字樣很淡,讀作アクマ"
+  ]
+ },
+ {
+  "id": "SD-006",
+  "name_ja": "セラフィム",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 70,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "dark",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界闇】闇の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識",
+   "race: 看不清楚,依卡名推測為テンシ"
+  ]
+ },
+ {
+  "id": "SD-012",
+  "name_ja": "クラドホルグ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 80,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack: 讀作 80,也可能是 90"
+  ]
+ },
+ {
+  "id": "SD-015",
+  "name_ja": "セイリュウ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 30,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-016",
+  "name_ja": "ザックーム",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 0,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-017",
+  "name_ja": "ペルソナ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 0,
+  "hp": 60,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-019",
+  "name_ja": "ラタトスク",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "フラスティー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】フラスティー\n好きなマスター１人の山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-020",
+  "name_ja": "ゼパール",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブロークンハート",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブロークンハート\n好きな山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-021",
+  "name_ja": "オニビ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋１０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-022",
+  "name_ja": "オトヒメ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-023",
+  "name_ja": "ゴーレム",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-024",
+  "name_ja": "ワイラ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-025",
+  "name_ja": "ルフ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-026",
+  "name_ja": "ラグナロク",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 5
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って１が出たら、２０点獲得する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-027",
+  "name_ja": "ハルマゲドン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って１、２が出たら、全部のマスターの得点を０にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-028",
+  "name_ja": "エレジー",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から３枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-029",
+  "name_ja": "ナガヒサ",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のトラッシュから聖の仲魔３枚を選び手札に戻す。\n戻す仲魔は３枚より少なくても良い。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-032",
+  "name_ja": "まやかしの森",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から２枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-033",
+  "name_ja": "あなたも一緒に来ない？",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３が出たら、２点以下の好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-034",
+  "name_ja": "あなたの力が必要なの",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-036",
+  "name_ja": "スピードカプセル",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターは山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-037",
+  "name_ja": "合体事故",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【合体】\nダイスを振り１、２、３が出たら、自分の場の仲魔２体をトラッシュして手札から好きな仲魔１体を場に出せる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-040",
+  "name_ja": "ベリアルの罠",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って１、２、３が出たら、好きなマスター１人の山札の上から４枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-042",
+  "name_ja": "ハマオン",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り５、６が出たら好きなマスター１人の仲魔全部を聖のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-043",
+  "name_ja": "雪のカンザシ",
+  "type": "equip",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔に魔装する。\n魔装した仲魔を横にして好きな山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-044",
+  "name_ja": "フェゴールリング",
+  "type": "equip",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "闇の仲魔に魔装する。\nアタックを＋４０、ＨＰを－１０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-045",
+  "name_ja": "シャドーカーテン",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 40,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋２０、ＨＰを＋４０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-046",
+  "name_ja": "ドワーフハンマー",
+  "type": "equip",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "熱の仲魔に魔装する。\nアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-047",
+  "name_ja": "ルナブレード",
+  "type": "equip",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": 40,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "風の仲魔に魔装する。\nアタックを＋４０、ＨＰを＋４０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-048",
+  "name_ja": "アンズーの翼",
+  "type": "equip",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 20,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "風の仲魔に魔装する。\nアタックを＋２０、ＨＰを＋２０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-049",
+  "name_ja": "ベリトクラウン",
+  "type": "equip",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "闇の仲魔に魔装する。\nアタックを＋３０、ＨＰを－１０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-050",
+  "name_ja": "大天使のブラ",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": false,
+  "verified_basis": null,
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
  }
 ]

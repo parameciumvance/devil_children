@@ -10,7 +10,7 @@ const DECK_CODE_PREFIX = "DC1:";
 const MIN_DECK = 40;
 const MAX_COPIES = 4;
 // 收錄產品(卡片的 sets),依顯示順序;產品圖是 frontend/products/<代號>.webp
-const PRODUCTS = ["goumaden"];
+const PRODUCTS = ["goumaden", "maohfuin"];
 const TYPE_ORDER = ["demon", "spell", "equip", "seal", "source"];
 
 const DeckStore = {

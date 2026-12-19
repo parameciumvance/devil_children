@@ -171,8 +171,11 @@ def test_starter_can_break_through_every_barrier():
 
 
 def test_card_sets():
-    assert len(load_cards()) == 205
-    assert {c.sets for c in load_cards().values()} == {("goumaden",)}     # 起始包與轉卡機版都併入降魔傳
+    cards = load_cards().values()
+    assert len(cards) == 267
+    for prefixes, sets, count in ((("FD-", "FC-"), ("goumaden",), 205), (("SD-", "SC-"), ("maohfuin",), 62)):
+        mine = [c for c in cards if c.id.startswith(prefixes)]        # 起始包與轉卡機版都併入各自的系列
+        assert len(mine) == count and {c.sets for c in mine} == {sets}
 
 
 @pytest.mark.parametrize("sets", [None, [], "goumaden", ["nope"], ["goumaden", "goumaden"]])

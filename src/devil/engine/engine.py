@@ -11,7 +11,7 @@ from collections import Counter
 from itertools import combinations, islice
 
 from ..cards import CardDef, Deck, Mana, load_cards, problem_message, validate_deck
-from .effects import EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SEALS, SPELLS, TURN_START, equip_flag
+from .effects import EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SEALS, SPELLS, TURN_START, equip_flag, fits_equip
 from .effects.nodes import PUSHED
 from .effects.registry import NO_TARGET, PLAYER, SELF
 from .errors import IllegalCommand
@@ -563,8 +563,12 @@ def _equip(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
     else:
         if zone is not None:
             raise IllegalCommand("target.invalid", "這張魔裝不能指定區域", reason="no_zone")
-        if game.find_demon(target) is None:
+        found = game.find_demon(target)
+        if found is None:
             raise IllegalCommand("target.invalid", "目標必須是場上的仲魔", reason="field_demon")
+        if not fits_equip(game, card.id, found[1]):
+            raise IllegalCommand("equip.attribute", "這張魔裝只能裝在指定屬性的仲魔上",
+                                 {"attribute": EQUIP_ATTRIBUTE[card.id]})
         action = "equip"
     pay(game, batch, player, card.cost, cmd.get("payment"))
     _play(game, batch, player, action, uid, "equip", target=target, zone=zone)
@@ -631,7 +635,8 @@ def _f_play(game: Game, batch: list[dict], f: dict) -> None:
         found = game.find_demon(f["target"])
         if found is None:
             # 要裝的仲魔在回應中離場:可以改裝到別的仲魔,或放棄(官方 Q&A)
-            others = [{"target": d.uid} for p in (player, 1 - player) for d in st.players[p].demons()]
+            others = [{"target": d.uid} for p in (player, 1 - player) for d in st.players[p].demons()
+                      if fits_equip(game, game.cards[uid].card_id, d)]
             if not others:
                 _pop(game, f)
                 _discard_played(game, batch, f)
@@ -703,8 +708,7 @@ def _magic_blocked(game: Game, ctx: dict) -> str | None:
     found = game.find_demon(ctx["target"])
     if found is None:
         return None
-    barrier = game.barrier_of(found[1])
-    return barrier if barrier == ctx["attribute"] else None
+    return ctx["attribute"] if ctx["attribute"] in game.barriers_of(found[1]) else None
 
 
 def _check_effect(game: Game, effect, ctx: dict, source: Demon | None = None) -> None:
@@ -1186,8 +1190,8 @@ def _f_battle(game: Game, batch: list[dict], f: dict) -> None:
 def _strike(game: Game, batch: list[dict], striker_player: int, striker: Demon,
             target_player: int, target: Demon) -> bool:
     """striker 以攻擊力打 target;回傳 target 是否氣絕。"""
-    if game.barrier_of(target) == game.attribute_of(striker):
-        game.emit(batch, "attack_nullified", demon=target.uid, by=striker.uid, barrier=game.barrier_of(target))
+    if game.attribute_of(striker) in game.barriers_of(target):
+        game.emit(batch, "attack_nullified", demon=target.uid, by=striker.uid, barrier=game.attribute_of(striker))
         return False
     amount = game.attack_of(striker)
     target.damage += amount
@@ -1259,7 +1263,8 @@ def legal_commands(game: Game) -> list[dict]:
                 out += [{"type": "equip", "card": u, "target": t, "zone": z}
                         for t in _necroma_targets(game, p) for z in zones]
             else:
-                out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()]
+                out += [{"type": "equip", "card": u, "target": d.uid} for d in ps.demons() + opp.demons()
+                        if fits_equip(game, card.id, d)]
         elif card.type == "spell" and card.id in SPELLS and auto_payment(game, p, card.cost) is not None:
             out += _cast_commands(game, p, u, SPELLS[card.id], card.cost)
         elif card.type == "seal" and (ps.mana_up or ps.mana_down):

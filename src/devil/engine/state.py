@@ -116,11 +116,13 @@ class Game:
     def attribute_of(self, d: Demon) -> str:
         return self.face(d).attribute
 
-    def barrier_of(self, d: Demon) -> str | None:
+    def barriers_of(self, d: Demon) -> frozenset[str]:
+        """目前生效的結界屬性:自己的【結界】加上魔裝給的,扣掉被「ランド」無效的。"""
+        from .effects.registry import EQUIP_BARRIERS
         ability = self.face(d).ability
-        if ability is None or ability.kind != "barrier" or ability.barrier_attribute in self.state.lands:
-            return None
-        return ability.barrier_attribute
+        own = {ability.barrier_attribute} if ability is not None and ability.kind == "barrier" else set()
+        worn = {EQUIP_BARRIERS.get(self.cards[u].card_id) for u in d.equips}
+        return frozenset((own | worn) - {None} - set(self.state.lands))
 
     def roll(self, batch: list[dict], player: int, by: int) -> int:
         """擲一顆骰子(1–6)並發出 dice_rolled。"""

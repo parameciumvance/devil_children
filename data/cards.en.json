@@ -1228,5 +1228,377 @@
   "effect": "Move this from the Upper to the Lower Mana Field to gain 1 Blue mana.",
   "magic": null,
   "race": null
+ },
+ "SC-002": {
+  "name": "Hakuryu",
+  "effect": "",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "SC-003": {
+  "name": "Kraken",
+  "effect": "",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "SC-006": {
+  "name": "Vritra",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SC-007": {
+  "name": "Galgalim",
+  "effect": "",
+  "magic": null,
+  "race": "Angel"
+ },
+ "SC-008": {
+  "name": "Stymphalides",
+  "effect": "[Magic] Exhaust Gas\nDiscard 2 cards from the top of any Deck.",
+  "magic": "Exhaust Gas",
+  "race": "Fiend"
+ },
+ "SC-009": {
+  "name": "Hellhound",
+  "effect": "",
+  "magic": null,
+  "race": "Mute"
+ },
+ "SC-010": {
+  "name": "Indra",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SC-012": {
+  "name": "Deva",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "SC-013": {
+  "name": "Deva King",
+  "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "God"
+ },
+ "SC-016": {
+  "name": "Shura King",
+  "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
+  "magic": null,
+  "race": "Fiend"
+ },
+ "SC-017": {
+  "name": "Hraesvelgr",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SC-018": {
+  "name": "Yuki-onna",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Yoma"
+ },
+ "SC-019": {
+  "name": "Fafnir",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "SC-020": {
+  "name": "Mahamudo",
+  "effect": "Roll the die. On a 1, 2, 3 or 4, make all Demons of any 1 Master faint with Dark damage.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "SC-021": {
+  "name": "Emergency Assault",
+  "effect": "Discard any number of cards from your hand, then draw that many cards from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-023": {
+  "name": "Magna",
+  "effect": "Roll the die. On a 1 or 2, deal 30 Fire damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "SC-024": {
+  "name": "Magnus",
+  "effect": "Roll the die. On a 1 or 2, deal 40 Fire damage to any 1 Demon.",
+  "magic": null,
+  "race": null
+ },
+ "SC-025": {
+  "name": "Speed Incense",
+  "effect": "Every Master draws 2 cards from the top of their Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-027": {
+  "name": "Ghost Town",
+  "effect": "Discard 1 card from the top of any 1 Master's Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-028": {
+  "name": "Jewel",
+  "effect": "Equip only to a Holy Demon.\n[Barrier: Dark] Nullify Dark attacks, Magic and damage.",
+  "magic": null,
+  "race": null
+ },
+ "SC-029": {
+  "name": "Blizzard Aura",
+  "effect": "Equip only to a Water Demon.\nTap the equipped Demon to discard 1 card from any 1 Master's hand.\nChoose the card without looking at the hand.",
+  "magic": null,
+  "race": null
+ },
+ "SC-030": {
+  "name": "Frost Doll",
+  "effect": "Equip only to a Water Demon.\nTap the equipped Demon to draw 1 card from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-031": {
+  "name": "Uriel's Armor",
+  "effect": "Equip only to a Holy Demon.\n[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": null
+ },
+ "SC-032": {
+  "name": "Angel Wings",
+  "effect": "Equip only to a Holy Demon.\n[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": null
+ },
+ "SC-034": {
+  "name": "Ring of the Sun",
+  "effect": "Equip only to a Fire Demon.\n+40 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "SC-035": {
+  "name": "Dragon Fang",
+  "effect": "Equip only to a Fire Demon.\n+60 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "SC-036": {
+  "name": "Feather of Simurgh",
+  "effect": "Equip only to a Wind Demon.\n+30 Attack, +30 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SD-000": {
+  "name": "Lucifer Frost",
+  "effect": "[Magic] Hell Blizzard\nPut any number of cards from the top of your Deck into the Trash, then deal Water damage equal to that number ×10 to any 1 Demon.",
+  "magic": "Hell Blizzard",
+  "race": null
+ },
+ "SD-001": {
+  "name": "Azel",
+  "effect": "",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SD-002": {
+  "name": "Belial",
+  "effect": "[Magic] Damproto\nDiscard 4 cards from the top of any 1 Master's Deck.",
+  "magic": "Damproto",
+  "race": "Boss"
+ },
+ "SD-005": {
+  "name": "Isis",
+  "effect": "[Magic] Wizdark\nDiscard 3 cards from the top of any Deck.",
+  "magic": "Wizdark",
+  "race": "Fiend"
+ },
+ "SD-006": {
+  "name": "Seraphim",
+  "effect": "[Barrier: Dark] Nullify Dark attacks, Magic and damage.",
+  "magic": null,
+  "race": "Angel"
+ },
+ "SD-012": {
+  "name": "Caladcholg",
+  "effect": "",
+  "magic": null,
+  "race": "Oni"
+ },
+ "SD-015": {
+  "name": "Seiryu",
+  "effect": "",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "SD-016": {
+  "name": "Zaccoum",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "SD-017": {
+  "name": "Persona",
+  "effect": "",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "SD-019": {
+  "name": "Ratatoskr",
+  "effect": "[Magic] Frusty\nDiscard 1 card from the top of any 1 Master's Deck.",
+  "magic": "Frusty",
+  "race": "Fiend"
+ },
+ "SD-020": {
+  "name": "Zepar",
+  "effect": "[Magic] Broken Heart\nDiscard 1 card from the top of any Deck.",
+  "magic": "Broken Heart",
+  "race": "Angel"
+ },
+ "SD-021": {
+  "name": "Onibi",
+  "effect": "[Finisher]\nRoll the die. On a 1, 3 or 5, +10 Attack.",
+  "magic": null,
+  "race": "Spirit"
+ },
+ "SD-022": {
+  "name": "Otohime",
+  "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
+  "magic": null,
+  "race": "Dragon"
+ },
+ "SD-023": {
+  "name": "Golem",
+  "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "SD-024": {
+  "name": "Waira",
+  "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
+  "magic": null,
+  "race": "Mute"
+ },
+ "SD-025": {
+  "name": "Rukh",
+  "effect": "",
+  "magic": null,
+  "race": "God"
+ },
+ "SD-026": {
+  "name": "Ragnarok",
+  "effect": "Roll the die. On a 1, gain 20 points.",
+  "magic": null,
+  "race": null
+ },
+ "SD-027": {
+  "name": "Armageddon",
+  "effect": "Roll the die. On a 1 or 2, set every Master's points to 0.",
+  "magic": null,
+  "race": null
+ },
+ "SD-028": {
+  "name": "Elegy",
+  "effect": "Discard 3 cards from the top of any 1 Master's Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-029": {
+  "name": "Nagahisa",
+  "effect": "Choose 3 Holy Demons from your Trash and return them to your hand.\nYou may return fewer than 3.",
+  "magic": null,
+  "race": null
+ },
+ "SD-032": {
+  "name": "Forest of Illusions",
+  "effect": "Discard 2 cards from the top of any 1 Master's Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-033": {
+  "name": "Won't You Come With Me?",
+  "effect": "[Negotiate]\nRoll the die. On a 1, 2 or 3, put any 1 Demon worth 2 points or less on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "SD-034": {
+  "name": "I Need Your Power",
+  "effect": "[Negotiate]\nRoll the die. On a 1, 2 or 3, put any 1 Demon on your side; it becomes your Demon.\n(When it is put into the Trash, or after the game, return the card to its owner.)",
+  "magic": null,
+  "race": null
+ },
+ "SD-036": {
+  "name": "Speed Capsule",
+  "effect": "Every Master draws 1 card from the top of their Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-037": {
+  "name": "Fusion Accident",
+  "effect": "[Fusion]\nRoll the die. On a 1, 2 or 3, you may put 2 of your Demons on the field into the Trash to put any 1 Demon from your hand onto the field.",
+  "magic": null,
+  "race": null
+ },
+ "SD-040": {
+  "name": "Belial's Trap",
+  "effect": "Roll the die. On a 1, 2 or 3, discard 4 cards from the top of any 1 Master's Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-042": {
+  "name": "Hamaon",
+  "effect": "Roll the die. On a 5 or 6, make all Demons of any 1 Master faint with Holy damage.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "SD-043": {
+  "name": "Snow Kanzashi",
+  "effect": "Equip only to a Water Demon.\nTap the equipped Demon to discard 1 card from the top of any Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-044": {
+  "name": "Belphegor Ring",
+  "effect": "Equip only to a Dark Demon.\n+40 Attack, -10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SD-045": {
+  "name": "Shadow Curtain",
+  "effect": "+20 Attack, +40 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SD-046": {
+  "name": "Dwarf Hammer",
+  "effect": "Equip only to a Fire Demon.\n+30 Attack.",
+  "magic": null,
+  "race": null
+ },
+ "SD-047": {
+  "name": "Luna Blade",
+  "effect": "Equip only to a Wind Demon.\n+40 Attack, +40 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SD-048": {
+  "name": "Wings of Anzu",
+  "effect": "Equip only to a Wind Demon.\n+20 Attack, +20 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SD-049": {
+  "name": "Berith Crown",
+  "effect": "Equip only to a Dark Demon.\n+30 Attack, -10 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SD-050": {
+  "name": "Archangel's Bra",
+  "effect": "Equip only to a Holy Demon.\n[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": null
  }
 }

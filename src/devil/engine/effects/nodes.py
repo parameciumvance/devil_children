@@ -49,9 +49,8 @@ class Damage:
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         from ..engine import _check_faint
         controller, d = _target(game, ctx)
-        barrier = game.barrier_of(d)
-        if barrier is not None and barrier == self.attribute:
-            game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
+        if self.attribute in game.barriers_of(d):
+            game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=self.attribute)
             return
         d.damage += self.amount
         game.emit(batch, "damage_dealt", player=controller, demon=d.uid, amount=self.amount,
@@ -78,18 +77,91 @@ class RemoveCounters:
 
 @dataclass(frozen=True)
 class Draw:
-    """使用者從自己的牌堆上方抽 count 張;不足時抽到牌堆空為止,不判負(Project Decision)。"""
+    """使用者從自己的牌堆上方抽 count 張;不足時抽到牌堆空為止,不判負(Project Decision)。
+    both:雙方都抽,從使用者開始。"""
     count: int
+    both: bool = False
 
     def check(self, game: Game, ctx: dict) -> None:
         pass
 
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
-        ps = game.state.players[ctx["player"]]
-        for _ in range(min(self.count, len(ps.deck))):
-            uid = ps.deck.pop(0)
-            ps.hand.append(uid)
-            game.emit(batch, "card_drawn", player=ctx["player"], card=uid)
+        for p in _user_first(game, ctx) if self.both else [ctx["player"]]:
+            ps = game.state.players[p]
+            for _ in range(min(self.count, len(ps.deck))):
+                uid = ps.deck.pop(0)
+                ps.hand.append(uid)
+                game.emit(batch, "card_drawn", player=p, card=uid)
+
+
+def _mill(game: Game, batch: list[dict], player: int, count: int, by: int) -> None:
+    """把 player 牌堆上方的 count 張依序送進墓地;不足時送到空為止(不會當場落敗)。"""
+    ps = game.state.players[player]
+    cards, ps.deck = ps.deck[:count], ps.deck[count:]
+    for u in cards:
+        game.state.players[game.owner(u)].trash.append(u)
+    game.emit(batch, "deck_discarded", player=player, cards=cards, by=by)
+
+
+@dataclass(frozen=True)
+class Mill:
+    """target_player 的牌堆上方 count 張送進墓地;牌堆是空的就不能指定(Inferred)。"""
+    count: int
+
+    def check(self, game: Game, ctx: dict) -> None:
+        if not game.state.players[ctx["target_player"]].deck:
+            raise IllegalCommand("spell.no_effect", "該魔力戰士的牌堆是空的", reason="player_no_deck")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        _mill(game, batch, ctx["target_player"], self.count, ctx["source"])
+
+
+@dataclass(frozen=True)
+class MillForDamage:
+    """使用者選一個數量(至少 1,Inferred),把自己牌堆上方這麼多張送進墓地,對目標造成 張數 × mult 的傷害。"""
+    attribute: str
+    mult: int = 10
+
+    def check(self, game: Game, ctx: dict) -> None:
+        _target(game, ctx)
+        if not game.state.players[ctx["player"]].deck:
+            raise IllegalCommand("spell.no_effect", "自己的牌堆是空的", reason="own_no_deck")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict):
+        most = len(game.state.players[ctx["player"]].deck)
+        if "count" not in ctx:
+            if most == 1:
+                ctx["count"] = 1
+            else:
+                return _ask(ctx, "count", "count", ctx["player"], "mill_damage", min=1, max=most, demon=ctx["target"])
+        _mill(game, batch, ctx["player"], ctx["count"], ctx["source"])
+        return Damage(self.attribute, ctx["count"] * self.mult).run(game, batch, ctx)
+
+
+@dataclass(frozen=True)
+class GainScore:
+    """使用者獲得 amount 點得點(立刻判定勝負)。"""
+    amount: int
+
+    def check(self, game: Game, ctx: dict) -> None:
+        pass
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        from ..engine import _gain_score
+        _gain_score(game, batch, ctx["player"], self.amount, ctx["source"])
+
+
+@dataclass(frozen=True)
+class ResetScores:
+    """雙方的得點變成 0。"""
+
+    def check(self, game: Game, ctx: dict) -> None:
+        pass
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        for ps in game.state.players:
+            ps.score = 0
+        game.emit(batch, "scores_reset", by=ctx["source"])
 
 
 @dataclass(frozen=True)
@@ -185,9 +257,8 @@ class DamageAll:
         from ..engine import _faint
         hit = []
         for p, d in _all_demons(game, ctx):
-            barrier = game.barrier_of(d)
-            if barrier is not None and barrier == self.attribute:
-                game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
+            if self.attribute in game.barriers_of(d):
+                game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=self.attribute)
                 continue
             d.damage += self.amount
             game.emit(batch, "damage_dealt", player=p, demon=d.uid, amount=self.amount,
@@ -313,9 +384,8 @@ class FaintTarget:
     def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
         from ..engine import _faint
         controller, d = _target(game, ctx)
-        barrier = game.barrier_of(d)
-        if barrier is not None and barrier == self.attribute:
-            game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
+        if self.attribute in game.barriers_of(d):
+            game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=self.attribute)
             return
         game.emit(batch, "effect_faint", demon=d.uid, by=ctx["source"], attribute=self.attribute)
         _faint(game, batch, controller, d, ctx["player"] if self.score and ctx["player"] != controller else None)
@@ -549,9 +619,8 @@ class SleepAll:
     def run(self, game: Game, batch: list[dict], ctx: dict):
         p = ctx["target_player"]
         for d in game.state.players[p].demons():
-            barrier = game.barrier_of(d)
-            if ctx["source_kind"] == "magic" and barrier is not None and barrier == ctx["attribute"]:
-                game.emit(batch, "magic_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
+            if ctx["source_kind"] == "magic" and ctx["attribute"] in game.barriers_of(d):
+                game.emit(batch, "magic_nullified", demon=d.uid, by=ctx["source"], barrier=ctx["attribute"])
                 continue        # 有同屬性結界的仲魔不受這個魔法影響(官方 Q&A)
             if d.status != "asleep":
                 d.status = "asleep"
@@ -572,9 +641,8 @@ class FaintAll:
         from ..engine import _faint
         p = ctx["target_player"] if self.who == "target_player" else ctx["player"]
         for d in list(game.state.players[p].demons()):
-            barrier = game.barrier_of(d)
-            if barrier is not None and barrier == self.attribute:
-                game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=barrier)
+            if self.attribute in game.barriers_of(d):
+                game.emit(batch, "damage_nullified", demon=d.uid, by=ctx["source"], barrier=self.attribute)
                 continue
             game.emit(batch, "effect_faint", demon=d.uid, by=ctx["source"], attribute=self.attribute)
             _faint(game, batch, p, d, None)
@@ -656,6 +724,36 @@ class DiscardDraw:
 
 
 @dataclass(frozen=True)
+class DiscardAnyDraw:
+    """使用者從手牌捨任意張(至少 1 張,Inferred),再抽同樣的張數。"""
+
+    def check(self, game: Game, ctx: dict) -> None:
+        if not _hand_others(game, ctx, ctx["player"]):
+            raise IllegalCommand("spell.no_effect", "沒有手牌可以捨", reason="no_hand")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict):
+        if "discard" not in ctx:
+            hand = _hand_others(game, ctx, ctx["player"])
+            return _ask(ctx, "discard", "cards", ctx["player"], "discard", zone="hand",
+                        candidates=hand, min=1, max=len(hand))
+        _discard(game, batch, ctx["player"], ctx["discard"])
+        return Draw(len(ctx["discard"])).run(game, batch, ctx)
+
+
+@dataclass(frozen=True)
+class RandomDiscard:
+    """捨 target_player 的 1 張手牌,使用者不看手牌選 = 由對局的亂數決定(Inferred)。"""
+
+    def check(self, game: Game, ctx: dict) -> None:
+        if not _hand_others(game, ctx, ctx["target_player"]):
+            raise IllegalCommand("spell.no_effect", "該魔力戰士沒有手牌", reason="player_no_hand")
+
+    def run(self, game: Game, batch: list[dict], ctx: dict) -> None:
+        p = ctx["target_player"]
+        _discard(game, batch, p, [game.rng.choice(_hand_others(game, ctx, p))])
+
+
+@dataclass(frozen=True)
 class DiscardForDamage:
     """使用者從手牌捨任意張(至少 1 張),對目標造成 張數 × mult 的無屬性傷害。"""
     mult: int = 10
@@ -705,14 +803,16 @@ class RevealHand:
 
 @dataclass(frozen=True)
 class Retrieve:
-    """使用者從自己的墓地選 min–max 張符合條件的卡加入手牌。type:卡的類型;race:種族(完全相符)。"""
+    """使用者從自己的墓地選 1–max 張符合條件的卡加入手牌。type:卡的類型;race:種族(完全相符);attribute:屬性。"""
     type: str
     max: int = 1
     race: str | None = None
+    attribute: str | None = None
 
     def _cands(self, game: Game, ctx: dict) -> list[int]:
         return [u for u in game.state.players[ctx["player"]].trash
-                if game.card(u).type == self.type and (self.race is None or game.card(u).race == self.race)]
+                if game.card(u).type == self.type and (self.race is None or game.card(u).race == self.race)
+                and (self.attribute is None or game.card(u).attribute == self.attribute)]
 
     def check(self, game: Game, ctx: dict) -> None:
         if not self._cands(game, ctx):
@@ -859,15 +959,19 @@ def _place(ps, d, zone: str) -> None:
 @dataclass(frozen=True)
 class Negotiate:
     """【交渉】把目標(對手的仲魔)移到使用者的場上,狀態、傷害、魔裝都保留;放在使用者選的空位。
-    使用者場上已有 3 隻仲魔時不能使用。"""
+    使用者場上已有 3 隻仲魔時不能使用。max_score:只能選目前得點(調和的看合計)在這個數字以下的仲魔。"""
+    max_score: int | None = None
 
     def check(self, game: Game, ctx: dict) -> None:
         from ..state import FIELD_LIMIT
-        controller, _ = _target(game, ctx)
+        controller, d = _target(game, ctx)
         if controller == ctx["player"]:
             raise IllegalCommand("target.invalid", "交涉的對象必須是對手的仲魔", reason="negotiate_opponent")
         if len(game.state.players[ctx["player"]].demons()) >= FIELD_LIMIT:
             raise IllegalCommand("negotiate.field_full", "自己場上要在 2 隻以下才能交涉")
+        if self.max_score is not None and game.score_of(d) > self.max_score:
+            raise IllegalCommand("spell.no_effect", f"沒有得點 {self.max_score} 以下的仲魔",
+                                 {"max": self.max_score}, reason="no_low_score")
 
     def run(self, game: Game, batch: list[dict], ctx: dict):
         controller, d = _target(game, ctx)
@@ -891,7 +995,10 @@ class Negotiate:
 @dataclass(frozen=True)
 class Fusion:
     """【合体】把自己場上 2–3 隻仲魔送進墓地(不給得點),從手牌免費叫出一隻
-    召喚費用(不分顏色的總數)≤「送墓仲魔的召喚費用合計(調和的只算一隻)+ 隻數」的仲魔。"""
+    召喚費用(不分顏色的總數)≤「送墓仲魔的召喚費用合計(調和的只算一隻)+ 隻數」的仲魔。
+    sizes:可以送墓的隻數;any_cost:不限制叫出的仲魔的召喚費用(合体事故)。"""
+    sizes: tuple = (2, 3)
+    any_cost: bool = False
 
     def _budget(self, game: Game, demons) -> int:
         return sum(game.face(d).cost.total for d in demons) + len(demons)
@@ -899,7 +1006,7 @@ class Fusion:
     def _eligible(self, game: Game, ctx: dict, demons) -> list[int]:
         budget = self._budget(game, demons)
         return [u for u in game.state.players[ctx["player"]].hand
-                if game.card(u).type == "demon" and game.card(u).cost.total <= budget]
+                if game.card(u).type == "demon" and (self.any_cost or game.card(u).cost.total <= budget)]
 
     def check(self, game: Game, ctx: dict) -> None:
         mine = game.state.players[ctx["player"]].demons()
@@ -914,13 +1021,13 @@ class Fusion:
         mine = ps.demons()
         if "materials" not in ctx:
             from itertools import combinations
-            combos = [[d.uid for d in c] for k in (2, 3) for c in combinations(mine, k)
+            combos = [[d.uid for d in c] for k in self.sizes for c in combinations(mine, k)
                       if self._eligible(game, ctx, c)]
             if not combos:
                 raise IllegalCommand("spell.no_effect", "沒有可以合體的組合", reason="no_fusion")
             # 空的組合 = 不合體(合體被封魔回應之後也可以放棄,官方 Q&A)
             return _ask(ctx, "materials", "cards", ctx["player"], "fusion_materials", zone="field",
-                        candidates=[d.uid for d in mine], min=0, max=min(3, len(mine)), combos=[[]] + combos)
+                        candidates=[d.uid for d in mine], min=0, max=min(max(self.sizes), len(mine)), combos=[[]] + combos)
         if not ctx["materials"]:
             return None
         chosen = [d for d in mine if d.uid in ctx["materials"]]
@@ -1151,7 +1258,7 @@ class DiceSleep:
     faces: tuple
 
     def usable(self, game: Game, me, other, role: str) -> bool:
-        return role == "attack" and other is not None and game.barrier_of(other) != game.attribute_of(me)
+        return role == "attack" and other is not None and game.attribute_of(me) not in game.barriers_of(other)
 
     def apply(self, game: Game, batch: list[dict], player: int, me, other, frame: dict) -> None:
         if game.roll(batch, player, me.uid) in self.faces and other.status != "asleep":

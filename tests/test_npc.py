@@ -216,3 +216,43 @@ def test_npc_can_weigh_smoke_bomb_after_damage(board):
         assert board.st == before and cmd["type"] == "choose"
         board.choose(use=False)
     assert "counter" in asked
+
+
+def test_evaluate_counts_low_decks(board):
+    """牌堆越接近抽完,該方的評估越低;還多的時候不影響。"""
+    full = evaluate(board.g, 0)
+    del board.p(0).deck[12:]
+    assert evaluate(board.g, 0) == full
+    values = []
+    for n in (9, 5, 1, 0):
+        del board.p(0).deck[n:]
+        values.append(evaluate(board.g, 0))
+    assert full > values[0] > values[1] > values[2] > values[3] > -WIN / 2
+    assert values[2] - values[3] > values[1] - values[2]                # 抽光:下次抽牌就輸,另外扣大分
+    mine = evaluate(board.g, 0)
+    del board.p(1).deck[3:]
+    assert evaluate(board.g, 0) > mine                                  # 對手的牌堆少:對自己有利
+
+
+def blizzard(board, deck, target, **kw):
+    """NPC(玩家 0)的ルシファーフロスト已經宣告魔法,回傳 NPC 選的張數。"""
+    board.demon(0, "SD-000")
+    foe = board.demon(1, target, **kw)
+    board.demon(1, MIZUCHI, "bench")
+    del board.p(0).deck[deck:]
+    board.mana(0, *([RED] * 3))
+    board.do(type="use_magic", demon=board.p(0).battle.uid, target=foe.uid)
+    return npc(board)["count"]
+
+
+def test_npc_does_not_mill_itself_out(board):
+    assert blizzard(board, 5, SEKIRYU) < 5                              # HP 50:打得倒,但下次抽牌就輸
+
+
+def test_npc_mills_itself_out_to_win(board):
+    board.p(0).score = 16
+    assert blizzard(board, 5, SEKIRYU) == 5                             # 得點 4:當場獲勝
+
+
+def test_npc_hell_blizzard_uses_just_enough(board):
+    assert blizzard(board, 20, MIZUCHI) == 2                            # HP 20:捨 2 張就夠

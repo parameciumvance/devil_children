@@ -31,7 +31,7 @@ def _demon(game: Game, d: Demon) -> dict:
         "hp": game.hp_of(d),
         "score": game.score_of(d),
         "attribute": game.attribute_of(d),
-        "barrier": game.barrier_of(d),
+        "barriers": sorted(game.barriers_of(d)),
         "owner": game.owner(d.uid),
         "temp": d.temp,
         "finisher": game.face(d).id in FINISHERS,

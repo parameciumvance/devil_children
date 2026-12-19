@@ -71,8 +71,8 @@ def test_magic_from_top_card(board, frost_on_top):
 def test_barrier_from_top_card(board, mokoi_on_top):
     plain = variant(board, "T-MOKOI-PLAIN", MIZUCHI, MOKOI)             # 沒有結界的モコイ
     d = stacked(board, 0, plain, MOKOI) if mokoi_on_top else stacked(board, 0, MOKOI, plain)
-    assert board.g.barrier_of(d) == ("wind" if mokoi_on_top else None)
-    assert snapshot(board.g, 0)["players"][0]["battle"]["barrier"] == ("wind" if mokoi_on_top else None)
+    assert board.g.barriers_of(d) == ({"wind"} if mokoi_on_top else set())
+    assert snapshot(board.g, 0)["players"][0]["battle"]["barriers"] == (["wind"] if mokoi_on_top else [])
 
 
 @pytest.mark.parametrize("ankou_on_top", [True, False])

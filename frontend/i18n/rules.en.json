@@ -9,7 +9,7 @@
    {"list": [
     "Defeat an opposing Demon: you score that Demon's points.",
     "Attack when the opponent has no Demons: you score the points of your attacking Demon.",
-    "A player who must draw at the start of a turn with an empty Deck loses."
+    "A player who must draw at the start of a turn with an empty Deck loses. If an effect empties a Deck, its owner does not lose at once, only when they must draw."
    ]},
    {"note": "Nobody scores when your own card effect makes your own Demon faint. Points from a battle only decide the game after the Seal timing that follows the battle. If both players reach 20 points at the same time, the player whose turn it is wins. Failing to draw for a card effect does not make you lose."}
   ]},
@@ -73,7 +73,7 @@
     "Harmonize: stack a Demon with the same name from your hand to make it stronger (see “Harmonize, Fusion and Negotiation”).",
     "Swap: switch the Demons in the Battle Circle and on the Bench, or move one to an empty spot. This is free and unlimited.",
     "Cast a Spell: pay its cost and resolve its effect.",
-    "Use an Equip: pay its cost and attach it to a Demon on the field.",
+    "Use an Equip: pay its cost and attach it to a Demon on the field. An Equip that names an attribute can only go on a Demon of that attribute.",
     "Use Magic: pay the Magic's cost and tap the Untapped Demon using it.",
     "Set a Seal: put it face-down in the Seal area (see “Seals”)."
    ]},

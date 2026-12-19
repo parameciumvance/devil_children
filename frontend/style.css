@@ -362,7 +362,7 @@ body:has(#game.narrow) #pick-banner { padding: 6px 10px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { #board.picking .targetable, #board.picking .demon.targetable .art > .card { animation: none; } }
 
 /* 等待中的選擇:盤面下方置中的面板 */
-#prompt {
+#prompt { max-height: calc(100vh - 24px); overflow-y: auto;
   position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: min(900px, 92vw);
   padding: 10px 14px; border-radius: 10px; background: #1d2433; color: #fff; border: 2px solid #f0b429;
