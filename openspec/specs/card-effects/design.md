@@ -85,10 +85,14 @@ src/devil/engine/effects/
     - `Mill(count)` / `MillForDamage(attribute)`:從牌堆上方捨牌,發 `deck_discarded {player, cards, by}`,牌堆不足捨到空為止,變空不當場判負。`MillForDamage` 先以 `pending.kind: count` 問張數。
     - `GainScore`、`ResetScores`(`scores_reset {by}`)、`DiscardAnyDraw`、`RandomDiscard`(伺服器亂數);`Draw(both)`、`Retrieve(attribute)`、`Negotiate(max_score)`、`Fusion(sizes, any_cost)` 是既有節點的新參數。
     - 魔裝:`EQUIP_ATTRIBUTE` 登記只能裝給哪個屬性的仲魔(`fits_equip`),`EQUIP_BARRIERS` 登記魔裝給的結界。依效果文登記,不從卡面的屬性圖示推;測試檢查兩者相符。
+- 真王封印第二批(change `maohfuin-batch-b`):
+    - 登記表:`RANK_UP`(升階卡 → 要的日文卡名)、`ENTER_DRAW`(召喚與調和時抽牌;ネクロマ、合體、升階叫出時不抽)、`TURN_DRAW`(回合開始多抽)、`SALVAGE`(離場時可捨 1 張手牌把它收回)。流程在引擎,見 game-engine design。
+    - `PeekDeck`:看牌堆上方,`deck_peeked {player, to, cards, card_ids}` 只有使用者看得到內容;重排以 `pending.kind: order` 回答(第一個在最上面),SC-022 以 `option`(`trash` / `keep`)。`RevealTop`:公開牌堆最上面,是魔源就加入手牌(`deck_revealed` 的 `taken`)。`ExtraSource`:這回合多放 1 張魔源。
+    - `MillForDamage` 改成每次捨完再問要追加幾張(`reason: mill_more`,0 = 停止),最後以合計張數造成一次傷害。
 
 ## 尚未支援
 
-已收錄的 267 張(FD-001–163、FC-001–042、真王封印第一批 62 張)全部已登記;`tests/test_api.py` 檢查每一張的 `implemented`。真王封印其餘 42 張還沒有收錄(見 card-data design)。
+已收錄的 286 張(FD-001–163、FC-001–042、真王封印第一、二批 81 張)全部已登記;`tests/test_api.py` 檢查每一張的 `implemented`。真王封印其餘 23 張還沒有收錄(見 card-data design)。
 
 ## 行為決定與理由
 
@@ -145,3 +149,8 @@ src/devil/engine/effects/
 | 雪のカンザシ、フロスト人形、吹雪のオーラ由裝著它的仲魔的控制者使用 | Confirmed(使用者 2026-12-19) | 比照マジックの御香 |
 | ラグナロク的 20 點是「獲得」,不是設成 20 | Confirmed(使用者 2026-12-19) | 卡面用語 |
 | 吹雪のオーラ「手札を見ないで選べる」由伺服器隨機決定,不做選擇畫面 | Inferred(agent 2026-12-19) | 從蓋著的手牌選,和隨機等價 |
+| ラセツ、ラセツオー、ビビサナ只在召喚或調和時抽;アスモデウス、ダイアナ的多抽會累加;ガネーシャ手牌是空的或被魔除けのお札擋下時不能用;ユグドラシル、ヴァンオー翻到魔源一定要拿;看牌堆可以指定自己 | Verified(官方 Q&A 2001–2002) | 原文出處見歸檔的 change `maohfuin-batch-b` design |
+| ルシファーフロスト可以一邊看一邊捨,不用先宣告張數 | Verified(官方 Q&A) | 取代第一批的「先選張數」 |
+| ガネーシャ由當時的控制者決定、捨控制者的手牌,卡回所有者的手牌;調和的只有最上面那張回去 | Confirmed(使用者 2026-12-19) | 卡面把「自分」和「所有者」分開寫 |
+| 「めくって見る」只有使用者看到內容 | Confirmed(使用者 2026-12-19) | 要公開時卡面會寫「全部のマスターに見せる」 |
+| 看或翻牌堆:牌堆是空的時不能使用;不到 3 張時看剩下的全部 | Confirmed(使用者 2026-12-19) | 與「沒有東西可作用」一致 |

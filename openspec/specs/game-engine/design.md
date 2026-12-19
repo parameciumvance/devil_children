@@ -30,26 +30,33 @@
 | `end_turn` | | 不攻擊,結束回合 |
 | `cast_spell` | `card`, `target?`, `target_player?`, `attack_target?`, `payment?` | 使用降魔;目標欄位依效果的目標範圍(見 card-effects design),`attack_target` 只用於發動攻擊的降魔 |
 | `use_magic` | `demon`, `equip?`, `target?`, `target_player?`, `payment?` | 使用仲魔的魔法;只能對自己的魔法可省略 `target`。帶 `equip`(仲魔身上的魔裝 uid)時改用那張魔裝給的橫置效果 |
-| `choose` | 依 pending 的種類:`cards` / `count` / `target` / `zone` / `use`(+ 目標欄位) | 回答等待中的選擇;由被問的玩家送出 |
+| `choose` | 依 pending 的種類:`cards` / `order` / `count` / `target` / `zone` / `use`(+ 目標欄位) | 回答等待中的選擇;由被問的玩家送出 |
+| `rank_up` | `card`, `target` | 階級提升:以手牌的卡取代自己場上指定卡名的仲魔 |
+| `draw_mana` | `source` | 先把付完會回手牌的魔源(天然石)收回手牌,魔力池加白 2 |
 
 `card` / `target` / `payment` / `sacrifice` 都是 uid。
 
 ### 付費
 
 - 寶石先付自己顏色的費用,剩下的付白;金幣只能付白,一張最多 3 點。
+- 每張魔源的產出登記在 `payment.SOURCES`:(紅、藍、白)→(種類、付完的去處);去處是下魔力場、墓地或手牌(change `maohfuin-batch-b`,取代原本寫死的紅、藍、金幣)。有色費用只能由該色付,其餘的有色與白一起付白。下面以寶石與金幣說明的規則,對只有舊魔源的付費結果不變(`tests/test_payment_kinds.py` 保留舊算法逐一比對);有新魔源時自動挑選依序求:送進墓地最少、回手牌最少、寶石最少、浪費最少。
 - 指定 `payment` 時要「剛好足夠」:付得起,且拿掉任一張就付不起(`payment.insufficient` / `payment.excess`)。這讓「多的作廢」只發生在金幣面額大於剩下白色費用時,而不是玩家點錯。
 - 省略 `payment` 時自動挑選:先用對應顏色的寶石付紅、藍;剩下的寶石夠付白就只用寶石(留下較多的顏色優先用,同樣多時用紅),不用金幣;不夠時金幣用最少張數,寶石只補金幣付不完的部分。結果一定通過指定 `payment` 時的檢查(change `fix-auto-payment`,2026-12-13;之前用到金幣時會多付寶石,窮舉 5163 種付得起的組合中有 1388 種)。寶石夠付時改用金幣、把寶石留下是合法的,但自動挑選不會這樣做,由玩家在選單換支付方式。
 - `payment_options(game, player, cost)` 列出所有合法付法(change `choose-payment`):紅、藍色費用一定用對應顏色的寶石;金幣張數從最少到 `ceil(白 / 3)`,每個張數的付白寶石剛好補到 `白 − 3 × 金幣`,紅藍的分配全部列出。每種取上魔力場順序的前幾張;自動挑選的結果排第一,其餘依金幣少到多、紅寶石多到少。窮舉測試確認與「以 `payment` 指定會被接受的種類組合」完全一致。
 - 付費的金幣讓降魔可用(キャッシュバンク):`_cast_payment` 依支付方式的順序找第一種讓效果可用的;不是自動挑選那一種時,`legal_commands` 的指令帶 `payment`。
-- 魔力池(`PlayerState.pool = {red, blue}`,魔法得到的魔力):付費時先抵(`after_pool`:紅抵紅、藍抵藍,剩下的抵白),抵完還有費用才用魔源;魔力池夠付時不能再指定魔源(`payment.excess`)。付了不是 0 的費用之後整個清空(`clear_pool`,發 `mana_pool_cleared {player, red, blue, reason: cost}`),費用是 0 的行動(合體、沒有費用的魔法)不清。放置封魔不能用魔力池付,放了之後清空;回合結束時雙方都清空(`reason: turn_end`)。`pay(game, batch, player, cost, payment)` 是唯一的付費入口。
+- 魔力池(`PlayerState.pool = {red, blue, white}`,魔法與 `draw_mana` 得到的魔力;白只能付白):付費時先抵(`after_pool`:紅抵紅、藍抵藍,剩下的抵白),抵完還有費用才用魔源;魔力池夠付時不能再指定魔源(`payment.excess`)。付了不是 0 的費用之後整個清空(`clear_pool`,發 `mana_pool_cleared {player, red, blue, reason: cost}`),費用是 0 的行動(合體、沒有費用的魔法)不清。放置封魔不能用魔力池付,放了之後清空;回合結束時雙方都清空(`reason: turn_end`)。`pay(game, batch, player, cost, payment)` 是唯一的付費入口。
 
 ### 回合流程
 
 - 回合開始除了回合開始時的效果要問的選擇(目前只有セイレーン)以外全自動(說明書四步驟 + 抽牌);牌堆抽完時該玩家敗北。之後進入回合進行(`main`),攻擊後戰鬥立即結算,接著回合結束並自動開始對手的回合。
 - 先攻首回合:不抽牌;進入回合進行時手牌沒有魔源就自動結束回合;有魔源時,在放置魔源之前,除 `place_source` 以外的指令一律 `first_turn.source_first`(包含 `end_turn`)。
 - 指令檢查順序:`game.over` → `command.player` → 有 pending 時(`turn.not_yours` → `pending.required` → 回答的驗證 `choice.invalid`)/ 沒有 pending 時(`turn.not_yours` → `pending.none` → 未知指令 `command.unknown` → `first_turn.source_first` → 各行動自己的檢查)。
-- 回合開始的順序:魔源回上魔力場 → 橫置轉正位(帶パララマ的不轉)→ 沉睡轉橫置 → 回合玩家場上仲魔的「回合開始時」效果(`TURN_START`:アンクー、セイレーン)→ 抽牌。有這類仲魔時 `_start_turn` 推上 `turn_start` 框架(`todo` 是還沒處理的仲魔),逐隻處理、可以停在 pending,全部處理完才 `_begin_main`(抽牌與先攻首回合的判斷);這裡不開封魔的回應時機。
+- 回合開始的順序:魔源回上魔力場 → 橫置轉正位(帶パララマ的不轉)→ 沉睡轉橫置 → 回合玩家場上仲魔的「回合開始時」效果(`TURN_START`:アンクー、セイレーン)→ 抽牌。有這類仲魔時 `_start_turn` 推上 `turn_start` 框架(`todo` 是還沒處理的仲魔),逐隻處理、可以停在 pending,全部處理完才 `_begin_main`(抽牌、`TURN_DRAW` 的多抽與先攻首回合的判斷);這裡不開封魔的回應時機。
 - 回合結束(`_end_turn`):`turn_ended` → 清除 `lands` 與所有仲魔的 `mods`(有清到東西時 `effects_expired`)、清空雙方的魔力池 → `temp` 的仲魔送墓地(`demon_trashed`,`reason: temp`)、傷害 ≥ HP 的仲魔氣絕(不給得點)→ 開始對手的回合。
+- 對手的回合由 `next_turn` 框架開始:離場的詢問(下一條)處理完才換人。
+- 離場時的詢問(`SALVAGE`,ガネーシャ):`_leave` 先照常送墓(得點照算)並排進 `GameState.departed`,`_run` 在沒有等待中的選擇時先處理它,所以全體傷害等會先把整個效果做完再問。對局已分勝負、或戰鬥中有人得點已達 20(勝負先不判)時不問;スモークボム回溯時連同盤面還原。
+- 階級提升(`_rank_up`):沿用出牌的框架與 `summon` 回應時機。不付費;升階前的仲魔整疊與魔裝送墓(`TrashSummoned` 也處理被擋下的情形),新的仲魔直立出場並抽 1 張。能升階的卡與要的卡名登記在 `RANK_UP`,完全相符比對。
+- 多放的魔源:`GameState.extra_sources` 記這回合還能多放幾張マグネタイト或魔石,放這類魔源時先用它,一般的 1 張留給其他魔源;回合結束歸零。
 
 ### 降魔
 
@@ -102,7 +109,7 @@ choose --> 驗證回答 --> 寫進最上面框架的 ctx[key] 或 answer --> _ru
 
 ### 尚未支援
 
-FD-001–163、FC-001–042 的效果都已登記。沒有登記效果的降魔與魔法(之後收錄的卡)回 `effect.unsupported`。
+已收錄的卡效果都已登記。沒有登記效果的降魔與魔法(之後收錄的卡)回 `effect.unsupported`。
 
 ## 行為決定與理由
 
@@ -150,6 +157,13 @@ FD-001–163、FC-001–042 的效果都已登記。沒有登記效果的降魔�
 | 回合開始時的效果可以停下來問控制者,問完才抽牌 | Inferred(agent 2026-12-09) | セイレーン「取る数は1つでも良い」需要選擇;卡面寫「ターンの初めに」 |
 | 限定屬性的魔裝裝給不合的仲魔時拋 `equip.attribute`;合法指令與改裝候選都先排除 | Project Decision(使用者 2026-12-19 核准提案) | 卡面「Xの仲魔に魔装する」 |
 | 牌堆被捨光不當場判負,下次要抽牌時才判 | Project Decision(使用者 2026-12-19 核准提案) | 與既有的抽牌判負規則一致 |
+| 階級提升不付費、一回合可連續、橫置與沉睡也可以、升階後直立且傷害與魔裝消失、調和的整疊送墓只抽 1 張、對手在出牌的時機回應 | Verified(官方 Q&A 2001–2002) | 原文出處見歸檔的 change `maohfuin-batch-b` design |
+| 升階後的位置:交戰區與備戰區有空位的都可以選;只有一區可放時不問 | Confirmed(使用者 2026-12-19) | 與合體一致;另一種解讀是留在原位 |
+| 升階被魔除けのお札擋下:只有手牌那張進墓地,原本的仲魔留在場上,不抽牌 | Confirmed(使用者 2026-12-19) | 比照調和的裁定 |
+| 回合開始多抽時,一般的 1 張抽得到就不判負,多抽的抽到空為止 | Confirmed(使用者 2026-12-19) | 與效果抽牌一致 |
+| 天然石可以先收回得白 2,再放、再收回,合計白 4 | Verified(官方 Q&A) | 付費時才動用做不到,所以有 `draw_mana` |
+| 付費的自動挑選把「回手牌」排在「送進墓地」之後考慮 | Project Decision(使用者 2026-12-19 核准提案) | 天然石收回後還能再放,損失比水晶與金幣小 |
+| 戰鬥中得點已達 20 時不問ガネーシャ | Inferred(agent 2026-12-19) | 只有スモークボム能改變結果,而它連離場也一起還原 |
 
 ## 操作提示(`hints.py`,change `action-hints`)
 
