@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from conftest import BLUE, RED
+from conftest import BLUE, COIN, RED
 
 from devil.cards import load_cards
 from devil.engine import awaited_player, legal_commands, new_game, submit
@@ -93,6 +93,35 @@ def test_does_not_hand_over_the_win_when_loss_is_certain(board):
     board.demon(0, BYAKKO, damage=20)
     board.demon(1, HOUOU)
     board.p(1).score = 20 - load_cards()[BYAKKO].score
+    assert npc(board)["type"] == "end_turn"
+
+
+PHANTOM = "FC-016"      # 費用 紅 2
+GHOUL = "FC-014"        # 熱 10/20 【結界風】
+JUNKIES = "FC-028"      # 降魔,費用 藍 1 白 1
+
+
+def card_of(board, cmd):
+    return board.g.cards[cmd["card"]].card_id
+
+
+def test_places_the_gem_color_the_hand_needs(board):
+    board.mana(0, BLUE, BLUE)
+    board.hand(0, PHANTOM), board.hand(0, BLUE), board.hand(0, RED)
+    cmd = npc(board)
+    assert cmd["type"] == "place_source" and card_of(board, cmd) == RED
+
+
+def test_places_coin_last(board):
+    board.hand(0, COIN), board.hand(0, BLUE), board.hand(0, JUNKIES)
+    cmd = npc(board)
+    assert cmd["type"] == "place_source" and card_of(board, cmd) == BLUE
+
+
+def test_ends_turn_when_attack_has_no_effect(board):
+    """攻擊被【結界風】擋下、橫置的仲魔也不反擊:攻擊與結束回合推演同分,不出手。"""
+    board.demon(0, BYAKKO)
+    board.demon(1, GHOUL, status=TAPPED)
     assert npc(board)["type"] == "end_turn"
 
 

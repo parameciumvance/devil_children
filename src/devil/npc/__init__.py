@@ -10,6 +10,7 @@ from __future__ import annotations
 import random
 
 from ..engine import Game, awaited_player, legal_commands
+from ..engine.payment import COIN, RED, source_kind
 from .evaluate import WIN, evaluate
 from .simulate import apply, clone
 
@@ -33,22 +34,60 @@ def choose_command(game: Game, me: int, rng: random.Random | None = None) -> dic
     if game.state.pending is not None:
         if game.state.pending.get("reason") == "mulligan":          # 起手沒有魔源:一律重抽
             return next(c for c in legal if c["option"] == "redraw")
-        return max(legal, key=lambda c: _value(game, me, c, rng))
+        return _pick(game, me, [(_value(game, me, c, rng), c) for c in legal], rng)[1]
     ends = [c for c in legal if c["type"] in TERMINAL]
     others = [c for c in legal if c["type"] not in TERMINAL][:OPTION_CAP]
     if not ends:                                    # 先攻首回合:只能放置魔源
-        return max(others, key=lambda c: _value(game, me, c, rng))
-    best_end = max(ends, key=lambda c: _value(game, me, c, rng))
+        return _pick(game, me, [(_value(game, me, c, rng), c) for c in others], rng)[1]
+    base, best_end = _pick(game, me, [(_value(game, me, c, rng), c) for c in ends], rng)
     if not others:
         return best_end
-    base = _value(game, me, best_end, rng)
-    scored = [(_value(game, me, c, rng), i, c) for i, c in enumerate(others)]
-    value, _, best = max(scored, key=lambda t: (t[0], -t[1]))
+    value, best = _pick(game, me, [(_value(game, me, c, rng), c) for c in others], rng)
     if value > base + EPS:
         return best
     if base <= -WIN * LATER ** 2:                   # 怎麼做都輸(不論遠近):不放棄,照常出牌
         return _keep_playing(game, me, others, rng) or best_end
     return best_end
+
+
+def _pick(game: Game, me: int, scored: list[tuple[float, dict]], rng: random.Random) -> tuple[float, dict]:
+    """取推演值最大的 (值, 指令)。同分時不依清單順序:先比執行後立刻的盤面評估,
+    再比偏好(結束回合優先於攻擊;放置魔源見 _source_preference)。"""
+    top = max(round(v, 6) for v, _ in scored)
+    tied = [(v, c) for v, c in scored if round(v, 6) == top]
+    if len(tied) == 1:
+        return tied[0]
+    return max(tied, key=lambda t: (_immediate(game, me, t[1], rng), _preference(game, me, t[1])))
+
+
+def _immediate(game: Game, me: int, cmd: dict, rng: random.Random) -> float:
+    """執行 cmd、途中的選擇以預設答法答完之後的盤面評估(不推演之後的回合)。"""
+    sim = clone(game, rng)
+    apply(sim, cmd)
+    _resolve(sim, me, depth=0)
+    return round(evaluate(sim, me), 6)
+
+
+def _preference(game: Game, me: int, cmd: dict) -> tuple:
+    if cmd["type"] == "end_turn":
+        return (1,)
+    if cmd["type"] == "place_source":
+        return (0,) + _source_preference(game, me, cmd["card"])
+    return (0,)
+
+
+def _source_preference(game: Game, me: int, uid: int) -> tuple:
+    """放哪一張魔源:寶石優先於金幣(金幣只能付一次);寶石之間先放手牌缺得多的顏色,一樣時紅。
+    缺 = 手牌中魔源以外的卡最大的該色費用 − 魔力場的該色寶石數。"""
+    kind = source_kind(game.card(uid))
+    if kind == COIN:
+        return (0, 0, 0)
+    ps = game.state.players[me]
+    costs = [game.card(u).cost for u in ps.hand if game.card(u).type != "source"]
+    have = [source_kind(game.card(u)) for u in ps.mana_up + ps.mana_down]
+    need = max((c.red if kind == RED else c.blue for c in costs), default=0)
+    short = max(0, need - have.count(kind))
+    return (1, short, 1 if kind == RED else 0)
 
 
 def _keep_playing(game: Game, me: int, others: list[dict], rng: random.Random) -> dict | None:
