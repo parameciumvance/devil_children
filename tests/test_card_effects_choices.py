@@ -370,7 +370,7 @@ def test_land(board, card_id, attribute, demon, barrier):
     _, ev = cast(board, card_id)
     assert {"type": "land_set", "attribute": attribute, "by": _} in ev
     assert board.g.attack_of(mine) == base + 20 and board.g.attack_of(other) == 50
-    assert board.g.barrier_of(wall) is None
+    assert board.g.barriers_of(wall) == frozenset()
     late = board.demon(0, demon, "bench")                               # 之後出場的同屬性仲魔也 +20
     assert board.g.attack_of(late) == base + 20
     ev = board.do(type="attack")

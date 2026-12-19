@@ -13,12 +13,12 @@ def test_demon_stats_include_equip(board):
     assert view["attack"] == 30 and view["hp"] == 50 and view["score"] == 2
     assert [e["card"] for e in view["equips"]] == ["FD-147"]
     assert view["cards"] == ["FD-053"] and view["damage"] == 10 and view["status"] == TAPPED
-    assert view["attribute"] == "water" and view["barrier"] is None
+    assert view["attribute"] == "water" and view["barriers"] == []
 
 
 def test_barrier_in_view(board):
     board.demon(1, "FD-042")
-    assert snapshot(board.g, 0)["players"][1]["battle"]["barrier"] == "heat"
+    assert snapshot(board.g, 0)["players"][1]["battle"]["barriers"] == ["heat"]
 
 
 def test_first_turn_legal_only_place_source(decks):

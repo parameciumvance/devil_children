@@ -200,3 +200,59 @@ def test_npc_beats_random_player(decks):
             submit(g, cmd)
         wins += g.state.winner == 0
     assert wins >= 14
+
+
+def test_npc_can_weigh_smoke_bomb_after_damage(board):
+    """反擊之前、戰鬥之後被問要不要翻開スモークボム:試跑的複本也要能把盤面還原(曾因複本沒有戰鬥前的盤面而出錯)。"""
+    board.seal(1, "FD-160")
+    board.demon(0, "FD-053")
+    board.demon(1, "FD-053", extra=2)
+    board.do(type="attack")
+    asked = []
+    while board.pending is not None and board.pending["player"] == 1 and len(asked) < 5:
+        asked.append(board.pending["trigger"])
+        before = copy.deepcopy(board.st)
+        cmd = choose_command(board.g, 1, random.Random(0))
+        assert board.st == before and cmd["type"] == "choose"
+        board.choose(use=False)
+    assert "counter" in asked
+
+
+def test_evaluate_counts_low_decks(board):
+    """牌堆越接近抽完,該方的評估越低;還多的時候不影響。"""
+    full = evaluate(board.g, 0)
+    del board.p(0).deck[12:]
+    assert evaluate(board.g, 0) == full
+    values = []
+    for n in (9, 5, 1, 0):
+        del board.p(0).deck[n:]
+        values.append(evaluate(board.g, 0))
+    assert full > values[0] > values[1] > values[2] > values[3] > -WIN / 2
+    assert values[2] - values[3] > values[1] - values[2]                # 抽光:下次抽牌就輸,另外扣大分
+    mine = evaluate(board.g, 0)
+    del board.p(1).deck[3:]
+    assert evaluate(board.g, 0) > mine                                  # 對手的牌堆少:對自己有利
+
+
+def blizzard(board, deck, target, **kw):
+    """NPC(玩家 0)的ルシファーフロスト已經宣告魔法,回傳 NPC 選的張數。"""
+    board.demon(0, "SD-000")
+    foe = board.demon(1, target, **kw)
+    board.demon(1, MIZUCHI, "bench")
+    del board.p(0).deck[deck:]
+    board.mana(0, *([RED] * 3))
+    board.do(type="use_magic", demon=board.p(0).battle.uid, target=foe.uid)
+    return npc(board)["count"]
+
+
+def test_npc_does_not_mill_itself_out(board):
+    assert blizzard(board, 5, SEKIRYU) < 5                              # HP 50:打得倒,但下次抽牌就輸
+
+
+def test_npc_mills_itself_out_to_win(board):
+    board.p(0).score = 16
+    assert blizzard(board, 5, SEKIRYU) == 5                             # 得點 4:當場獲勝
+
+
+def test_npc_hell_blizzard_uses_just_enough(board):
+    assert blizzard(board, 20, MIZUCHI) == 2                            # HP 20:捨 2 張就夠

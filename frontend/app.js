@@ -86,6 +86,7 @@ function errorMessage(err) {
   const params = { ...(err.params || {}) };
   if (err.code === "deck.invalid" && Array.isArray(params.problems)) params.problems = params.problems.map(deckProblemText).join(t("ui.problem_sep"));
   if (err.code === "card.wrong_type" && TYPE[params.expected]) params.expected = TYPE[params.expected];
+  if (err.code === "equip.attribute" && ATTR[params.attribute]) params.attribute = ATTR[params.attribute];
   const key = [err.reason && `error.${err.code}.${err.reason}`, `error.${err.code}`].find((k) => k && hasText(k));
   return key ? t(key, params) : err.message || err.code;
 }
@@ -226,6 +227,8 @@ function describe(e) {
       return L("log.card_trashed", { ...p, zone: ZONE[e.zone] });
     }
     case "hand_discarded": return L("log.hand_discarded", { count: e.cards.length, cards: listText(e.cards.map(nameOf)) });
+    case "deck_discarded": return L("log.deck_discarded", { count: e.cards.length, cards: listText(e.cards.map(nameOf)), by: nameOf(e.by) });
+    case "scores_reset": return L("log.scores_reset", { by: nameOf(e.by) });
     case "demon_returned": return e.trashed.length ? L("log.demon_returned.trashed", { demon: nameOf(e.demon), cards: listText(e.trashed.map(nameOf)) })
       : L("log.demon_returned", { demon: nameOf(e.demon) });
     case "equip_returned": return L("log.equip_returned", { card: nameOf(e.card), demon: nameOf(e.demon), owner: P(e.owner) });
@@ -885,7 +888,7 @@ function demonNode(d) {
   const badges = [];
   if (d.cards.length > 1) badges.push(el("span", { class: "badge" }, t("ui.badge.harmonize", { n: d.cards.length })));
   if (STATUS[d.status]) badges.push(el("span", { class: "badge status" }, STATUS[d.status]));
-  if (d.barrier) badges.push(el("span", { class: "badge" }, t("ui.badge.barrier", { attr: ATTR[d.barrier] })));
+  for (const a of d.barriers) badges.push(el("span", { class: "badge" }, t("ui.badge.barrier", { attr: ATTR[a] })));
   if (d.finisher) badges.push(el("span", { class: "badge" }, t("ui.badge.finisher")));
   if (d.temp) badges.push(el("span", { class: "badge status" }, t("ui.badge.temp")));
   const holder = demonByUid(d.uid);

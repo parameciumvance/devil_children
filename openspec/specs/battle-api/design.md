@@ -45,7 +45,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 - 指令以 token 決定身分:等待選擇時要用被問的玩家的 token 送 `choose`(本機房的前端依 `pending.player` 挑 token)。
 - `hand_revealed` 的 `cards` 只給使用者(`to`)、被看的玩家與 `all`。
 - 快照另附 `mode`(`local` / `npc`)與 `npc`(NPC 操作的玩家,沒有時為 null),由 `app.py` 的 `_payload` 與 `GET /state` 加上(引擎不知道房間)。
-- 仲魔數值直接取引擎的 `attack_of` / `hp_of` / `score_of` / `barrier_of`,前端不自己計算。
+- 仲魔數值直接取引擎的 `attack_of` / `hp_of` / `score_of` / `barriers_of`,前端不自己計算。結界是 `barriers`(排序過的屬性清單,沒有時是空的)。
 - `pool` 是魔法得到、還沒用掉的魔力(引擎的魔力池),雙方都看得到;`legal` 已經把它算進付不付得起。
 - `legal` 是引擎 `legal_commands` 的結果,只給能代表 `awaited` 玩家的觀看者;付費欄位省略,由引擎自動挑選。前端可做的動作完全來自這裡,規則只有引擎一處。
 - `blocked`(不能做的動作與原因)與 `forecasts`(每個攻擊的預測)是引擎 `hints.py` 的結果,和 `legal` 給同樣的觀看者(見 game-engine design)。

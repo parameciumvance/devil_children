@@ -33,9 +33,11 @@ MAGIC = {
     "デザートリドー": "Desert Rido", "ロスディッシャー": "Ross Disher", "サイミンハ": "Hypno Wave",
     "ワンドランサー": "Wand Lancer", "ウォーターダンス": "Water Dance", "ウィナーズソング": "Winner's Song",
     "ケライノ": "Celaeno", "キャッツプライド": "Cat's Pride", "ディアラマ": "Diarama",
+    "ジゴクノゴウセツ": "Hell Blizzard", "ダムプロト": "Damproto", "ウィズダーク": "Wizdark",
+    "フラスティー": "Frusty", "ブロークンハート": "Broken Heart", "エグザーストガス": "Exhaust Gas",
 }
 # 「自分を含め全部の〜」「好きな〜1つ」的對象
-THINGS = {"魔源": ("Source", "Sources"), "魔装": ("Equip", "Equips"), "魔石": ("Magic Stone", "Magic Stones"),
+THINGS = {"魔源": ("Source", "Sources"), "魔装": ("Equip", "Equips"), "魔石": ("Life Stone", "Life Stones"),
           "マグネタイト": ("Magnetite", "Magnetite"), "マッカ": ("Macca", "Macca")}
 WIDE = str.maketrans("０１２３４５６７８９＋－（）", "0123456789+-()")
 NON_LATIN = re.compile(r"[　-〿぀-ヿ㐀-䶿一-鿿＀-￯]")
@@ -59,6 +61,30 @@ RULES: list[tuple[str, str]] = [
     (r"取る数はダイスの目より少なくても良い。", "You may remove fewer than the result."),
     (F + r"なら自分の仲魔全部を気絶させる。", "On a {f}, all of your Demons faint."),
     (DICE, "Roll the die. On a {f}, " + LC),
+    # 真王封印(SD、SC)
+    (r"自分の山札の上からトラッシュに送り、その数×10だけ好きな仲魔1体に" + A + r"のダメージを与える。",
+     "Put any number of cards from the top of your Deck into the Trash, "
+     "then deal {a} damage equal to that number ×10 to any 1 Demon."),
+    (r"魔装した仲魔を横にして(?=好きな山札|好きなマスター1人の手札|自分の山札)", "Tap the equipped Demon to " + LC),
+    (r"好きなマスター1人の山札の上から(?P<n>\d+)枚捨てる。",
+     "Discard {n} card{s_n} from the top of any 1 Master's Deck."),
+    (r"好きな山札の上から(?P<n>\d+)枚捨てる。", "Discard {n} card{s_n} from the top of any Deck."),
+    (r"好きなマスター1人の手札を1枚捨てる。", "Discard 1 card from any 1 Master's hand."),
+    (r"捨てるカードは手札を見ないで選べる。", "Choose the card without looking at the hand."),
+    (r"(?P<n>\d+)点獲得する。", "Gain {n} point{s_n}."),
+    (r"全部のマスターの得点を0にする。", "Set every Master's points to 0."),
+    (r"自分のトラッシュから" + A + r"の仲魔(?P<n>\d+)枚を選び手札に戻す。",
+     "Choose {n} {a} Demon{s_n} from your Trash and return them to your hand."),
+    (r"戻す仲魔は(?P<n>\d+)枚より少なくても良い。", "You may return fewer than {n}."),
+    (r"(?P<n>\d+)点以下の好きな仲魔1体を自分の陣地に置いて自分の仲魔とする。",
+     "Put any 1 Demon worth {n} points or less on your side; it becomes your Demon."),
+    (r"全部のマスターは山札の上から(?P<n>\d+)枚引く。",
+     "Every Master draws {n} card{s_n} from the top of their Deck."),
+    (r"自分の場の仲魔2体をトラッシュして手札から好きな仲魔1体を場に出せる。",
+     "You may put 2 of your Demons on the field into the Trash to put any 1 Demon from your hand onto the field."),
+    (r"自分の手札から好きなだけ捨てて、山札の上からその数だけ引く。",
+     "Discard any number of cards from your hand, then draw that many cards from the top of your Deck."),
+    (A + r"の仲魔に魔装する。", "Equip only to a {a} Demon."),
     # 能力的標頭
     (r"【結界" + A + r"】(?P=a)の攻撃、魔法、ダメージを無効にする。", "[Barrier: {a}] Nullify {a} attacks, Magic and damage."),
     (r"【必殺】", "[Finisher]"), (r"【交渉】", "[Negotiate]"), (r"【合体】", "[Fusion]"),

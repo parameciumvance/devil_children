@@ -154,11 +154,12 @@ const Anim = (() => {
     ctx.leftovers = [];
   }
 
-  async function flyToTrash(node, cardId, player) {
+  // conceal:飛走的是 node 本身(先藏起來);牌堆還留在原位時傳 false
+  async function flyToTrash(node, cardId, player, conceal = true) {
     const from = rectOf(node);
     const to = rectOf(anchor(`trash-${player}`));
     if (!from || !to) return;
-    hide(node);
+    if (conceal) hide(node);
     const g = cardGhost(cardId, from);
     await moveTo(g, from, to, ms("fly"));
     g.remove();
@@ -295,6 +296,21 @@ const Anim = (() => {
     // 效果送墓地(連續的 card_trashed 由 GROUPS 一起演出)
     card_trashed: (e) => flyToTrash(byUid(e.card), UIDS[e.card], e.owner),
     hand_discarded: (e) => Promise.all(e.cards.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
+    // 牌堆上方的卡依序翻開飛進墓地
+    deck_discarded: async (e) => {
+      const deck = anchor(`deck-${e.player}`);
+      await Promise.all(e.cards.map(async (u, i) => {
+        await new Promise((r) => setTimeout(r, Math.min(i, 8) * ms("fly") * 0.25));
+        await flyToTrash(deck, UIDS[u], trashOf(u) ?? e.player, false);
+      }));
+    },
+    scores_reset: () => {
+      for (const p of [0, 1]) {
+        const node = anchor(`score-${p}`);
+        if (node) node.textContent = t("ui.score", { score: 0 });
+      }
+      return banner(t("anim.scores_reset"));
+    },
     demon_returned: async (e) => {
       const node = byUid(e.demon);
       await glow(node);

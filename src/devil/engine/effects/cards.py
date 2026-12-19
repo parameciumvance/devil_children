@@ -2,13 +2,13 @@
 from ..state import ASLEEP, READY, TAPPED
 from .nodes import (
     COUNTER, Attack, BonusIf, CopyAttack, CounterBonus, Damage, DamageAll, Dice, DiceAttack, DiceBonus, DiceSleep,
-    DiscardAllDraw, DiscardDraw, DiscardForDamage, DiscardHand, Draw, FaintAll, FaintTarget, ForcedDiscard, Fusion,
-    GainMana, Intercept, Land, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell,
-    RemoveCounters, RemoveUpTo, Retrieve, ReturnDemon, ReturnEquip, RevealHand, RollDamage, Sacrifice, SetStatus,
+    DiscardAllDraw, DiscardAnyDraw, DiscardDraw, DiscardForDamage, DiscardHand, Draw, FaintAll, FaintTarget, ForcedDiscard, Fusion,
+    GainMana, GainScore, Intercept, Land, Mill, MillForDamage, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell, RandomDiscard,
+    RemoveCounters, RemoveUpTo, ResetScores, Retrieve, ReturnDemon, ReturnEquip, RevealHand, RollDamage, Sacrifice, SetStatus,
     SleepAll, SwapZone, TrashAllEquips, TrashPlacedSource, TrashSources, TrashSummoned, TrashTarget,
 )
 from .registry import (
-    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, EQUIP_FLAGS, NONE,
+    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, EQUIP_ATTRIBUTE, EQUIP_BARRIERS, EQUIP_FLAGS, NONE,
     OPP_BENCH, OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, SELF, SWAPPABLE_BENCH, TRIGGERS, TURN_START, Effect,
     register_equip_magic, register_finisher, register_magic, register_seal, register_spell,
 )
@@ -310,3 +310,81 @@ EQUIP_FLAGS["FD-140"] = "necroma"
 EQUIP_FLAGS["FD-142"] = "no_untap"
 # ジバブー:攻撃に参加できない。
 EQUIP_FLAGS["FD-145"] = "no_attack"
+
+# ================================================================ 真王封印(SD、SC)
+
+# ---------------- 【魔法】
+# ルシファーフロスト【魔法】ジゴクノゴウセツ:自分の山札の上からトラッシュに送り、その数×１０だけ好きな仲魔１体に水のダメージを与える。
+register_magic("SD-000", Effect(ANY_DEMON, (MillForDamage("water"),)))
+# ベリアル【魔法】ダムプロト:好きなマスター１人の山札の上から４枚捨てる。
+register_magic("SD-002", Effect(ANY_PLAYER, (Mill(4),)))
+# イシス【魔法】ウィズダーク:好きな山札の上から３枚捨てる。
+register_magic("SD-005", Effect(ANY_PLAYER, (Mill(3),)))
+# ラタトスク【魔法】フラスティー:好きなマスター１人の山札の上から１枚捨てる。
+register_magic("SD-019", Effect(ANY_PLAYER, (Mill(1),)))
+# ゼパール【魔法】ブロークンハート:好きな山札の上から１枚捨てる。
+register_magic("SD-020", Effect(ANY_PLAYER, (Mill(1),)))
+# スチュパリデス【魔法】エグザーストガス:好きな山札の上から２枚捨てる。
+register_magic("SC-008", Effect(ANY_PLAYER, (Mill(2),)))
+
+# ---------------- 降魔
+# ラグナロク:ダイスを振って１が出たら、２０点獲得する。
+register_spell("SD-026", Effect(NONE, (Dice((1,), (GainScore(20),)),)))
+# ハルマゲドン:ダイスを振って１、２が出たら、全部のマスターの得点を０にする。
+register_spell("SD-027", Effect(NONE, (Dice((1, 2), (ResetScores(),)),)))
+# エレジー:好きなマスター１人の山札の上から３枚捨てる。
+register_spell("SD-028", Effect(ANY_PLAYER, (Mill(3),)))
+# ナガヒサ:自分のトラッシュから聖の仲魔３枚を選び手札に戻す。戻す仲魔は３枚より少なくても良い。
+register_spell("SD-029", Effect(NONE, (Retrieve("demon", max=3, attribute="holy"),)))
+# まやかしの森:好きなマスター１人の山札の上から２枚捨てる。
+register_spell("SD-032", Effect(ANY_PLAYER, (Mill(2),)))
+# あなたも一緒に来ない？【交渉】ダイスを振り１、２、３が出たら、２点以下の好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。
+register_spell("SD-033", Effect(OPP_DEMON, (Dice((1, 2, 3), (Negotiate(max_score=2),)),)))
+# あなたの力が必要なの【交渉】ダイスを振り１、２、３が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。
+register_spell("SD-034", Effect(OPP_DEMON, (Dice((1, 2, 3), (Negotiate(),)),)))
+# スピードカプセル:全部のマスターは山札の上から１枚引く。
+register_spell("SD-036", Effect(NONE, (Draw(1, both=True),)))
+# 合体事故【合体】ダイスを振り１、２、３が出たら、自分の場の仲魔２体をトラッシュして手札から好きな仲魔１体を場に出せる。
+register_spell("SD-037", Effect(NONE, (Dice((1, 2, 3), (Fusion(sizes=(2,), any_cost=True),)),)))
+# ベリアルの罠:ダイスを振って１、２、３が出たら、好きなマスター１人の山札の上から４枚捨てる。
+register_spell("SD-040", Effect(ANY_PLAYER, (Dice((1, 2, 3), (Mill(4),)),)))
+# ハマオン:ダイスを振り５、６が出たら好きなマスター１人の仲魔全部を聖のダメージで気絶させる。ただし得点にはならない。
+register_spell("SD-042", Effect(ANY_PLAYER, (Dice((5, 6), (FaintAll("holy"),)),)))
+# マハムド:ダイスを振り１、２、３、４が出たら、好きなマスター１人の仲魔全部を闇のダメージで気絶させる。ただし得点にはならない。
+register_spell("SC-020", Effect(ANY_PLAYER, (Dice((1, 2, 3, 4), (FaintAll("dark"),)),)))
+# 緊急突撃:自分の手札から好きなだけ捨てて、山札の上からその数だけ引く。
+register_spell("SC-021", Effect(NONE, (DiscardAnyDraw(),)))
+# マグナ:ダイスを振り１、２が出たら好きな仲魔１体に熱のダメージ３０点を与える。
+register_spell("SC-023", Effect(ANY_DEMON, (Dice((1, 2), (Damage("heat", 30),)),)))
+# マグナス:ダイスを振り１、２が出たら好きな仲魔１体に熱のダメージ４０点を与える。
+register_spell("SC-024", Effect(ANY_DEMON, (Dice((1, 2), (Damage("heat", 40),)),)))
+# スピードの御香:全部のマスターは山札の上から２枚引く。
+register_spell("SC-025", Effect(NONE, (Draw(2, both=True),)))
+# ゴーストタウン:好きなマスター１人の山札の上から１枚捨てる。
+register_spell("SC-027", Effect(ANY_PLAYER, (Mill(1),)))
+
+# ---------------- 【必殺】
+# オニビ:ダイスを振り1、3、5が出たら、アタックを＋１０する。
+register_finisher("SD-021", DiceBonus((1, 3, 5), 10))
+# ヴリトラ / シュラオー:相手が聖ならアタックを＋３０する。
+for _cid in ("SC-006", "SC-016"):
+    register_finisher(_cid, BonusIf("holy", 30))
+# インドラ / デーバ / デーバオー:相手が闇ならアタックを＋３０する。
+for _cid in ("SC-010", "SC-012", "SC-013"):
+    register_finisher(_cid, BonusIf("dark", 30))
+
+# ---------------- 魔裝
+# 「Xの仲魔に魔装する。」(加減數值寫在卡片資料)
+EQUIP_ATTRIBUTE |= {
+    "SD-043": "water", "SD-044": "dark", "SD-046": "heat", "SD-047": "wind", "SD-048": "wind", "SD-049": "dark",
+    "SD-050": "holy", "SC-028": "holy", "SC-029": "water", "SC-030": "water", "SC-031": "holy", "SC-032": "holy",
+    "SC-034": "heat", "SC-035": "heat", "SC-036": "wind",
+}
+# 大天使のブラ【結界風】、宝玉【結界闇】、ウリエルの鎧【結界熱】、天使の翼【結界水】
+EQUIP_BARRIERS |= {"SD-050": "wind", "SC-028": "dark", "SC-031": "heat", "SC-032": "water"}
+# 雪のカンザシ:魔装した仲魔を横にして好きな山札の上から１枚捨てる。
+register_equip_magic("SD-043", Effect(ANY_PLAYER, (Mill(1),)))
+# 吹雪のオーラ:魔装した仲魔を横にして好きなマスター１人の手札を１枚捨てる。捨てるカードは手札を見ないで選べる。
+register_equip_magic("SC-029", Effect(ANY_PLAYER, (RandomDiscard(),)))
+# フロスト人形:魔装した仲魔を横にして自分の山札の上から１枚引く。
+register_equip_magic("SC-030", Effect(NONE, (Draw(1),)))
