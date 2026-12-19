@@ -539,3 +539,8 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
   #game.side-panel #board { flex: none; }
   #game.side-panel #panel { flex: 1 1 0; min-width: 0; width: auto; position: sticky; max-height: calc(100vh - 64px); }
 }
+#prompt .prompt-cards .card { position: relative; }
+#prompt .prompt-cards .order-no {
+  position: absolute; top: 4px; left: 4px; min-width: 24px; padding: 2px 6px; border-radius: 12px; text-align: center;
+  background: #f0b429; color: #1d2433; font-weight: 800; font-size: 13px;
+}

@@ -7,7 +7,7 @@ from dataclasses import replace
 
 from ..cards import Mana
 from . import engine as _e
-from .effects import EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SPELLS, equip_flag
+from .effects import EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, RANK_UP, SPELLS, equip_flag
 from .errors import IllegalCommand
 from .payment import auto_payment
 from .state import FIELD_LIMIT, GAME_OVER, READY, STACK_LIMIT, WIN_SCORE, Game
@@ -50,6 +50,8 @@ def blocked_actions(game: Game, legal: list[dict] | None = None) -> list[dict]:
         else:
             paid = auto_payment(game, p, card.cost) is not None
             add(action, "card", u, _card_reason(game, p, u) if paid else NO_MANA)
+        if card.id in RANK_UP:
+            add("rank_up", "card", u, ("rank_up.name", None, {"name": RANK_UP[card.id]}))
         if card.type == "demon":
             same = [d for d in ps.demons() if game.card(d.uid).name_ja == card.name_ja]
             if same:
@@ -171,15 +173,16 @@ def _run_battle(game: Game, target: int | None, dice: tuple) -> tuple[dict, int]
     for ps in players:
         ps.seal = None
     sim = Game(state=replace(st, players=players, stack=[], pending=None, lands=list(st.lands),
-                             dice_queue=list(dice), battle_snapshot=None),
+                             dice_queue=list(dice), battle_snapshot=None, departed=[]),
                cards=game.cards, db=game.db, rng=random.Random(0))
     attacker = players[p].battle
     defender = _e._choose_defender(players[1 - p], target)
     _e.push_battle(sim, p, attacker, defender)
     batch: list[dict] = []
     _e._run(sim, batch)
-    if sim.state.pending is not None:           # 必殺的次數(オニ):以不使用計算
-        _e._submit(sim, batch, {"type": "choose", "player": p, "count": 0})
+    while (ask := sim.state.pending) is not None:       # 必殺的次數(オニ)、離場時的收回(ガネーシャ):以不使用計算
+        _e._submit(sim, batch, {"type": "choose", "player": ask["player"],
+                                **({"count": 0} if ask["kind"] == "count" else {"cards": []})})
 
     foe = defender.uid if defender else None
     dealt = {attacker.uid: 0, foe: 0}

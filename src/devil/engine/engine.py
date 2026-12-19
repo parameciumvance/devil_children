@@ -8,14 +8,18 @@ from __future__ import annotations
 import copy
 import random
 from collections import Counter
-from itertools import combinations, islice
+from contextlib import contextmanager
+from itertools import combinations, islice, permutations
 
 from ..cards import CardDef, Deck, Mana, load_cards, problem_message, validate_deck
-from .effects import EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, SEALS, SPELLS, TURN_START, equip_flag, fits_equip
-from .effects.nodes import PUSHED
+from .effects import (
+    ENTER_DRAW, EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, RANK_UP, SALVAGE, SEALS, SPELLS, TURN_DRAW,
+    TURN_START, equip_flag, fits_equip,
+)
+from .effects.nodes import PUSHED, Draw
 from .effects.registry import NO_TARGET, PLAYER, SELF
 from .errors import IllegalCommand
-from .payment import after_pool, auto_payment, clear_pool, pay, payment_options
+from .payment import HAND, TRASH, after_pool, auto_payment, clear_pool, pay, payment_options, where_paid
 from .state import (
     ASLEEP, BENCH_LIMIT, FIELD_LIMIT, GAME_OVER, HAND_SIZE, MAIN, READY, STACK_LIMIT, TAPPED, WIN_SCORE,
     CardInst, Demon, Game, GameState, PlayerState,
@@ -141,11 +145,14 @@ def _submit(game: Game, batch: list[dict], command: dict) -> None:
 
 def _run(game: Game, batch: list[dict]) -> None:
     st = game.state
-    while st.stack and st.pending is None and st.phase != GAME_OVER:
+    while (st.stack or st.departed) and st.pending is None and st.phase != GAME_OVER:
+        if st.departed and not (st.stack and st.stack[-1]["kind"] == "salvage"):    # 做完目前這一步之後、下一步之前
+            st.stack.append({"kind": "salvage", **st.departed.pop(0)})
         frame = st.stack[-1]
         FRAMES[frame["kind"]](game, batch, frame)
     if st.phase == GAME_OVER:
         st.stack.clear()
+        st.departed.clear()
         st.pending = None
 
 
@@ -181,6 +188,12 @@ def _choose(game: Game, cmd: dict) -> None:
         value = cmd.get(kind)
         if value not in p["options"]:
             raise bad
+    elif kind == "order":
+        value = cmd.get("order")
+        if (not isinstance(value, list) or len(value) != len(p["cards"])
+                or any(u not in value for u in p["cards"])):
+            raise bad
+        value = list(value)
     elif kind == "player":
         value = cmd.get("target_player")
         if value not in p["candidates"]:
@@ -217,6 +230,8 @@ def _pending_commands(game: Game) -> list[dict]:
         out = [{"target": u} for u in p["candidates"]]
     elif kind in ("zone", "option"):
         out = [{kind: o} for o in p["options"]]
+    elif kind == "order":
+        out = [{"order": list(o)} for o in permutations(p["cards"])]
     elif kind == "player":
         out = [{"target_player": t} for t in p["candidates"]]
     else:
@@ -266,12 +281,15 @@ def _f_turn_start(game: Game, batch: list[dict], f: dict) -> None:
                 return
         f["todo"].pop(0)
         f["ctx"] = {}
+        if game.state.departed:
+            return
     _pop(game, f)
     _begin_main(game, batch, player)
 
 
 def _begin_main(game: Game, batch: list[dict], player: int) -> None:
-    """回合開始的效果結算完之後:抽牌(第 1 回合不抽,改成先放魔源)。"""
+    """回合開始的效果結算完之後:抽牌(第 1 回合不抽,改成先放魔源)。
+    規則的 1 張抽不到就判負;場上的仲魔讓人多抽的部分抽到牌堆空為止。"""
     st = game.state
     ps = st.players[player]
     first_turn = st.turn == 1
@@ -282,6 +300,8 @@ def _begin_main(game: Game, batch: list[dict], player: int) -> None:
         uid = ps.deck.pop(0)
         ps.hand.append(uid)
         game.emit(batch, "card_drawn", player=player, card=uid)
+        more = sum(TURN_DRAW.get(game.face(d).id, 0) for side in st.players for d in side.demons())
+        Draw(more).run(game, batch, {"player": player})
     else:
         if any(game.card(u).type == "source" for u in ps.hand):
             st.must_place_source = True
@@ -294,7 +314,12 @@ def _end_turn(game: Game, batch: list[dict]) -> None:
     st = game.state
     game.emit(batch, "turn_ended", turn=st.turn, player=st.turn_player)
     _expire_turn_effects(game, batch)
-    _start_turn(game, batch, 1 - st.turn_player)
+    st.stack.append({"kind": "next_turn"})      # 因回合結束而離場的仲魔先問完,才開始對手的回合
+
+
+def _f_next_turn(game: Game, batch: list[dict], f: dict) -> None:
+    _pop(game, f)
+    _start_turn(game, batch, 1 - game.state.turn_player)
 
 
 def _expire_turn_effects(game: Game, batch: list[dict]) -> None:
@@ -302,6 +327,7 @@ def _expire_turn_effects(game: Game, batch: list[dict]) -> None:
     st = game.state
     for p in (st.turn_player, 1 - st.turn_player):
         clear_pool(game, batch, p, "turn_end")      # 魔法產生的魔力不能留到之後的回合(官方 Q&A)
+        st.players[p].extra_sources = 0
     expired = bool(st.lands)
     st.lands.clear()
     for p in (st.turn_player, 1 - st.turn_player):
@@ -387,6 +413,32 @@ def _leave(game: Game, controller: int, d: Demon) -> None:
         ps.bench.remove(d)
     for u in d.stack + d.equips:
         st.players[game.owner(u)].trash.append(u)
+    if game.face(d).id in SALVAGE:
+        st.departed.append({"player": controller, "card": d.stack[-1]})
+
+
+def _f_salvage(game: Game, batch: list[dict], f: dict) -> None:
+    """ガネーシャ離場之後:控制者可以捨 1 張手牌,把牠(調和的只有最上面那張)從墓地收回所有者的手牌。"""
+    from .effects.nodes import _discard
+    st = game.state
+    player, uid = f["player"], f["card"]
+    if "answer" in f:
+        _pop(game, f)
+        if f["answer"]:
+            owner = game.owner(uid)
+            _discard(game, batch, player, f["answer"])
+            st.players[owner].trash.remove(uid)
+            st.players[owner].hand.append(uid)
+            game.emit(batch, "demon_salvaged", player=player, card=uid, owner=owner)
+        return
+    hand = st.players[player].hand
+    # 戰鬥中得點已經達標:這一場的勝負只有スモークボム能改,那時連這次離場一起取消,不用問
+    decided = any(ps.score >= WIN_SCORE for ps in st.players)
+    if decided or not hand or uid not in st.players[game.owner(uid)].trash:
+        _pop(game, f)
+        return
+    st.pending = {"kind": "cards", "player": player, "reason": "salvage", "zone": "hand", "candidates": list(hand),
+                  "min": 0, "max": 1, "card": uid}
 
 
 def _faint(game: Game, batch: list[dict], controller: int, d: Demon, scorer: int | None) -> None:
@@ -476,14 +528,37 @@ def _place_source(game: Game, batch: list[dict], player: int, cmd: dict) -> None
     ps = game.state.players[player]
     uid = cmd.get("card")
     _from_hand(game, player, uid, "source")
-    if ps.source_placed:
+    if _extra_source(game, ps, uid):
+        ps.extra_sources -= 1           # 多放的次數只能放寶石,先用掉它,一般的 1 張留給其他魔源
+    elif ps.source_placed:
         raise IllegalCommand("source.already_placed", "每回合只能放置一張魔源")
+    else:
+        ps.source_placed = True
     ps.hand.remove(uid)
     ps.mana_up.append(uid)
-    ps.source_placed = True
     game.state.must_place_source = False
     game.emit(batch, "source_placed", player=player, card=uid)
     _window(game, "source", {"card": uid})
+
+
+def _extra_source(game: Game, ps: PlayerState, uid: int) -> bool:
+    """這張魔源能不能用金のリンゴパイ多出來的次數放(只有マグネタイト、魔石)。"""
+    return ps.extra_sources > 0 and game.card(uid).name_ja in ("マグネタイト", "魔石")
+
+
+def _draw_mana(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
+    """天然石:先收回手牌、把魔力記進魔力池,不必等到付費時(官方 Q&A:收回後可以再放、再收回)。"""
+    ps = game.state.players[player]
+    uid = cmd.get("source")
+    if uid not in ps.mana_up:
+        raise IllegalCommand("payment.invalid", "只能用自己上魔力場的魔源,且不可重複")
+    if where_paid(game.card(uid)) != HAND:
+        raise IllegalCommand("source.no_draw", "這張魔源不能先取出魔力")
+    ps.mana_up.remove(uid)
+    game.state.players[game.owner(uid)].hand.append(uid)
+    amount = game.card(uid).source_gain.white
+    ps.pool["white"] += amount
+    game.emit(batch, "mana_gained", player=player, color="white", amount=amount, by=uid, **ps.pool)
 
 
 def _zone_free(ps: PlayerState, zone: str) -> bool:
@@ -538,6 +613,19 @@ def _harmonize(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
         raise IllegalCommand("harmonize.full", "最多疊 3 張")
     pay(game, batch, player, harmonize_cost(card), cmd.get("payment"))
     _play(game, batch, player, "harmonize", uid, "summon", target=target.uid)
+
+
+def _rank_up(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
+    """【ランクアップ】:不用費用,時機與召喚相同(官方 Q&A)。"""
+    uid = cmd.get("card")
+    card = _from_hand(game, player, uid, "demon")
+    name = RANK_UP.get(card.id)
+    if name is None:
+        raise IllegalCommand("rank_up.none", "這張卡沒有升階")
+    target = _own_demon(game, player, cmd.get("target"))
+    if game.face(target).name_ja != name:
+        raise IllegalCommand("rank_up.name", f"只能由{name}升階", {"name": name})
+    _play(game, batch, player, "rank_up", uid, "summon", target=target.uid)
 
 
 def harmonize_cost(card) -> Mana:
@@ -600,6 +688,26 @@ def _f_play(game: Game, batch: list[dict], f: dict) -> None:
             return
         _put(ps, Demon(uid=uid, stack=[uid]), zone)
         game.emit(batch, "demon_summoned", player=player, card=uid, zone=zone)
+        _enter_draw(game, batch, player, uid)
+    elif action == "rank_up":
+        found = game.find_demon(f["target"])
+        if found is None or found[0] != player:     # 原本的仲魔在回應中離場:不能升階,也不能改成召喚(官方 Q&A)
+            _pop(game, f)
+            _discard_played(game, batch, f)
+            return
+        old = found[1]
+        if "answer" not in f:
+            zones = (["battle"] if ps.battle in (None, old) else []) + (
+                ["bench"] if sum(d is not old for d in ps.bench) < BENCH_LIMIT else [])
+            if len(zones) > 1:
+                st.pending = {"kind": "zone", "player": player, "options": zones, "reason": "rank_up", "card": uid}
+                return
+            f["answer"] = zones[0]
+        _pop(game, f)
+        _remove_demon(game, batch, player, old, "rank_up")
+        _put(ps, Demon(uid=uid, stack=[uid]), f["answer"])
+        game.emit(batch, "demon_summoned", player=player, card=uid, zone=f["answer"])
+        Draw(1).run(game, batch, {"player": player})
     elif action == "harmonize":
         found = game.find_demon(f["target"])
         if found is not None and found[0] == player and len(found[1].stack) < STACK_LIMIT:
@@ -607,6 +715,7 @@ def _f_play(game: Game, batch: list[dict], f: dict) -> None:
             found[1].stack.append(uid)
             game.emit(batch, "demon_harmonized", player=player, card=uid, demon=f["target"],
                       count=len(found[1].stack))
+            _enter_draw(game, batch, player, uid)
             return
         # 場上那隻在回應中離場:手牌那張可以改成召喚,或送進墓地(官方 Q&A)
         zones = [z for z in ("battle", "bench") if _zone_free(ps, z)]
@@ -649,6 +758,11 @@ def _f_play(game: Game, batch: list[dict], f: dict) -> None:
         target.equips.append(uid)
         game.emit(batch, "demon_equipped", player=player, card=uid, demon=target.uid, controller=controller)
         _check_faint(game, batch, target, player)
+
+
+def _enter_draw(game: Game, batch: list[dict], player: int, uid: int) -> None:
+    """以召喚或調和出場時的抽牌(ラセツ等);合體、ネクロマ等其他方式不抽(官方 Q&A)。"""
+    Draw(ENTER_DRAW.get(game.cards[uid].card_id, 0)).run(game, batch, {"player": player})
 
 
 def _set_seal(game: Game, batch: list[dict], player: int, cmd: dict) -> None:
@@ -785,7 +899,7 @@ def _run_steps(game: Game, batch: list[dict], f: dict) -> bool:
             game.state.pending = result
             return False
         f["index"] += 1
-        if result == PUSHED:
+        if result == PUSHED or game.state.departed:     # 有仲魔離場要問:問完再做下一步
             return False
     return True
 
@@ -822,7 +936,7 @@ def _retarget(game: Game, batch: list[dict], f: dict, source: Demon | None = Non
 
 
 def _pay_then_check(game: Game, batch: list[dict], player: int, effect, ctx: dict, cost: Mana, payment) -> None:
-    """先確認效果能用再付費。只有「付費送進墓地的マッカ」能讓效果變得可用時(キャッシュバンク,官方 Q&A)
+    """先確認效果能用再付費。只有「付費送進墓地或收回手牌的魔源」能讓效果變得可用時(キャッシュバンク,官方 Q&A)
     才先付費再確認;仍然不能用的話由 submit 把狀態還原。"""
     try:
         _check_effect(game, effect, ctx)
@@ -835,23 +949,30 @@ def _pay_then_check(game: Game, batch: list[dict], player: int, effect, ctx: dic
     pay(game, batch, player, cost, payment)
 
 
+@contextmanager
+def _as_paid(game: Game, player: int, option: list[int]):
+    """暫時當作已經付掉 option:送進墓地的、收回手牌的魔源先放過去。回傳有沒有這種魔源。"""
+    ps = game.state.players[player]
+    moved = {place: [u for u in option if where_paid(game.card(u)) == place] for place in (TRASH, HAND)}
+    ps.trash += moved[TRASH]
+    ps.hand += moved[HAND]
+    try:
+        yield bool(moved[TRASH] or moved[HAND])
+    finally:
+        del ps.trash[len(ps.trash) - len(moved[TRASH]):]
+        del ps.hand[len(ps.hand) - len(moved[HAND]):]
+
+
 def _cast_payment(game: Game, player: int, effect, ctx: dict, cost: Mana) -> tuple[bool, list[int] | None]:
     """legal_commands 用:(能不能用, 要指定的 payment)。效果現在就能用時不指定;
-    否則看付費送進墓地的マッカ能不能讓它變得能用(見 _pay_then_check),依支付方式的順序取第一種,
+    否則看付費送進墓地或收回手牌的魔源能不能讓它變得能用(見 _pay_then_check),依支付方式的順序取第一種,
     是自動挑選的那一種時也不指定。"""
     if _passes(game, effect, ctx):
         return True, None
-    trash = game.state.players[player].trash
     for i, option in enumerate(payment_options(game, player, cost)):
-        coins = [u for u in option if game.card(u).source_gain.white]
-        if not coins:
-            continue
-        trash.extend(coins)
-        try:
-            if _passes(game, effect, ctx):
+        with _as_paid(game, player, option) as moved:
+            if moved and _passes(game, effect, ctx):
                 return True, (None if i == 0 else option)
-        finally:
-            del trash[-len(coins):]
     return False, None
 
 
@@ -869,7 +990,7 @@ def _command_cost(game: Game, cmd: dict) -> Mana | None:
 
 def payment_choices(game: Game, cmd: dict) -> list[list[int]] | None:
     """合法指令 cmd 的支付方式(快照的 payments 用):第一種是送出時預設的付法。
-    不付費、或費用全由魔力池支付時是 None。指令帶 payment 時(付費的マッカ讓降魔可用)只列能讓它合法的方式。"""
+    不付費、或費用全由魔力池支付時是 None。指令帶 payment 時(付費的魔源讓降魔可用)只列能讓它合法的方式。"""
     cost = _command_cost(game, cmd)
     player = cmd.get("player", game.state.turn_player)
     if cost is None or after_pool(game, player, cost).total == 0:
@@ -879,15 +1000,11 @@ def payment_choices(game: Game, cmd: dict) -> list[list[int]] | None:
         return options
     effect = SPELLS[game.cards[cmd["card"]].card_id]
     ctx = _spell_ctx(game, player, cmd["card"], {f: cmd.get(f) for f in TARGET_FIELDS})
-    trash, out = game.state.players[player].trash, []
+    out = []
     for option in options:
-        coins = [u for u in option if game.card(u).source_gain.white]
-        trash.extend(coins)
-        try:
-            if coins and _passes(game, effect, ctx):
+        with _as_paid(game, player, option) as moved:
+            if moved and _passes(game, effect, ctx):
                 out.append(option)
-        finally:
-            del trash[len(trash) - len(coins):]
     return out
 
 
@@ -1207,6 +1324,8 @@ ACTIONS = {
     "place_source": _place_source,
     "summon": _summon,
     "harmonize": _harmonize,
+    "rank_up": _rank_up,
+    "draw_mana": _draw_mana,
     "equip": _equip,
     "set_seal": _set_seal,
     "cast_spell": _cast_spell,
@@ -1227,6 +1346,8 @@ FRAMES = {
     "battle": _f_battle,
     "attack_end": _f_attack_end,
     "turn_start": _f_turn_start,
+    "next_turn": _f_next_turn,
+    "salvage": _f_salvage,
 }
 
 
@@ -1243,8 +1364,8 @@ def legal_commands(game: Game) -> list[dict]:
     p = st.turn_player
     ps, opp = st.players[p], st.players[1 - p]
     out: list[dict] = []
-    if not ps.source_placed:
-        out += [{"type": "place_source", "card": u} for u in ps.hand if game.card(u).type == "source"]
+    out += [{"type": "place_source", "card": u} for u in ps.hand
+            if game.card(u).type == "source" and (not ps.source_placed or _extra_source(game, ps, u))]
     if st.must_place_source:
         return [dict(c, player=p) for c in out]
     zones = ([] if ps.battle else ["battle"]) + (["bench"] if len(ps.bench) < BENCH_LIMIT else [])
@@ -1258,6 +1379,9 @@ def legal_commands(game: Game) -> list[dict]:
             if auto_payment(game, p, harmonize_cost(card)) is not None:
                 out += [{"type": "harmonize", "card": u, "target": d.uid} for d in ps.demons()
                         if game.card(d.uid).name_ja == card.name_ja and len(d.stack) < STACK_LIMIT]
+            if card.id in RANK_UP:
+                out += [{"type": "rank_up", "card": u, "target": d.uid} for d in ps.demons()
+                        if game.face(d).name_ja == RANK_UP[card.id]]
         elif card.type == "equip" and auto_payment(game, p, card.cost) is not None:
             if EQUIP_FLAGS.get(card.id) == "necroma":
                 out += [{"type": "equip", "card": u, "target": t, "zone": z}
@@ -1270,6 +1394,7 @@ def legal_commands(game: Game) -> list[dict]:
         elif card.type == "seal" and (ps.mana_up or ps.mana_down):
             # 不是封魔的卡也可以蓋(set_seal 接受任何手牌),但只把封魔列進可行的指令
             out.append({"type": "set_seal", "card": u, "sacrifice": (ps.mana_down or ps.mana_up)[0]})
+    out += [{"type": "draw_mana", "source": u} for u in ps.mana_up if where_paid(game.card(u)) == HAND]
     for d in ps.demons():
         card = game.face(d)
         effect = MAGIC.get(card.id)

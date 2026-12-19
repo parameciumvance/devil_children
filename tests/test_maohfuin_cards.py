@@ -63,7 +63,7 @@ def worn(board, player, demon_id, card_id, zone="battle", **kw):
 
 def test_all_maohfuin_cards_are_implemented():
     mine = [c for c in load_cards().values() if "maohfuin" in c.sets]
-    assert len(mine) == 62 and [c.id for c in mine if not is_implemented(c)] == []
+    assert len(mine) == 81 and [c.id for c in mine if not is_implemented(c)] == []
 
 
 # ---------------------------------------------------------------- 捨牌堆
@@ -142,6 +142,7 @@ def test_hell_blizzard(board):
         board.reject("choice.invalid", type="choose", player=0, count=bad)
     ev = board.choose(count=4)
     assert of(ev, "deck_discarded")[0]["cards"] == deck[:4] and board.p(0).deck == deck[4:]
+    ev = board.choose(count=0)                                          # 不追加(官方 Q&A:可以看了再追加)
     dealt = of(ev, "damage_dealt")[0]
     assert (dealt["amount"], dealt["attribute"]) == (40, "water")
     assert board.p(1).battle is None and board.p(0).score == 1
@@ -169,7 +170,8 @@ def test_hell_blizzard_water_barrier(board):
     ev = magic(board, "SD-000", target=foe.uid)[1]
     # ルシファーフロスト是闇屬性:魔法不會被【結界水】擋下,但水的傷害無效
     assert "magic_nullified" not in types(ev)
-    ev = board.choose(count=2)
+    board.choose(count=2)
+    ev = board.choose(count=0)
     assert of(ev, "damage_nullified")[0]["barrier"] == "water"
     assert board.d(foe.uid).damage == 0 and board.p(0).deck == deck[2:]
 

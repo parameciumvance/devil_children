@@ -27,11 +27,11 @@ def test_npc_uses_mana_magic_to_afford_summon(board):
     cmd = npc(board)
     assert (cmd["type"], cmd["demon"]) == ("use_magic", bahan.uid)
     submit(board.g, cmd)
-    assert board.p(0).pool == {"red": 1, "blue": 0}
+    assert board.p(0).pool == {"red": 1, "blue": 0, "white": 0}
     cmd = npc(board)
     assert (cmd["type"], cmd["card"]) == ("summon", sylph)
     submit(board.g, cmd)
-    assert sylph in [d.uid for d in board.p(0).demons()] and board.p(0).pool == {"red": 0, "blue": 0}
+    assert sylph in [d.uid for d in board.p(0).demons()] and board.p(0).pool == {"red": 0, "blue": 0, "white": 0}
 
 
 def test_npc_does_not_use_mana_magic_with_nothing_to_spend(board):

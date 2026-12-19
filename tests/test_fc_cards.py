@@ -250,10 +250,10 @@ def test_rabbit_gains_blue_mana_without_cost(board):
     r = board.demon(0, RABBIT)
     ev = board.do(type="use_magic", demon=r.uid)
     assert types(ev) == ["magic_used", "demon_status", "mana_gained"]
-    assert of(ev, "mana_gained")[0] == {"type": "mana_gained", "player": 0, "color": "blue", "by": r.uid,
-                                        "red": 0, "blue": 1}
-    assert board.p(0).pool == {"red": 0, "blue": 1} and r.status == TAPPED
-    assert snapshot(board.g, 1)["players"][0]["pool"] == {"red": 0, "blue": 1}
+    assert of(ev, "mana_gained")[0] == {"type": "mana_gained", "player": 0, "color": "blue", "amount": 1, "by": r.uid,
+                                        "red": 0, "blue": 1, "white": 0}
+    assert board.p(0).pool == {"red": 0, "blue": 1, "white": 0} and r.status == TAPPED
+    assert snapshot(board.g, 1)["players"][0]["pool"] == {"red": 0, "blue": 1, "white": 0}
     board.reject("magic.not_ready", type="use_magic", demon=r.uid)
 
 
@@ -268,8 +268,8 @@ def test_pool_mana_pays_a_cost_and_is_listed_as_legal(board):
     ev = board.do(type="cast_spell", card=zio, target=t.uid)
     assert "mana_paid" not in types(ev)                                  # 沒有動用魔源
     assert of(ev, "mana_pool_cleared")[0] == {"type": "mana_pool_cleared", "player": 0, "red": 0, "blue": 1,
-                                              "reason": "cost"}
-    assert board.p(0).pool == {"red": 0, "blue": 0} and board.d(t.uid).damage == 10
+                                              "white": 0, "reason": "cost"}
+    assert board.p(0).pool == {"red": 0, "blue": 0, "white": 0} and board.d(t.uid).damage == 10
 
 
 def test_bahan_red_mana_covers_red_or_white_and_combines_with_sources(board):
@@ -278,7 +278,7 @@ def test_bahan_red_mana_covers_red_or_white_and_combines_with_sources(board):
     card = board.hand(0, KETTSHI)                        # 費用紅 2
     board.reject("payment.insufficient", type="summon", card=card, zone="battle")
     board.do(type="use_magic", demon=b.uid)
-    assert board.p(0).pool == {"red": 1, "blue": 0}
+    assert board.p(0).pool == {"red": 1, "blue": 0, "white": 0}
     board.do(type="summon", card=card, zone="battle")
     assert board.p(0).battle.uid == card and board.p(0).mana_down == [red] and board.p(0).pool["red"] == 0
 
@@ -297,7 +297,7 @@ def test_pool_mana_cannot_pay_wrong_colour(board):
     t = board.demon(1, SEKIRYU)
     board.do(type="use_magic", demon=b.uid)
     board.reject("payment.insufficient", type="cast_spell", card=board.hand(0, ZIO), target=t.uid)   # 要藍
-    assert board.p(0).pool == {"red": 1, "blue": 0}
+    assert board.p(0).pool == {"red": 1, "blue": 0, "white": 0}
 
 
 def test_unspent_pool_mana_is_lost_after_a_costed_action(board):
@@ -336,7 +336,7 @@ def test_pool_mana_disappears_at_turn_end(board):
     r = board.demon(0, RABBIT)
     board.do(type="use_magic", demon=r.uid)
     ev = board.do(type="end_turn")
-    assert of(ev, "mana_pool_cleared")[0]["reason"] == "turn_end" and board.p(0).pool == {"red": 0, "blue": 0}
+    assert of(ev, "mana_pool_cleared")[0]["reason"] == "turn_end" and board.p(0).pool == {"red": 0, "blue": 0, "white": 0}
     assert types(ev).index("turn_ended") < types(ev).index("mana_pool_cleared") < types(ev).index("turn_started")
 
 
@@ -356,7 +356,7 @@ def test_npc_clone_copies_pool(board):
     r = board.demon(0, RABBIT)
     board.do(type="use_magic", demon=r.uid)
     sim = clone(board.g, random.Random(1))
-    assert sim.state.players[0].pool == {"red": 0, "blue": 1}
+    assert sim.state.players[0].pool == {"red": 0, "blue": 1, "white": 0}
     sim.state.players[0].pool["blue"] = 0
     assert board.p(0).pool["blue"] == 1
 

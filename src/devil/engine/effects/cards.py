@@ -2,14 +2,15 @@
 from ..state import ASLEEP, READY, TAPPED
 from .nodes import (
     COUNTER, Attack, BonusIf, CopyAttack, CounterBonus, Damage, DamageAll, Dice, DiceAttack, DiceBonus, DiceSleep,
-    DiscardAllDraw, DiscardAnyDraw, DiscardDraw, DiscardForDamage, DiscardHand, Draw, FaintAll, FaintTarget, ForcedDiscard, Fusion,
-    GainMana, GainScore, Intercept, Land, Mill, MillForDamage, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell, RandomDiscard,
-    RemoveCounters, RemoveUpTo, ResetScores, Retrieve, ReturnDemon, ReturnEquip, RevealHand, RollDamage, Sacrifice, SetStatus,
+    DiscardAllDraw, DiscardAnyDraw, DiscardDraw, DiscardForDamage, DiscardHand, Draw, ExtraSource, FaintAll, FaintTarget, ForcedDiscard, Fusion,
+    GainMana, GainScore, Intercept, Land, Mill, MillForDamage, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell, PeekDeck, RandomDiscard,
+    RemoveCounters, RemoveUpTo, ResetScores, Retrieve, ReturnDemon, ReturnEquip, RevealHand, RevealTop, RollDamage, Sacrifice, SetStatus,
     SleepAll, SwapZone, TrashAllEquips, TrashPlacedSource, TrashSources, TrashSummoned, TrashTarget,
 )
 from .registry import (
-    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, EQUIP_ATTRIBUTE, EQUIP_BARRIERS, EQUIP_FLAGS, NONE,
-    OPP_BENCH, OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, SELF, SWAPPABLE_BENCH, TRIGGERS, TURN_START, Effect,
+    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, ENTER_DRAW, EQUIP_ATTRIBUTE, EQUIP_BARRIERS, EQUIP_FLAGS, NONE,
+    OPP_BENCH, OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, RANK_UP, SALVAGE, SELF, SWAPPABLE_BENCH, TRIGGERS,
+    TURN_DRAW, TURN_START, Effect,
     register_equip_magic, register_finisher, register_magic, register_seal, register_spell,
 )
 
@@ -388,3 +389,35 @@ register_equip_magic("SD-043", Effect(ANY_PLAYER, (Mill(1),)))
 register_equip_magic("SC-029", Effect(ANY_PLAYER, (RandomDiscard(),)))
 # フロスト人形:魔装した仲魔を横にして自分の山札の上から１枚引く。
 register_equip_magic("SC-030", Effect(NONE, (Draw(1),)))
+
+# ---------------- 升階、登場、回合開始、離場
+# 【ランクアップ X】自分の場に出ているXをトラッシュして手札からこの仲魔を場に出せる。この時自分の山札の上から１枚引く。
+# デスケルベロス、デスグリフォン、デススフィンクス
+RANK_UP |= {"SD-007": "クール", "SD-008": "ベール", "SC-001": "スフィンクス"}
+# ビビサナ、ラセツ、ラセツオー:場に出たときに自分の山札の上からN枚引く。召喚かハーモナイズに使う。
+ENTER_DRAW |= {"SC-005": 2, "SC-014": 1, "SC-015": 1}
+# アスモデウス、ダイアナ:全部のマスターはターンの初めに山札の上から１枚多く引く。
+TURN_DRAW |= {"SD-009": 1, "SD-010": 1}
+# ガネーシャ:場からトラッシュに送られる時に、自分の手札から１枚捨てて所有者の手札に戻せる。ハーモナイズしていた時は１枚だけ戻す。
+SALVAGE.add("SD-011")
+# デスケルベロス【魔法】アギラオ:好きな仲魔１体に熱のダメージ３０点を与える。
+register_magic("SD-007", Effect(ANY_DEMON, (Damage("heat", 30),)))
+# デスグリフォン【魔法】ディアラハン:好きな仲魔１体のダメージカウンターを全部取る。
+register_magic("SD-008", Effect(ANY_DEMON, (RemoveCounters(None),)))
+# デススフィンクス【魔法】デザートリドラ:自分の山札の上から２枚引く。
+register_magic("SC-001", Effect(NONE, (Draw(2),)))
+
+# ---------------- 看牌堆、魔源
+# ヴァンオー【魔法】タンタン / ユグドラシル:自分の山札の上から１枚めくって全部のマスターに見せる。それが魔源なら手札に加える。
+register_magic("SC-004", Effect(NONE, (RevealTop(),)))
+register_spell("SD-035", Effect(NONE, (RevealTop(),)))
+# メシアの角:自分の山札の上から３枚めくって見る。その後好きな順番で戻す。
+register_spell("SD-030", Effect(NONE, (PeekDeck(3, "own", "order"),)))
+# メシアの瞳:相手マスター１人の山札の上から３枚めくって見る。その後好きな順番で戻す。
+register_spell("SD-031", Effect(NONE, (PeekDeck(3, "opponent", "order"),)))
+# ゴールデン盗賊団:好きなマスター１人の山札の上から１枚めくって見る。その後捨てるか元に戻す。
+register_spell("SC-022", Effect(ANY_PLAYER, (PeekDeck(1, "target", "trash"),)))
+# イシスのピラミッド:好きなマスター１人の山札の上から３枚めくって見る。
+register_spell("SC-026", Effect(ANY_PLAYER, (PeekDeck(3, "target"),)))
+# 金のリンゴパイ:自分の手札からマグネタイトか魔石を１枚多く場に出せる。
+register_spell("SD-041", Effect(NONE, (ExtraSource(),)))
