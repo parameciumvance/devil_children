@@ -11,5 +11,5 @@
 
 ## 3. Reconciliation
 
-- [ ] 3.1 歸檔後更新 `card-data`、`deck-builder` 的 design.md(含行為決定與理由)
-- [ ] 3.2 `openspec/capability-map.md`;`openspec validate --all --strict` 通過
+- [x] 3.1 歸檔後更新 `card-data`、`deck-builder` 的 design.md(含行為決定與理由)
+- [x] 3.2 `openspec/capability-map.md`;`openspec validate --all --strict` 通過
