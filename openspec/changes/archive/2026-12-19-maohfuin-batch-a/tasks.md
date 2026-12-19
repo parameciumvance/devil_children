@@ -20,9 +20,9 @@
 
 ## 4. 核對
 
-- [ ] 4.1 使用者以 `tools/card_review_server.py` 核對 62 張
+- [x] 4.1 使用者以 `tools/card_review_server.py` 核對 62 張
 
 ## 5. Reconciliation
 
-- [ ] 5.1 歸檔後更新受影響 capability 的 design.md(含行為決定與理由)與 `docs/pending-decisions.md`
-- [ ] 5.2 `openspec/capability-map.md`;`openspec validate --all --strict` 通過
+- [x] 5.1 歸檔後更新受影響 capability 的 design.md(含行為決定與理由)與 `docs/pending-decisions.md`
+- [x] 5.2 `openspec/capability-map.md`;`openspec validate --all --strict` 通過

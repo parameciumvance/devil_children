@@ -13,15 +13,17 @@
     - 卡圖只有 352×512(megatenwiki 的掃描,Google Drive 的原檔也是這個大小),效果文的小字放大後仍然模糊;逐張核對時效果文主要靠官方卡表的佐證。
 - `src/devil/cards.py` 的 `load_cards()` / `load_decks()` 載入並驗證,結果快取;`validate_deck()` 回傳問題清單 `[{key, params}]`(`deck.unknown_card`、`deck.bad_count`、`deck.too_many_copies`、`deck.too_few`;同名卡以 `name_ja` 表示),說明由前端依目前語言組成,`problem_message()` 是伺服器端的繁中退路。
 - 卡片範圍:降魔傳(日版「降魔伝」)是 FD-001–FD-163(163 張)加 FC-001–FC-042(42 張)。FC 在降魔傳就有,以轉卡機(Carddass)發售;「魔伝復活」是後來的復刻,OCR 資料把 FC 標成復刻的系列名,以使用者確認為準。FD 與 FC 都已收錄(205 張);最終支援全部系列。
+- 第 2 系列「真王封印」(SD-000–061)與它的轉卡機版「ハーデスの闘争」(SC-001–042)共 104 張,分三批收錄(change `maohfuin-batch-a`,2026-12-19)。第一批 62 張已收錄(共 267 張);第二批(19 張:看牌堆、升階、新魔源、登場與離場效果)、第三批(23 張:先制反擊、封魔、封魔傷害免疫等)未收。
+- 真王封印沒有官方卡表佐證,62 張都帶「整張」註記、一律要逐張核對;使用者 2026-12-19 對照卡圖核對完,待修清單是空的(`image`)。日文卡名與種族另和 megatenwiki 的卡表比對,全部相符(該表沒有攻擊力、HP、得點)。SD-000 的種族在卡面上幾乎看不見,依該表記ミュート;SD-001 的攻擊力 60、SD-012 的攻擊力 90 是燙金不易辨識,由使用者確認。
 - 顯示用的卡片文字(change `i18n-foundation`,2026-12-11)放在 `data/cards.<lang>.json`(卡號 → `{name, effect, magic, race}`,依卡號排序),`cards.json` 只留日文權威資料;由 `GET /api/card-text/{lang}` 提供(`load_card_text()`),不把 `data/` 掛成靜態目錄。目前有 `cards.zh-TW.json`、`cards.zh-CN.json`、`cards.ja.json`、`cards.en.json`。
 - 簡中卡片文字(change `add-zh-cn`,2026-12-12)由 `tools/build_zh_cn.py` 從繁中自動轉換,不手改:卡名只用 OpenCC `t2s` 轉字形(沿用代理版譯名,沒有大陸代理版),效果文用 `tw2sp` 加工具內的保留 / 改寫詞表(例:「牠」→「它」);日文的種族與魔法名不受影響。屬性「闇」轉成「暗」。改了繁中(含重跑 `translate_effects.py`)要接著重跑;`tests/test_i18n.py` 檢查簡中檔等於轉換結果、沒有殘留繁體字。
 - 日文卡片文字(change `add-ja`,2026-12-12)由 `tools/build_ja_card_text.py` 從 `cards.json` 產生,不手改:`name` = `name_ja`、`effect` = `effect_ja`、`magic` = 魔法名原文(沒有魔法時為 null)、`race` = 種族。改了 `cards.json` 要重跑;`tests/test_i18n.py` 檢查檔案等於產生結果。
-- 英文卡片文字(change `add-en`,2026-12-12)由 `tools/translate_effects_en.py` 產生,不手改。卡名來自手寫的 `data/names_en.json`(方針:女神轉生系列有英文名的仲魔與技能沿用系列名稱,原創的意譯或音譯,人物用羅馬拼音;同名卡同英文名)。效果文照繁中工具的做法以整句對照的規則產生(擲骰條件、屬性、數字、卡名帶入;句間補空白),輸出有假名、漢字或全形標點就報錯並指出卡號;`magic` 是英文魔法名(與卡同名的用卡名,其餘查工具內的 `MAGIC`),`race` 是英文種族名。新卡要先補 `names_en.json`,句型沒有規則時補 `RULES`。
+- 英文卡片文字(change `add-en`,2026-12-12)由 `tools/translate_effects_en.py` 產生,不手改。卡名來自手寫的 `data/names_en.json`(方針:採用 megatenwiki 的英文卡名,大小寫與長音符號照該站;2026-12-19 起,267 張都與該站一致)。效果文照繁中工具的做法以整句對照的規則產生(擲骰條件、屬性、數字、卡名帶入;句間補空白),輸出有假名、漢字或全形標點就報錯並指出卡號;`magic` 是英文魔法名(與卡同名的用卡名,其餘查工具內的 `MAGIC`),`race` 是英文種族名。新卡要先補 `names_en.json`,句型沒有規則時補 `RULES`。
 - 繁中卡名沿用台灣代理版的卡名(Project Decision,使用者 2026-11-23):`data/names_zh.json` 是從代理版卡表(「第一系列基本包&補充包、第二系列補充包」的 FD / FC / SD 清單,照片在 Google Drive 的 `DevilChildrenTCG/chinese/`)轉錄的卡號 → 卡名對照,`tools/translate_effects.py` 把它寫進 `cards.zh-TW.json` 的 `name`。介面(盤面提示、行動記錄、卡片詳細、構築頁)顯示目前語言的卡名,日文名附在旁邊;引擎與同名卡判定仍用 `name_ja`。卡表上沒有魔法名,所以仲魔的魔法名只有在和某張降魔卡同名時(例如アギラオ = FD-116 灼熱之炎)才換成代理版卡名,其餘維持日文。
 - 繁中效果文(`cards.zh-TW.json` 的 `effect`)由 `tools/translate_effects.py` 以規則式替換從 `effect_ja` 產生(整句對照,數字與屬性帶入);有沒譯到的假名就報錯,所以新增卡片後要重跑並補規則。使用者回報譯文不順時改腳本裡的規則再重跑,不要直接改 `cards.zh-TW.json`。FC 卡原本有 9 張手寫的譯文,i18n-foundation 補了規則後全部由工具產生;唯一的字面差異是 FC-030 地返しの玉「轉為直立」→「轉回直立」(與 FD 一致,使用者 2026-12-11 合併時未提異議)。`magic` 是與降魔卡同名時換成代理版卡名的魔法名,`race` 維持日文;畫面的魔法名從 add-en 起依目前語言讀 `magic`(見 battle-ui design)。對戰畫面與構築頁的卡片詳細先顯示中譯,下面以較淡的字附原文。
 - 卡圖由 `tools/sync_card_images.py` 依 `download_manifest.csv` 複製到 `frontend/assets/cards/`(git 忽略)。
 
-- 收錄產品(change `product-filter`,2026-12-19):每張卡的 `sets` 是產品代號清單(一張卡可以屬於多個),代號清單是 `cards.py` 的 `SETS`,載入時驗證。目前只有 `goumaden`(降魔傳),205 張都是。加新系列時:`SETS`、`sets`、`frontend/decks.js` 的 `PRODUCTS`、產品圖 `frontend/products/<代號>.webp`、i18n 的 `product.<代號>` 一起補。產品圖進 git 與映像檔(同 gash),卡圖仍然不進。
+- 收錄產品(change `product-filter`,2026-12-19):每張卡的 `sets` 是產品代號清單(一張卡可以屬於多個),代號清單是 `cards.py` 的 `SETS`,載入時驗證。目前有 `goumaden`(降魔傳,205 張)與 `maohfuin`(真王封印,含轉卡機版,62 張)。加新系列時:`SETS`、`sets`、`frontend/decks.js` 的 `PRODUCTS`、產品圖 `frontend/products/<代號>.webp`、i18n 的 `product.<代號>` 一起補。產品圖進 git 與映像檔(同 gash),卡圖仍然不進。
 
 ## 卡面圖示的讀法
 
@@ -97,6 +99,8 @@ NPC 只有一步前瞻,幾乎不用重置類的卡(地返しの玉、ニケー)�
 | 屬性「闇」在簡中是「暗」 | Inferred(agent 2026-12-12) | OpenCC 的標準簡化;沒有大陸代理版可以參照 |
 | 日文卡片文字由 `cards.json` 產生 | Inferred(agent 2026-12-12) | 卡面日文就是權威資料,沒有另外翻譯的必要 |
 | 英文效果文以規則式工具產生 | Inferred(agent 2026-12-12) | 與繁中一致;新增卡片沒譯到會報錯 |
-| 英文卡名沿用女神轉生系列的英文名,原創的意譯或音譯 | Inferred(agent 2026-12-12) | 沒有官方英文版 |
+| 英文卡名採用 megatenwiki 的卡表 | Project Decision(使用者 2026-12-19) | 沒有官方英文版;取代原本的自訂譯名(2026-12-12)。種族的英文不跟,仍照使用者 2026-12-12 的決定 |
 | 屬性「熱」譯成 Fire;種族 God / Angel / Fiend / Yoma / Spirit / Oni / Dragon / Mute / Boss | Project Decision(使用者 2026-12-12) | 系列英文版的火炎屬性是 Fire;アクマ譯 Fiend 以免和 Demon 撞名 |
 | 起始包(黑之傳承、赤之傳承)與轉卡機版都併入「降魔傳」一個產品,不另外列 | Project Decision(使用者 2026-12-19) | 起始包的完整卡表找不到;代理版卡表也把黑之傳承與降魔傳合列 |
+| 真王封印的轉卡機版(SC)併入「真王封印」一個產品 | Project Decision(使用者 2026-12-19) | 與降魔傳的做法一致 |
+| SC 的繁中卡名是自譯 | Inferred(agent 2026-12-19) | 代理版卡表沒有 SC |

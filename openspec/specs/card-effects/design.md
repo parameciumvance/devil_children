@@ -81,10 +81,14 @@ src/devil/engine/effects/
 - 魔裝給的橫置效果:FC-036 マジックの御香 = `Effect(ANY_DEMON, (Damage("water", 10),))`。
 - 魔裝的持續效果以旗標表示:`necroma`(離開仲魔時仲魔回墓地,在 `_equip_removed` 處理;裝備流程在引擎的 `_equip`)、`no_untap`(回合開始不轉正位)、`no_attack`(不能宣告攻擊)。
 - 送墓但不是氣絕的仲魔(合體素材、魔除けのお札、ネクロマ被取下、デビライザー的回合結束)走引擎的 `_remove_demon`,發 `demon_trashed {player, demon, cards, reason}`,沒有人得點。
+- 真王封印第一批的節點(change `maohfuin-batch-a`):
+    - `Mill(count)` / `MillForDamage(attribute)`:從牌堆上方捨牌,發 `deck_discarded {player, cards, by}`,牌堆不足捨到空為止,變空不當場判負。`MillForDamage` 先以 `pending.kind: count` 問張數。
+    - `GainScore`、`ResetScores`(`scores_reset {by}`)、`DiscardAnyDraw`、`RandomDiscard`(伺服器亂數);`Draw(both)`、`Retrieve(attribute)`、`Negotiate(max_score)`、`Fusion(sizes, any_cost)` 是既有節點的新參數。
+    - 魔裝:`EQUIP_ATTRIBUTE` 登記只能裝給哪個屬性的仲魔(`fits_equip`),`EQUIP_BARRIERS` 登記魔裝給的結界。依效果文登記,不從卡面的屬性圖示推;測試檢查兩者相符。
 
 ## 尚未支援
 
-FD-001–163、FC-001–042 全部已登記(205 張);`tests/test_api.py` 檢查每一張的 `implemented`。後續系列的卡還沒有收錄。
+已收錄的 267 張(FD-001–163、FC-001–042、真王封印第一批 62 張)全部已登記;`tests/test_api.py` 檢查每一張的 `implemented`。真王封印其餘 42 張還沒有收錄(見 card-data design)。
 
 ## 行為決定與理由
 
@@ -134,3 +138,10 @@ FD-001–163、FC-001–042 全部已登記(205 張);`tests/test_api.py` 檢查�
 | ジバク:送進墓地的和要氣絕的不能是同一隻;自己沒有另一隻仲魔時不能使用 | Confirmed(使用者 2026-12-10) | 卡面是兩個「１体」 |
 | ジバク:結算時已經沒有可以送的仲魔,整張不結算 | Inferred(agent 2026-12-09) | 前半做不到,後半不發生 |
 | マハンマ:選一位魔力戰士(可以選自己),該玩家沒有仲魔時不能使用 | Inferred(沿用ムドオン) | 卡面「好きなマスター１人の仲魔全部」 |
+| 捨牌堆的效果指定牌堆是空的魔力戰士時不能使用(`spell.no_effect`) | Confirmed(使用者 2026-12-19) | 與「沒有東西可作用」的既有做法一致 |
+| ジゴクノゴウセツ、緊急突撃至少捨 1 張 | Confirmed(使用者 2026-12-19) | 0 張沒有作用 |
+| あなたも一緒に来ない？的「2点以下」看仲魔目前的得點,調和的看合計 | Confirmed(使用者 2026-12-19) | 得點以場上的數值為準 |
+| 合体事故不限費用;擲骰成功後可以放棄 | Confirmed(使用者 2026-12-19) | 卡面沒寫費用限制;放棄比照アヤシイ館的官方 Q&A |
+| 雪のカンザシ、フロスト人形、吹雪のオーラ由裝著它的仲魔的控制者使用 | Confirmed(使用者 2026-12-19) | 比照マジックの御香 |
+| ラグナロク的 20 點是「獲得」,不是設成 20 | Confirmed(使用者 2026-12-19) | 卡面用語 |
+| 吹雪のオーラ「手札を見ないで選べる」由伺服器隨機決定,不做選擇畫面 | Inferred(agent 2026-12-19) | 從蓋著的手牌選,和隨機等價 |
