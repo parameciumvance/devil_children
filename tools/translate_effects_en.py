@@ -22,8 +22,8 @@ NAMES = DATA / "names_en.json"
 OUT = DATA / "cards.en.json"
 
 ATTR = {"聖": "Holy", "闇": "Dark", "熱": "Fire", "風": "Wind", "水": "Water"}
-RACE = {"カミ": "God", "テンシ": "Angel", "アクマ": "Fiend", "ヨウマ": "Yoma", "レイ": "Spirit", "オニ": "Oni",
-        "リュウ": "Dragon", "ミュート": "Mute", "ボス": "Boss"}
+RACE = {"カミ": "God", "テンシ": "Divine", "アクマ": "Akuma", "ヨウマ": "Yoma", "レイ": "Specter", "オニ": "Oni",
+        "リュウ": "Ryu", "ミュート": "Mute", "ボス": "Boss"}
 COLOR = {"赤": "Red", "青": "Blue", "白": "White"}
 # 沒有同名卡片的魔法名(有同名卡片的用 names_en.json 的卡名)
 MAGIC = {

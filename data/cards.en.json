@@ -3,7 +3,7 @@
   "name": "Cool",
   "effect": "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon.",
   "magic": "Agilao",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FC-002": {
   "name": "Frost Ace",
@@ -27,19 +27,19 @@
   "name": "Veil",
   "effect": "[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
   "magic": "Diarahan",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FC-006": {
   "name": "Clock Rabbit",
   "effect": "[Magic] Magic Clock\nGain 1 Blue mana.",
   "magic": "Magic Clock",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FC-007": {
   "name": "Bahan",
   "effect": "[Magic] Nyoro-Nyaan\nGain 1 Red mana.",
   "magic": "Nyoro-Nyaan",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FC-008": {
   "name": "Quetzalcoatl",
@@ -63,7 +63,7 @@
   "name": "Salamander",
   "effect": "[Magic] Agi\nDeal 10 Fire damage to any 1 Demon.",
   "magic": "Agi",
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FC-012": {
   "name": "Dwarf",
@@ -93,7 +93,7 @@
   "name": "Phantom",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FC-017": {
   "name": "Pixie",
@@ -105,7 +105,7 @@
   "name": "Hippogriff",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FC-019": {
   "name": "Gnome",
@@ -129,7 +129,7 @@
   "name": "Shura",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FC-023": {
   "name": "Pegasus",
@@ -255,7 +255,7 @@
   "name": "Cool",
   "effect": "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon.",
   "magic": "Agilao",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-002": {
   "name": "Lucifer",
@@ -277,7 +277,7 @@
  },
  "FD-005": {
   "name": "Michael",
-  "effect": "[Magic] Glorious Holiness\nChoose 1 Angel Demon from your Trash and return it to your hand.",
+  "effect": "[Magic] Glorious Holiness\nChoose 1 Divine Demon from your Trash and return it to your hand.",
   "magic": "Glorious Holiness",
   "race": "Boss"
  },
@@ -285,13 +285,13 @@
   "name": "Ankou",
   "effect": "At the start of the turn, roll the die. On a 1, 2, 3, 4 or 5, this Demon falls asleep.\n(Asleep: turn the card upside down.)",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-007": {
   "name": "Susano-o",
   "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-008": {
   "name": "Uriel",
@@ -315,13 +315,13 @@
   "name": "Doppelganger",
   "effect": "[Finisher]\nThis Demon can attack using the opposing Demon's Attack.\nCannot be used when counterattacking.",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-012": {
   "name": "Sandman",
   "effect": "[Magic] Dormina\nRoll the die. On a 1, 2 or 3, put any 1 Demon to sleep.\n(Asleep: turn the card upside down.)",
   "magic": "Dormina",
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-013": {
   "name": "Qing Niuguai",
@@ -339,13 +339,13 @@
   "name": "Veil",
   "effect": "[Magic] Diarahan\nRemove all damage counters from any 1 Demon.",
   "magic": "Diarahan",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-016": {
   "name": "Nightmare",
   "effect": "[Finisher]\nRoll the die. On a 1, 2 or 3, the attacked Demon falls asleep.\nCan only be used when attacking. (Asleep: turn the card upside down.)",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-017": {
   "name": "King Frost",
@@ -387,19 +387,19 @@
   "name": "Merkabah",
   "effect": "",
   "magic": null,
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-024": {
   "name": "Nisroc",
   "effect": "[Magic] Ross Disher\nGive any 1 Demon -10 Attack.",
   "magic": "Ross Disher",
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-025": {
   "name": "Nekomata",
   "effect": "[Magic] Marin Karin\nMake any 1 Master discard 1 card.\n(The opponent chooses the card to discard.)",
   "magic": "Marin Karin",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-026": {
   "name": "Jack-o'-Lantern",
@@ -423,19 +423,19 @@
   "name": "Counting Sheep",
   "effect": "[Magic] Hypno Wave\nRoll the die. On a 1, 2 or 3, put all Demons of any 1 Master to sleep.\n(Asleep: turn the card upside down.)",
   "magic": "Hypno Wave",
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-030": {
   "name": "Mokoi",
   "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-031": {
   "name": "One-Horned Dragon",
   "effect": "",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-032": {
   "name": "Nekhbet",
@@ -447,13 +447,13 @@
   "name": "Arachne",
   "effect": "[Magic] Dormina\nPut any 1 Demon to sleep.\n(Asleep: turn the card upside down.)",
   "magic": "Dormina",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-034": {
   "name": "Prince",
   "effect": "[Magic] Wand Lancer\nMove any number of damage counters from any 1 Demon to this Prince.\nYou must not make it faint.",
   "magic": "Wand Lancer",
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-035": {
   "name": "Humbaba",
@@ -477,7 +477,7 @@
   "name": "Undine",
   "effect": "[Magic] Water Dance\nRemove all damage counters.\nCan only be used on this Undine.",
   "magic": "Water Dance",
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-039": {
   "name": "Troll",
@@ -501,7 +501,7 @@
   "name": "Makara",
   "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-043": {
   "name": "Kudakitsune",
@@ -519,7 +519,7 @@
   "name": "Nike",
   "effect": "[Magic] Winner's Song\nUntap any 1 Demon.",
   "magic": "Winner's Song",
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-046": {
   "name": "Issun-boushi",
@@ -531,31 +531,31 @@
   "name": "Baku",
   "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-048": {
   "name": "Cockatrice",
   "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-049": {
   "name": "Sand Dragon",
   "effect": "",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-050": {
   "name": "Vetala",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-051": {
   "name": "Koakuma",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-052": {
   "name": "Harpy",
@@ -567,19 +567,19 @@
   "name": "Mizuchi",
   "effect": "",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-054": {
   "name": "Gingitsune",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-055": {
   "name": "Quicksilver",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-056": {
   "name": "Unicorn",
@@ -597,7 +597,7 @@
   "name": "Cait Sith",
   "effect": "[Magic] Cat's Pride\nGive any 1 Demon +10 Attack.",
   "magic": "Cat's Pride",
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-059": {
   "name": "Kijimunaa",
@@ -609,7 +609,7 @@
   "name": "Dynamis",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-061": {
   "name": "Yukinko",
@@ -633,7 +633,7 @@
   "name": "Chi Long",
   "effect": "",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-065": {
   "name": "Byakko",
@@ -651,13 +651,13 @@
   "name": "Ifrit",
   "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-068": {
   "name": "Dullahan",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-069": {
   "name": "Koropokkuru",
@@ -675,7 +675,7 @@
   "name": "Watcher",
   "effect": "[Magic] Diarama\nRemove 2 damage counters from any 1 Demon.\nYou may remove just 1 instead.",
   "magic": "Diarama",
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-072": {
   "name": "Shock",
@@ -687,7 +687,7 @@
   "name": "Virtue",
   "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Angel"
+  "race": "Divine"
  },
  "FD-074": {
   "name": "Snappy",
@@ -699,7 +699,7 @@
   "name": "Vampire",
   "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "FD-076": {
   "name": "Agathion",
@@ -729,19 +729,19 @@
   "name": "Anubis",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "FD-081": {
   "name": "Orochi",
   "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-082": {
   "name": "Wyvern",
   "effect": "[Barrier: Water] Nullify Water attacks, Magic and damage.",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "FD-083": {
   "name": "Mandrake",
@@ -1233,13 +1233,13 @@
   "name": "Hakuryū",
   "effect": "",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "SC-003": {
   "name": "Kraken",
   "effect": "",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "SC-006": {
   "name": "Vritra",
@@ -1251,13 +1251,13 @@
   "name": "Galgalim",
   "effect": "",
   "magic": null,
-  "race": "Angel"
+  "race": "Divine"
  },
  "SC-008": {
   "name": "Stymphalides",
   "effect": "[Magic] Exhaust Gas\nDiscard 2 cards from the top of any Deck.",
   "magic": "Exhaust Gas",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "SC-009": {
   "name": "Hellhound",
@@ -1287,7 +1287,7 @@
   "name": "Shura King",
   "effect": "[Finisher]\nIf the opposing Demon is Holy, this Demon gets +30 Attack.",
   "magic": null,
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "SC-017": {
   "name": "Hraesvelgr",
@@ -1305,7 +1305,7 @@
   "name": "Fafnir",
   "effect": "[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "SC-020": {
   "name": "Mamudo",
@@ -1413,13 +1413,13 @@
   "name": "Isis",
   "effect": "[Magic] Wizdark\nDiscard 3 cards from the top of any Deck.",
   "magic": "Wizdark",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "SD-006": {
   "name": "Seraphim",
   "effect": "[Barrier: Dark] Nullify Dark attacks, Magic and damage.",
   "magic": null,
-  "race": "Angel"
+  "race": "Divine"
  },
  "SD-012": {
   "name": "Caladcholg",
@@ -1431,43 +1431,43 @@
   "name": "Qing Long",
   "effect": "",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "SD-016": {
   "name": "Zaccoum",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "SD-017": {
   "name": "Persona",
   "effect": "",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "SD-019": {
   "name": "Ratatoskr",
   "effect": "[Magic] Frusty\nDiscard 1 card from the top of any 1 Master's Deck.",
   "magic": "Frusty",
-  "race": "Fiend"
+  "race": "Akuma"
  },
  "SD-020": {
   "name": "Zepar",
   "effect": "[Magic] Broken Heart\nDiscard 1 card from the top of any Deck.",
   "magic": "Broken Heart",
-  "race": "Angel"
+  "race": "Divine"
  },
  "SD-021": {
   "name": "Onibi",
   "effect": "[Finisher]\nRoll the die. On a 1, 3 or 5, +10 Attack.",
   "magic": null,
-  "race": "Spirit"
+  "race": "Specter"
  },
  "SD-022": {
   "name": "Otohime",
   "effect": "[Barrier: Fire] Nullify Fire attacks, Magic and damage.",
   "magic": null,
-  "race": "Dragon"
+  "race": "Ryu"
  },
  "SD-023": {
   "name": "Golem",

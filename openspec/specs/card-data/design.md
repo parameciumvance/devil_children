@@ -99,8 +99,9 @@ NPC 只有一步前瞻,幾乎不用重置類的卡(地返しの玉、ニケー)�
 | 屬性「闇」在簡中是「暗」 | Inferred(agent 2026-12-12) | OpenCC 的標準簡化;沒有大陸代理版可以參照 |
 | 日文卡片文字由 `cards.json` 產生 | Inferred(agent 2026-12-12) | 卡面日文就是權威資料,沒有另外翻譯的必要 |
 | 英文效果文以規則式工具產生 | Inferred(agent 2026-12-12) | 與繁中一致;新增卡片沒譯到會報錯 |
-| 英文卡名採用 megatenwiki 的卡表 | Project Decision(使用者 2026-12-19) | 沒有官方英文版;取代原本的自訂譯名(2026-12-12)。種族的英文不跟,仍照使用者 2026-12-12 的決定 |
-| 屬性「熱」譯成 Fire;種族 God / Angel / Fiend / Yoma / Spirit / Oni / Dragon / Mute / Boss | Project Decision(使用者 2026-12-12) | 系列英文版的火炎屬性是 Fire;アクマ譯 Fiend 以免和 Demon 撞名 |
+| 英文卡名採用 megatenwiki 的卡表 | Project Decision(使用者 2026-12-19) | 沒有官方英文版;取代原本的自訂譯名(2026-12-12) |
+| 屬性「熱」譯成 Fire | Project Decision(使用者 2026-12-12) | 系列英文版的火炎屬性是 Fire |
+| 種族的英文採用 megatenwiki:God / Divine / Akuma / Yoma / Specter / Oni / Ryu / Mute / Boss | Project Decision(使用者 2026-12-19) | 與英文卡名同一來源;取代 2026-12-12 的 Angel / Fiend / Spirit / Dragon |
 | 起始包(黑之傳承、赤之傳承)與轉卡機版都併入「降魔傳」一個產品,不另外列 | Project Decision(使用者 2026-12-19) | 起始包的完整卡表找不到;代理版卡表也把黑之傳承與降魔傳合列 |
 | 真王封印的轉卡機版(SC)併入「真王封印」一個產品 | Project Decision(使用者 2026-12-19) | 與降魔傳的做法一致 |
 | SC 的繁中卡名是自譯 | Inferred(agent 2026-12-19) | 代理版卡表沒有 SC |

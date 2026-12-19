@@ -254,7 +254,7 @@ def test_en_card_text_matches_tool():
 
 def test_en_card_text_fd_001():
     text = load_card_text("en")["FD-001"]
-    assert text["name"] == "Cool" and text["magic"] == "Agilao" and text["race"] == "Fiend"
+    assert text["name"] == "Cool" and text["magic"] == "Agilao" and text["race"] == "Akuma"
     assert text["effect"] == "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon."
 
 
