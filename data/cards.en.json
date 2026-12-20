@@ -1289,6 +1289,12 @@
   "magic": null,
   "race": "Boss"
  },
+ "SC-011": {
+  "name": "Arche",
+  "effect": "Nullifies damage from Seals.",
+  "magic": null,
+  "race": "Divine"
+ },
  "SC-012": {
   "name": "Deva",
   "effect": "[Finisher]\nIf the opposing Demon is Dark, this Demon gets +30 Attack.",
@@ -1415,6 +1421,12 @@
   "magic": null,
   "race": null
  },
+ "SC-033": {
+  "name": "Scales of the Dead",
+  "effect": "Swap the values of Attack and HP.\nBonuses from Equips are swapped too.",
+  "magic": null,
+  "race": null
+ },
  "SC-034": {
   "name": "Ring of the Sun",
   "effect": "Equip only to a Fire Demon.\n+40 Attack.",
@@ -1430,6 +1442,42 @@
  "SC-036": {
   "name": "Feather of Simurgh",
   "effect": "Equip only to a Wind Demon.\n+30 Attack, +30 HP.",
+  "magic": null,
+  "race": null
+ },
+ "SC-037": {
+  "name": "Water Wall",
+  "effect": "Put 1 attacking Fire Demon into the Trash.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "SC-038": {
+  "name": "Acid Rain",
+  "effect": "When a Water Demon attacks, put 2 of that Master's Sources into the Trash.\nYou may choose to put only 1 Source into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "SC-039": {
+  "name": "Ruined Struggle",
+  "effect": "Return 1 attacking Wind Demon to its owner's hand.\nIts Equips go to the Trash, and all harmonized cards are returned.\nWhen you do, draw 2 cards from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-040": {
+  "name": "Light Palace",
+  "effect": "1 attacking Dark Demon faints.",
+  "magic": null,
+  "race": null
+ },
+ "SC-041": {
+  "name": "Dark Gate",
+  "effect": "Put 1 attacking Holy Demon on top of its owner's Deck.\nIts Equips go to the Trash, and all harmonized cards are returned. When you do, draw 2 cards from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SC-042": {
+  "name": "Mammon's Demand",
+  "effect": "Nullify the die just rolled and roll it again.",
   "magic": null,
   "race": null
  },
@@ -1450,6 +1498,18 @@
   "effect": "[Magic] Damproto\nDiscard 4 cards from the top of any 1 Master's Deck.",
   "magic": "Damproto",
   "race": "Boss"
+ },
+ "SD-003": {
+  "name": "Demogorgon",
+  "effect": "Nullifies damage from Seals.",
+  "magic": null,
+  "race": "Boss"
+ },
+ "SD-004": {
+  "name": "Power",
+  "effect": "[Finisher]\nThis Demon can counterattack before the attack.",
+  "magic": null,
+  "race": "Divine"
  },
  "SD-005": {
   "name": "Isis",
@@ -1499,6 +1559,18 @@
   "magic": null,
   "race": "Oni"
  },
+ "SD-013": {
+  "name": "Paimon",
+  "effect": "[Finisher]\nThis Demon can counterattack before the attack.",
+  "magic": null,
+  "race": "Oni"
+ },
+ "SD-014": {
+  "name": "Scylla",
+  "effect": "Nullifies damage from Seals.",
+  "magic": null,
+  "race": "Mute"
+ },
  "SD-015": {
   "name": "Qing Long",
   "effect": "",
@@ -1516,6 +1588,12 @@
   "effect": "",
   "magic": null,
   "race": "Specter"
+ },
+ "SD-018": {
+  "name": "Garm",
+  "effect": "[Finisher]\nThis Demon can counterattack before the attack.",
+  "magic": null,
+  "race": "Yoma"
  },
  "SD-019": {
   "name": "Ratatoskr",
@@ -1631,6 +1709,18 @@
   "magic": null,
   "race": null
  },
+ "SD-038": {
+  "name": "Magic Detector",
+  "effect": "Put 1 face-down Seal into the Trash.",
+  "magic": null,
+  "race": null
+ },
+ "SD-039": {
+  "name": "DeviGenome",
+  "effect": "Put 1 face-down Seal into the Trash.\nSeals cannot be used in response.",
+  "magic": null,
+  "race": null
+ },
  "SD-040": {
   "name": "Belial's Trap",
   "effect": "Roll the die. On a 1, 2 or 3, discard 4 cards from the top of any 1 Master's Deck.",
@@ -1694,6 +1784,54 @@
  "SD-050": {
   "name": "Seraph Bra",
   "effect": "Equip only to a Holy Demon.\n[Barrier: Wind] Nullify Wind attacks, Magic and damage.",
+  "magic": null,
+  "race": null
+ },
+ "SD-051": {
+  "name": "King Riser",
+  "effect": "When attacked, put 1 Demon from your hand onto the field with Attack +60 to fight back.\nEven if that Demon does not faint, put it into the Trash at the end of the turn. This scores no points.\nThis Seal can be used even if you have 3 Demons on the field.",
+  "magic": null,
+  "race": null
+ },
+ "SD-052": {
+  "name": "Holy Barrier",
+  "effect": "Any 1 Holy Demon takes no damage this turn.",
+  "magic": null,
+  "race": null
+ },
+ "SD-053": {
+  "name": "Shadow Break",
+  "effect": "When a Dark Demon is attacked, the attacking Demon faints from Dark damage.\nHowever, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "SD-054": {
+  "name": "Marble Land",
+  "effect": "Any 1 Wind Demon gets HP +30.\nWhen you do, draw 1 card from the top of your Deck.\nIf it faints when its HP returns to normal at the end of the turn, no points are scored.",
+  "magic": null,
+  "race": null
+ },
+ "SD-055": {
+  "name": "Eliusnir",
+  "effect": "When a Water Demon is attacked, put the attacking Demon on top of its owner's Deck.\nIts Equips go to the Trash, and all harmonized cards are returned. When you do, draw 1 card from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-056": {
+  "name": "Eruption",
+  "effect": "Any 1 Fire Demon gets Attack +60.\nWhen you do, draw 1 card from the top of your Deck.",
+  "magic": null,
+  "race": null
+ },
+ "SD-057": {
+  "name": "Quick Buster",
+  "effect": "Any 1 Demon can counterattack before the attack.",
+  "magic": null,
+  "race": null
+ },
+ "SD-058": {
+  "name": "Dekunda",
+  "effect": "Put the Equip that was just played into the Trash.\nWhen you do, draw 1 card from the top of your Deck.",
   "magic": null,
   "race": null
  },

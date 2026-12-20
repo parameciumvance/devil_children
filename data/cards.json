@@ -6567,6 +6567,34 @@
   ]
  },
  {
+  "id": "SC-011",
+  "name_ja": "アルケー",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "封魔によるダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SC-012",
   "name_ja": "デーバ",
   "type": "demon",
@@ -7209,6 +7237,34 @@
   ]
  },
  {
+  "id": "SC-033",
+  "name_ja": "死者の天秤",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックとＨＰの数値が入れ替わる。\n魔装の分も入れ替わる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SC-034",
   "name_ja": "太陽の指輪",
   "type": "equip",
@@ -7283,6 +7339,174 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "風の仲魔に魔装する。\nアタックを＋３０、ＨＰを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-037",
+  "name_ja": "ウォーターウォール",
+  "type": "seal",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した熱の仲魔１体をトラッシュに送る。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-038",
+  "name_ja": "アシッドレイン",
+  "type": "seal",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔が攻撃したとき、そのマスターの魔源を２つトラッシュに送る。\nトラッシュに送る魔源は１つでも良い。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-039",
+  "name_ja": "荒廃した闘争",
+  "type": "seal",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した風の仲魔１体を所有者の手札に戻す。\n魔装はトラッシュに送り、ハーモナイズは全部戻す。\nこの時自分の山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-040",
+  "name_ja": "ライトパレス",
+  "type": "seal",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した闇の仲魔１体を気絶させる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-041",
+  "name_ja": "ダークゲート",
+  "type": "seal",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した聖の仲魔１体を所有者の山札の上に置く。\n魔装はトラッシュに送り、ハーモナイズは全部戻す。この時自分の山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-042",
+  "name_ja": "マモンの要求",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今振ったダイスを無効にして、もう一度振りなおす。",
   "sets": [
    "maohfuin"
   ],
@@ -7395,6 +7619,73 @@
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
    "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-003",
+  "name_ja": "デモゴルゴン",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 50,
+  "hp": 60,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "封魔によるダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 50 / 60 / 3"
+  ]
+ },
+ {
+  "id": "SD-004",
+  "name_ja": "パワー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 30,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n攻撃より先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 30 / 50 / 4"
   ]
  },
  {
@@ -7668,6 +7959,72 @@
   ]
  },
  {
+  "id": "SD-013",
+  "name_ja": "パイモン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n攻撃より先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 30 / 10 / 2"
+  ]
+ },
+ {
+  "id": "SD-014",
+  "name_ja": "スキュラ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "封魔によるダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SD-015",
   "name_ja": "セイリュウ",
   "type": "demon",
@@ -7742,6 +8099,43 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-018",
+  "name_ja": "ガルム",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n攻撃より先に反撃出来る。",
   "sets": [
    "maohfuin"
   ],
@@ -8338,6 +8732,62 @@
   ]
  },
  {
+  "id": "SD-038",
+  "name_ja": "魔力探知機",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "伏せてある封魔１つをトラッシュに送る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-039",
+  "name_ja": "デビゲノム",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "伏せてある封魔１つをトラッシュに送る。\n封魔によって割り込む事が出来ない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
   "id": "SD-040",
   "name_ja": "ベリアルの罠",
   "type": "spell",
@@ -8636,6 +9086,230 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "聖の仲魔に魔装する。\n【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-051",
+  "name_ja": "キングライザー",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃に対し自分の手札からアタックを＋６０した仲魔１体を出して応戦する。\n出した仲魔が気絶しなくてもターンの終わりにトラッシュに送る、この場合は得点にはならない。\n自分の場に仲魔が３体出ていてもこの封魔は使える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-052",
+  "name_ja": "ホーリーバリア",
+  "type": "seal",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな聖の仲魔１体は、このターンの間ダメージを受けない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-053",
+  "name_ja": "シャドーブレイク",
+  "type": "seal",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "闇の仲魔が攻撃された時、攻撃した仲魔を闇のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-054",
+  "name_ja": "マーブルランド",
+  "type": "seal",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな風の仲魔１体のHPを＋３０する。\nこの時自分の山札の上から１枚引く。\nターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-055",
+  "name_ja": "エリューズニル",
+  "type": "seal",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔が攻撃された時、攻撃した仲魔を所有者の山札の上に置く。\n魔装はトラッシュに送り、ハーモナイズは全部戻す。この時自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-056",
+  "name_ja": "噴火",
+  "type": "seal",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな熱の仲魔１体のアタックを＋６０する。\nこの時自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-057",
+  "name_ja": "クイックバスター",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体は攻撃よりも先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-058",
+  "name_ja": "デクンダ",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今出された魔装をトラッシュに送る。\nこの時自分の山札の上から１枚引く。",
   "sets": [
    "maohfuin"
   ],

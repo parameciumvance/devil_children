@@ -134,7 +134,8 @@ def test_cards_implemented(client):
     assert cards["FD-042"]["implemented"] is True                # 結界仲魔
     assert cards["FD-162"]["implemented"] is True                # 魔源
     assert cards["FD-158"]["implemented"] is True                # 封魔
-    assert len(cards) == 286 and all(c["implemented"] for c in cards.values())      # 收錄的卡全部已實作
+    assert len(cards) == 309 and all(c["implemented"] for c in cards.values())      # 收錄的卡全部已實作
+    assert {i for i, c in cards.items() if c["targets_seal"]} == {"SD-038", "SD-039"}      # 點封魔區的降魔
     assert cards["FD-001"]["implemented"] is True                # クール:魔法已實作
     assert cards["FD-002"]["implemented"] is True                # ルシファー:目標是魔力戰士的魔法
     assert cards["FD-120"]["implemented"] is True                # カオスブレイク

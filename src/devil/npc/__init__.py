@@ -113,14 +113,19 @@ def _keep_playing(game: Game, me: int, others: list[dict], rng: random.Random) -
 
 
 def _value(game: Game, me: int, cmd: dict, rng: random.Random) -> float:
-    """在複本上執行 cmd 之後的投影值;會擲骰時取幾次平均。"""
+    """在複本上執行 cmd 之後的投影值;會擲骰時取幾次平均(マモンの要求的重擲:1–6 各算一次)。"""
     total, runs = 0.0, 1
+    pending = game.state.pending
+    reroll = pending is not None and pending.get("trigger") == "dice" and cmd.get("use")
     i = 0
     while i < runs:
         sim = clone(game, rng)
+        if reroll:
+            runs = 6
+            sim.state.dice_queue = [i + 1]
         events = apply(sim, cmd)
         events += _resolve(sim, me, depth=2)
-        if i == 0 and any(e["type"] == "dice_rolled" for e in events):
+        if i == 0 and not reroll and any(e["type"] == "dice_rolled" for e in events):
             runs = DICE_SAMPLES
         value = _project(sim, me)
         if _pool_total(sim, me) > _pool_total(game, me) or _returns(game, cmd) and _pool_total(sim, me):

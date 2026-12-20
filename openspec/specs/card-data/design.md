@@ -13,8 +13,8 @@
     - 卡圖只有 352×512(megatenwiki 的掃描,Google Drive 的原檔也是這個大小),效果文的小字放大後仍然模糊;逐張核對時效果文主要靠官方卡表的佐證。
 - `src/devil/cards.py` 的 `load_cards()` / `load_decks()` 載入並驗證,結果快取;`validate_deck()` 回傳問題清單 `[{key, params}]`(`deck.unknown_card`、`deck.bad_count`、`deck.too_many_copies`、`deck.too_few`;同名卡以 `name_ja` 表示),說明由前端依目前語言組成,`problem_message()` 是伺服器端的繁中退路。
 - 卡片範圍:降魔傳(日版「降魔伝」)是 FD-001–FD-163(163 張)加 FC-001–FC-042(42 張)。FC 在降魔傳就有,以轉卡機(Carddass)發售;「魔伝復活」是後來的復刻,OCR 資料把 FC 標成復刻的系列名,以使用者確認為準。FD 與 FC 都已收錄(205 張);最終支援全部系列。
-- 第 2 系列「真王封印」(SD-000–061)與它的轉卡機版「ハーデスの闘争」(SC-001–042)共 104 張,分三批收錄(change `maohfuin-batch-a`,2026-12-19)。第一批 62 張與第二批 19 張(change `maohfuin-batch-b`:看牌堆、升階、新魔源、登場與離場效果)已收錄(共 286 張);第三批(23 張:先制反擊、封魔、封魔傷害免疫等)未收。
-- 真王封印沒有官方卡表佐證,已收錄的 81 張都帶「整張」註記、一律要逐張核對;使用者 2026-12-19 分兩批對照卡圖核對完,待修清單是空的(`image`)。日文卡名與種族另和 megatenwiki 的卡表比對,全部相符(該表沒有攻擊力、HP、得點)。SD-000 的種族在卡面上幾乎看不見,依該表記ミュート;SD-001 的攻擊力 60、SD-012 的攻擊力 90 是燙金不易辨識,由使用者確認。
+- 第 2 系列「真王封印」(SD-000–061)與它的轉卡機版「ハーデスの闘争」(SC-001–042)共 104 張,分三批收錄(change `maohfuin-batch-a`,2026-12-19)。第一批 62 張與第二批 19 張(change `maohfuin-batch-b`:看牌堆、升階、新魔源、登場與離場效果)、第三批 23 張(change `maohfuin-batch-c`,2026-12-20:先制反擊、封魔、封魔傷害免疫等)都已收錄,共 309 張。
+- 真王封印沒有官方卡表佐證,104 張都帶「整張」註記、一律要逐張核對;使用者 2026-12-19、12-20 分三批對照卡圖核對完,待修清單是空的(`image`)。日文卡名與種族另和 megatenwiki 的卡表比對,全部相符(該表沒有攻擊力、HP、得點)。SD-000 的種族在卡面上幾乎看不見,依該表記ミュート;SD-001 的攻擊力 60、SD-012 的攻擊力 90,以及 SD-003(50 / 60 / 3)、SD-004(30 / 50 / 4,原本讀成 HP 60)、SD-013(30 / 10 / 2)的攻擊力 / HP / 得點是燙金不易辨識,由使用者確認。
 - 顯示用的卡片文字(change `i18n-foundation`,2026-12-11)放在 `data/cards.<lang>.json`(卡號 → `{name, effect, magic, race}`,依卡號排序),`cards.json` 只留日文權威資料;由 `GET /api/card-text/{lang}` 提供(`load_card_text()`),不把 `data/` 掛成靜態目錄。目前有 `cards.zh-TW.json`、`cards.zh-CN.json`、`cards.ja.json`、`cards.en.json`。
 - 簡中卡片文字(change `add-zh-cn`,2026-12-12)由 `tools/build_zh_cn.py` 從繁中自動轉換,不手改:卡名只用 OpenCC `t2s` 轉字形(沿用代理版譯名,沒有大陸代理版),效果文用 `tw2sp` 加工具內的保留 / 改寫詞表(例:「牠」→「它」);日文的種族與魔法名不受影響。屬性「闇」轉成「暗」。改了繁中(含重跑 `translate_effects.py`)要接著重跑;`tests/test_i18n.py` 檢查簡中檔等於轉換結果、沒有殘留繁體字。
 - 日文卡片文字(change `add-ja`,2026-12-12)由 `tools/build_ja_card_text.py` 從 `cards.json` 產生,不手改:`name` = `name_ja`、`effect` = `effect_ja`、`magic` = 魔法名原文(沒有魔法時為 null)、`race` = 種族。改了 `cards.json` 要重跑;`tests/test_i18n.py` 檢查檔案等於產生結果。
@@ -23,7 +23,7 @@
 - 繁中效果文(`cards.zh-TW.json` 的 `effect`)由 `tools/translate_effects.py` 以規則式替換從 `effect_ja` 產生(整句對照,數字與屬性帶入);有沒譯到的假名就報錯,所以新增卡片後要重跑並補規則。使用者回報譯文不順時改腳本裡的規則再重跑,不要直接改 `cards.zh-TW.json`。FC 卡原本有 9 張手寫的譯文,i18n-foundation 補了規則後全部由工具產生;唯一的字面差異是 FC-030 地返しの玉「轉為直立」→「轉回直立」(與 FD 一致,使用者 2026-12-11 合併時未提異議)。`magic` 是與降魔卡同名時換成代理版卡名的魔法名,`race` 維持日文;畫面的魔法名從 add-en 起依目前語言讀 `magic`(見 battle-ui design)。對戰畫面與構築頁的卡片詳細先顯示中譯,下面以較淡的字附原文。
 - 卡圖由 `tools/sync_card_images.py` 依 `download_manifest.csv` 複製到 `frontend/assets/cards/`(git 忽略)。
 
-- 收錄產品(change `product-filter`,2026-12-19):每張卡的 `sets` 是產品代號清單(一張卡可以屬於多個),代號清單是 `cards.py` 的 `SETS`,載入時驗證。目前有 `goumaden`(降魔傳,205 張)與 `maohfuin`(真王封印,含轉卡機版,81 張)。加新系列時:`SETS`、`sets`、`frontend/decks.js` 的 `PRODUCTS`、產品圖 `frontend/products/<代號>.webp`、i18n 的 `product.<代號>` 一起補。產品圖進 git 與映像檔(同 gash),卡圖仍然不進。
+- 收錄產品(change `product-filter`,2026-12-19):每張卡的 `sets` 是產品代號清單(一張卡可以屬於多個),代號清單是 `cards.py` 的 `SETS`,載入時驗證。目前有 `goumaden`(降魔傳,205 張)與 `maohfuin`(真王封印,含轉卡機版,104 張)。加新系列時:`SETS`、`sets`、`frontend/decks.js` 的 `PRODUCTS`、產品圖 `frontend/products/<代號>.webp`、i18n 的 `product.<代號>` 一起補。產品圖進 git 與映像檔(同 gash),卡圖仍然不進。
 
 ## 卡面圖示的讀法
 

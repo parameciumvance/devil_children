@@ -172,8 +172,8 @@ def test_starter_can_break_through_every_barrier():
 
 def test_card_sets():
     cards = load_cards().values()
-    assert len(cards) == 286
-    for prefixes, sets, count in ((("FD-", "FC-"), ("goumaden",), 205), (("SD-", "SC-"), ("maohfuin",), 81)):
+    assert len(cards) == 309
+    for prefixes, sets, count in ((("FD-", "FC-"), ("goumaden",), 205), (("SD-", "SC-"), ("maohfuin",), 104)):
         mine = [c for c in cards if c.id.startswith(prefixes)]        # 起始包與轉卡機版都併入各自的系列
         assert len(mine) == count and {c.sets for c in mine} == {sets}
 

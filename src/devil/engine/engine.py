@@ -16,8 +16,8 @@ from .effects import (
     ENTER_DRAW, EQUIP_ATTRIBUTE, EQUIP_FLAGS, EQUIP_MAGIC, FINISHERS, MAGIC, RANK_UP, SALVAGE, SEALS, SPELLS, TURN_DRAW,
     TURN_START, equip_flag, fits_equip,
 )
-from .effects.nodes import PUSHED, Draw
-from .effects.registry import NO_TARGET, PLAYER, SELF
+from .effects.nodes import PUSHED, WAIT, Draw
+from .effects.registry import DICE, NO_TARGET, PLAYER, SELF
 from .errors import IllegalCommand
 from .payment import HAND, TRASH, after_pool, auto_payment, clear_pool, pay, payment_options, where_paid
 from .state import (
@@ -475,6 +475,12 @@ def _window(game: Game, trigger: str, info: dict, players: list[int] | None = No
     st.stack.append({"kind": "window", "trigger": trigger, "info": info, "queue": queue})
 
 
+def open_dice(game: Game, batch: list[dict], player: int, by: int) -> None:
+    """擲骰並開回應時機(マモンの要求);時機結束後由擲骰的一方讀 state.dice 的點數並清掉。"""
+    game.state.dice = {"player": player, "by": by, "value": game.roll(batch, player, by)}
+    _window(game, DICE, dict(game.state.dice))
+
+
 def _seal_ctx(game: Game, player: int, uid: int, sel: dict, frame: dict) -> dict:
     ctx = _base_ctx(player, uid, sel, "seal", game.card(uid).attribute, ("seal", game.cards[uid].card_id))
     ctx["trigger"] = dict(frame["info"], kind=frame["trigger"])
@@ -898,6 +904,8 @@ def _run_steps(game: Game, batch: list[dict], f: dict) -> bool:
         if isinstance(result, dict):
             game.state.pending = result
             return False
+        if result == WAIT:                              # 擲骰後的回應時機:問完再重跑這一步
+            return False
         f["index"] += 1
         if result == PUSHED or game.state.departed:     # 有仲魔離場要問:問完再做下一步
             return False
@@ -1044,7 +1052,8 @@ def _f_spell(game: Game, batch: list[dict], f: dict) -> None:
 
     if f["stage"] == 0:
         f["stage"] = 1
-        _window(game, "spell", {"card": uid, "action": "spell"})
+        if not SPELLS[f["card_id"]].no_response:
+            _window(game, "spell", {"card": uid, "action": "spell"})
     elif f["stage"] == 1:
         f["stage"] = 2
         effect = SPELLS[f["card_id"]]
@@ -1225,23 +1234,46 @@ def _undo_battle(game: Game, player: int, seal_uid: int) -> None:
 
 
 def _use_finisher(game: Game, batch: list[dict], f: dict, player: int, me: Demon, other: Demon | None,
-                  role: str) -> None:
-    """me 的【必殺】在條件成立時自動生效(不詢問控制者)。
+                  role: str) -> bool:
+    """me 的【必殺】在條件成立時自動生效(不詢問控制者)。回傳 False = 擲出骰子、開了回應時機,問完要再呼叫一次。
     要由控制者決定次數的必殺(オニ)先由 _f_battle 問過,答案在 f["answer"];選 0 次就是不使用。"""
     fin = FINISHERS.get(game.face(me).id)
+    if f.pop("rolling", False):
+        f["roll"], game.state.dice = game.state.dice["value"], None
+        fin.apply(game, batch, player, me, other, f)
+        return True
     if fin is not None and fin.usable(game, me, other, role):
         if hasattr(fin, "prompt") and not f.get("answer"):
             f.pop("answer", None)
-            return
+            return True
         game.emit(batch, "finisher_used", player=player, demon=me.uid)
+        if getattr(fin, "rolls", False):
+            f["rolling"] = True
+            open_dice(game, batch, player, me.uid)
+            return False
         fin.apply(game, batch, player, me, other, f)
+    return True
+
+
+def _strikes_first(game: Game, attacker: Demon, defender: Demon | None) -> bool:
+    """被攻擊的仲魔能不能先制反擊:正位、有這個必殺或被クイックバスター指定,而且攻擊方沒有「反撃されない」(官方 Q&A)。"""
+    if defender is None or defender.status != READY:
+        return False
+    fin = FINISHERS.get(game.face(attacker).id)
+    if getattr(fin, "no_counter", False):
+        return False
+    return (getattr(FINISHERS.get(game.face(defender).id), "first_strike", False)
+            or any(m.get("first_strike") for m in defender.mods))
 
 
 def _f_battle(game: Game, batch: list[dict], f: dict) -> None:
-    """戰鬥:宣告 → 封魔的回應 → 攻擊方的必殺(自動;オニ由控制者決定次數)→ 傷害 / 氣絕 → 反擊方的必殺(自動)→ 反擊。"""
+    """戰鬥。f["stage"] 依序是:
+    0 宣告,開封魔的回應(attack)→ open 決定順序 →(first 先制反擊,開回應 counter)→ attack 攻擊方的必殺與攻擊,
+    開回應(counter)→ counter 反擊。必殺的擲骰會停在該階段(f["rolling"]),回應結束後接著做。"""
+    st = game.state
     p = f["player"]
     if f["stage"] == 0:
-        f["stage"] = 1
+        f["stage"] = "open"
         game.emit(batch, "attack_declared", player=p, attacker=f["attacker"], target=f["defender"])
         _window(game, "attack", {"attacker": f["attacker"], "defender": f["defender"]})
         return
@@ -1253,55 +1285,81 @@ def _f_battle(game: Game, batch: list[dict], f: dict) -> None:
                 found[1].mods[:] = [m for m in found[1].mods if m["until"] != "battle"]
         _pop(game, f)
 
+    def begin() -> None:                # 盤面從這裡開始會因戰鬥改變:存下來給スモークボム回溯
+        if not f.get("begun"):
+            f["begun"] = True
+            st.battle_snapshot, st.defer_win = copy.deepcopy(st.players), True
+
+    def respond(stage: str) -> None:    # 反擊 / 攻擊之前可以翻開封魔(官方 Q&A)
+        f["stage"] = stage
+        _window(game, "counter", {"attacker": f["attacker"], "defender": f["defender"]})
+
     found_a = game.find_demon(f["attacker"])
     found_d = game.find_demon(f["defender"]) if f["defender"] is not None else None
     # 攻擊方或原本的攻擊對象在回應中離場:這場戰鬥(或反擊)不再進行,沒有傷害也沒有得點(Inferred)
     if f["smoke"] or found_a is None or (found_d is None and not (f["direct"] and f["defender"] is None)):
-        if not f["smoke"] and f["stage"] == 1:
+        if not f["smoke"] and f["stage"] == "open":
             game.emit(batch, "battle_cancelled")
         finish()
         return
     attacker = found_a[1]
     defender = found_d[1] if found_d else None
-    if f["stage"] == 1 and attacker.status != READY:
+
+    if f["stage"] == "open":
+        if attacker.status == READY:
+            f["stage"] = "first" if _strikes_first(game, attacker, defender) else "attack"
+            return
         # 攻擊方在回應中變成橫置或沉睡:攻擊不進行(沒有必殺、傷害、直接攻擊的得點),但被攻擊的仲魔照樣反擊(官方 Q&A)
-        f["stage"] = 2
-        st = game.state
-        st.battle_snapshot, st.defer_win = copy.deepcopy(st.players), True
+        begin()
         game.emit(batch, "attack_stopped", player=p, demon=attacker.uid, status=attacker.status)
         if defender is None or defender.status != READY:
             finish()
         else:
-            _window(game, "counter", {"attacker": f["attacker"], "defender": f["defender"]})
+            respond("counter")
         return
-    if f["stage"] == 1:
+
+    if f["stage"] == "attack":
+        if attacker.status != READY:    # 先制反擊之後的回應讓攻擊方不能攻擊了
+            game.emit(batch, "attack_stopped", player=p, demon=attacker.uid, status=attacker.status)
+            finish()
+            return
         fin = FINISHERS.get(game.face(attacker).id)
         if (fin is not None and hasattr(fin, "prompt") and "answer" not in f
                 and fin.usable(game, attacker, defender, "attack")):
-            game.state.pending = fin.prompt(game, p, attacker)
+            st.pending = fin.prompt(game, p, attacker)
             return
-        f["stage"] = 2
-        st = game.state
-        st.battle_snapshot, st.defer_win = copy.deepcopy(st.players), True
-        _use_finisher(game, batch, f, p, attacker, defender, "attack")
+        begin()
+        if not _use_finisher(game, batch, f, p, attacker, defender, "attack"):
+            return
         if game.find_demon(f["attacker"]) is None:      # 必殺讓攻擊方自己氣絕(オニ):不攻擊(官方 Q&A)
             finish()
         elif defender is None:
             _gain_score(game, batch, p, game.score_of(attacker), attacker.uid)
             finish()
-        elif (_strike(game, batch, p, attacker, 1 - p, defender) or f["no_counter"]
+        elif (_strike(game, batch, p, attacker, 1 - p, defender) or f["no_counter"] or f.get("countered")
                 or defender.status != READY):
             finish()
-        else:                           # 反擊之前可以翻開封魔(官方 Q&A)
-            _window(game, "counter", {"attacker": f["attacker"], "defender": f["defender"]})
+        else:
+            respond("counter")
         return
+
+    # first(先制反擊)或 counter(反擊)
+    first = f["stage"] == "first"
     if defender.status != READY:        # 回應之後被攻擊的仲魔不能反擊了
         finish()
         return
-    game.emit(batch, "counterattack", player=1 - p, attacker=defender.uid, target=attacker.uid)
-    _use_finisher(game, batch, f, 1 - p, defender, attacker, "counter")
-    _strike(game, batch, 1 - p, defender, p, attacker)
-    finish()
+    begin()
+    if not f.get("rolling"):
+        game.emit(batch, "counterattack", player=1 - p, attacker=defender.uid, target=attacker.uid,
+                  **({"first": True} if first else {}))
+    if not _use_finisher(game, batch, f, 1 - p, defender, attacker, "first" if first else "counter"):
+        return
+    fainted = _strike(game, batch, 1 - p, defender, p, attacker)
+    if fainted or not first:
+        finish()
+        return
+    f["countered"] = True
+    respond("attack")
 
 
 def _strike(game: Game, batch: list[dict], striker_player: int, striker: Demon,
@@ -1309,6 +1367,10 @@ def _strike(game: Game, batch: list[dict], striker_player: int, striker: Demon,
     """striker 以攻擊力打 target;回傳 target 是否氣絕。"""
     if game.attribute_of(striker) in game.barriers_of(target):
         game.emit(batch, "attack_nullified", demon=target.uid, by=striker.uid, barrier=game.attribute_of(striker))
+        return False
+    blocked = game.damage_block(target, game.attribute_of(striker))
+    if blocked is not None:             # ホーリーバリア
+        game.emit(batch, "damage_nullified", demon=target.uid, by=striker.uid, **blocked)
         return False
     amount = game.attack_of(striker)
     target.damage += amount

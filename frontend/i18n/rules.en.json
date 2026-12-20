@@ -89,6 +89,7 @@
     "Deal damage: the damage equals the attacker's Attack. When a Demon's total damage reaches its HP, it faints, the attacking player scores, and the battle ends.",
     "Counterattack: if the attacked Demon did not faint and is Untapped, it strikes back with its own Attack. If the attacker faints, the opponent scores."
    ]},
+   {"p": "Striking first: some attacked Demons counterattack before they take the attack. If the attacker faints, the attack does not happen. There is only one counterattack per battle. A Demon cannot strike first while it is Tapped or Asleep, or when the attacker cannot be counterattacked."},
    {"p": "Damage on a Demon that did not faint stays for later turns."},
    {"note": "A Tapped or Asleep Demon does not counterattack. Some cards change the target or how the battle works; follow the card text."}
   ]},
@@ -98,10 +99,11 @@
    {"list": [
     "When the opponent uses a card from their hand: placing a Source, summoning, harmonizing, using an Equip, casting a Spell or setting a Seal.",
     "When the opponent uses Magic.",
-    "After the opponent declares an attack, before your Demon counterattacks, and after the battle ends.",
-    "When the opponent is about to end their turn."
+    "After the opponent declares an attack, before the counterattack (or before the attack, if your Demon struck first), and after the battle ends.",
+    "When the opponent is about to end their turn.",
+    "After a dice roll: only a Seal that rerolls the dice can be used. Rolls at the start of a turn and rolls made by Seals cannot be rerolled."
    ]},
-   {"p": "The card text says which timings each Seal works at. A revealed Seal resolves before the opponent's action, then goes to the Trash."},
+   {"p": "The card text says which timings each Seal works at. A revealed Seal resolves before the opponent's action, then goes to the Trash. Some Spells put a set card straight into the Trash, and some of those cannot be answered with a Seal."},
    {"note": "A Demon being summoned is not on the field yet, so a Seal cannot target it. If a Seal removes the original target, the player using the Spell, Magic or Equip may choose another target or give up; the cost is not refunded. You cannot respond to a swap or to another Seal. You may also set a card that is not a Seal as a bluff, but it can never be revealed."}
   ]},
   {"id": "ability", "title": "Attributes and abilities", "blocks": [
@@ -111,7 +113,7 @@
     ["Finisher", "Takes effect automatically when the Demon attacks or counterattacks and the conditions are met. It costs nothing and lasts until the end of that battle."],
     ["Barrier", "Attacks, damage and Magic of the listed attribute do not affect this Demon."]
    ]}},
-   {"note": "Magic stopped by a Barrier still costs its mana and taps the Demon. A Demon whose Barrier stopped an attack still counterattacks. A few Finishers first ask how many times to use them."}
+   {"note": "Magic stopped by a Barrier still costs its mana and taps the Demon. A Demon whose Barrier stopped an attack still counterattacks. A Demon that takes no damage this turn can still be put into the Trash or made to faint by effects that are not damage. A few Finishers first ask how many times to use them."}
   ]},
   {"id": "status", "title": "Tapped and Asleep", "blocks": [
    {"p": "A Tapped or Asleep Demon cannot attack, counterattack or use Magic, but it can still be swapped."},

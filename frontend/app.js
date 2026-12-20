@@ -7,14 +7,14 @@ const SESSION_KEY = "dc-local-room";
 /* 列舉的顯示文字(term.<group>.<key>):字典載入後由 loadTerms() 填入,沒有的 key 不放(查不到時各處自行退回原值)。 */
 const TERM_KEYS = {
   attr: ["holy", "dark", "heat", "wind", "water"],
-  zone: ["battle", "bench", "mana_up", "mana_down", "trash", "play"],
+  zone: ["battle", "bench", "mana_up", "mana_down", "trash", "play", "seal"],
   status: ["ready", "tapped", "asleep"],
   state: ["ready", "tapped", "asleep"],
   type: ["demon", "spell", "equip", "seal", "source"],
   win_reason: ["score", "deck_out", "forfeit", "absent"],
   trash_reason: ["fusion", "seal", "necroma", "temp", "sacrifice", "rank_up"],
   color: ["red", "blue", "white", "coin"],
-  trigger: ["source", "summon", "equip", "spell", "magic", "set_seal", "end_turn", "attack", "counter"],
+  trigger: ["source", "summon", "equip", "spell", "magic", "set_seal", "end_turn", "attack", "counter", "dice"],
   play_action: ["summon", "harmonize", "rank_up", "equip", "necroma", "spell"],
 };
 let ATTR = {}, ZONE = {}, STATUS = {}, STATE_NAME = {}, TYPE = {}, WIN_REASON = {}, TRASH_REASON = {}, MANA_COLOR = {},
@@ -196,7 +196,7 @@ function describe(e) {
       if (e.by !== undefined) return L("log.demon_summoned.fusion", p);
       return L("log.demon_summoned", p);
     }
-    case "dice_rolled": return { text: L("log.dice_rolled", { value: e.value, by: nameOf(e.by) }), cls: "dice" };
+    case "dice_rolled": return { text: L(e.reroll ? "log.dice_rolled.reroll" : "log.dice_rolled", { value: e.value, by: nameOf(e.by) }), cls: "dice" };
     case "demon_trashed": return L("log.demon_trashed", { demon: nameOf(e.demon), reason: TRASH_REASON[e.reason] || e.reason });
     case "demon_taken": return L("log.demon_taken", { by: nameOf(e.by), from: P(e.from_player), demon: nameOf(e.demon), zone: ZONE[e.zone] });
     case "stat_modified": {
@@ -249,11 +249,15 @@ function describe(e) {
     case "scores_reset": return L("log.scores_reset", { by: nameOf(e.by) });
     case "demon_returned": return e.trashed.length ? L("log.demon_returned.trashed", { demon: nameOf(e.demon), cards: listText(e.trashed.map(nameOf)) })
       : L("log.demon_returned", { demon: nameOf(e.demon) });
+    case "demon_to_deck": return e.trashed.length ? L("log.demon_to_deck.trashed", { demon: nameOf(e.demon), cards: listText(e.trashed.map(nameOf)) })
+      : L("log.demon_to_deck", { demon: nameOf(e.demon) });
+    case "demon_granted": return L(`log.demon_granted.${e.what}`, { demon: nameOf(e.demon), by: nameOf(e.by) });
     case "equip_returned": return L("log.equip_returned", { card: nameOf(e.card), demon: nameOf(e.demon), owner: P(e.owner) });
     case "effect_faint": return L("log.effect_faint", { demon: nameOf(e.demon), by: nameOf(e.by), attr: ATTR[e.attribute] || "" });
-    case "damage_nullified": return L("log.damage_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
+    case "damage_nullified": if (e.reason) return L(`log.damage_nullified.${e.reason}`, { demon: nameOf(e.demon), by: nameOf(e.by) });
+      return L("log.damage_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
     case "damage_removed": return L("log.damage_removed", { player: P(e.player), demon: nameOf(e.demon), amount: e.amount, total: e.total });
-    case "counterattack": return L("log.counterattack", { attacker: nameOf(e.attacker) });
+    case "counterattack": return L(e.first ? "log.counterattack.first" : "log.counterattack", { attacker: nameOf(e.attacker) });
     case "attack_nullified": return L("log.attack_nullified", { demon: nameOf(e.demon), barrier: attr(e.barrier), by: nameOf(e.by) });
     case "demon_fainted": return L("log.demon_fainted", { demon: nameOf(e.demon) });
     case "score_gained": return L("log.score_gained", { amount: e.amount, total: e.total });
@@ -551,10 +555,16 @@ function pickingKey() {
   return picking ? pickKeys(picking.cmds[0])[picking.step] : null;
 }
 
+// 對象是封魔區的降魔(魔力探知機、デビゲノム):點封魔區,不是點魔力戰士
+function pickingSeal() {
+  const c = picking.cmds[0];
+  return pickingKey() === "target_player" && c.type === "cast_spell" && !!cardOf(c.card).targets_seal;
+}
+
 // 選擇對象的提示條(battle-ui「選擇對象的提示」):來源 + 要選的種類;等待中的選擇標明被問的玩家、不能取消
 function pickWhat() {
   const key = pickingKey();
-  if (key === "target_player") return "player";
+  if (key === "target_player") return pickingSeal() ? "seal" : "player";
   if (key === "attack_target") return "attack";
   const kinds = new Set(picking.cmds.map((c) => {
     const v = c[key];
@@ -622,7 +632,7 @@ function markTargets() {
   if (!key) return;
   for (const c of picking.cmds) {
     const v = c[key];
-    const node = key === "target_player" ? document.querySelector(`#side-${v} .mat-info`)
+    const node = key === "target_player" ? document.querySelector(pickingSeal() ? `#side-${v} .seal .slot-frame` : `#side-${v} .mat-info`)
       : document.querySelector(`#board .demon[data-uid="${v}"], #board .card[data-uid="${v}"]`);
     if (node) node.classList.add("targetable");
   }
@@ -631,8 +641,10 @@ function markTargets() {
 function onCardClick(uid, ev) {
   ev.stopPropagation();
   if (picking) {                                   // 選擇對象中:點對象就縮小候選,點其他地方取消
-    if (pickingKey() === "target_player") endPicking();
-    else pickValue(uid);
+    const sealOf = S.players.findIndex((ps) => ps.seal && ps.seal.uid === uid);
+    if (pickingKey() !== "target_player") pickValue(uid);
+    else if (pickingSeal() && sealOf >= 0) pickValue(sealOf);
+    else endPicking();
     return;
   }
   selected = uid;
@@ -735,7 +747,8 @@ function renderPrompt() {
   if (p.kind === "seal") {
     const needTarget = p.selections.some((s) => s.target !== undefined);
     const info = p.info || {};
-    const when = info.after_battle ? t("prompt.when.after_battle")
+    const when = p.trigger === "dice" ? t("prompt.when.dice", { player: P(info.player), value: info.value, by: nameOf(info.by) })
+      : info.after_battle ? t("prompt.when.after_battle")
       : info.card !== undefined && PLAY_ACTION[info.action] ? t("prompt.when.played", { action: PLAY_ACTION[info.action], card: nameOf(info.card) })
       : TRIGGER[p.trigger] || p.trigger;
     const seal = el("b", {}, nameOf(p.seal));
@@ -941,6 +954,7 @@ function demonNode(d) {
   if (STATUS[d.status]) badges.push(el("span", { class: "badge status" }, STATUS[d.status]));
   for (const a of d.barriers) badges.push(el("span", { class: "badge" }, t("ui.badge.barrier", { attr: ATTR[a] })));
   if (d.finisher) badges.push(el("span", { class: "badge" }, t("ui.badge.finisher")));
+  if (d.guard) badges.push(el("span", { class: "badge guard" }, t("ui.badge.guard")));
   if (d.temp) badges.push(el("span", { class: "badge status" }, t("ui.badge.temp")));
   const holder = demonByUid(d.uid);
   if (holder && d.owner !== holder.player) badges.push(el("span", { class: "badge status" }, t("ui.badge.owner", { player: P(d.owner) })));
@@ -1012,7 +1026,7 @@ function renderSide(p) {
   let sealCard = null;
   if (ps.seal) sealCard = ps.seal.hidden ? el("div", { class: "card back", title: t("ui.mat.seal_hidden") }) : sealNode(ps.seal);
   const seal = el("div", { class: "area seal" },
-    el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}` }, sealCard || el("span", { class: "mat-label" }, t("ui.mat.seal"))));
+    el("div", { class: "slot-frame landscape", "data-anchor": `seal-${p}`, onclick: (ev) => onSealClick(p, ev) }, sealCard || el("span", { class: "mat-label" }, t("ui.mat.seal"))));
 
   const battle = el("div", { class: "area battle" },
     el("div", { class: "slot" }, ps.battle ? demonNode(ps.battle) : el("span", { class: "mat-label" }, t("ui.mat.battle"))));
@@ -1056,8 +1070,15 @@ function renderSide(p) {
 function onPlayerClick(p, ev) {
   if (!picking) return;
   ev.stopPropagation();
-  if (pickingKey() === "target_player") pickValue(p);
+  if (pickingKey() === "target_player" && !pickingSeal()) pickValue(p);
   else endPicking();
+}
+
+// 點封魔區(看不到內容的卡背):選擇封魔為對象時使用
+function onSealClick(p, ev) {
+  if (!picking || !pickingSeal()) return;
+  ev.stopPropagation();
+  pickValue(p);
 }
 
 /* 盤面依視窗縮放:整個 #board 等比縮放(CSS zoom)。量到的位置(getBoundingClientRect)是縮放後畫面上的;

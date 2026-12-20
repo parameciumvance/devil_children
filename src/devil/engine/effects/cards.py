@@ -2,15 +2,16 @@
 from ..state import ASLEEP, READY, TAPPED
 from .nodes import (
     COUNTER, Attack, BonusIf, CopyAttack, CounterBonus, Damage, DamageAll, Dice, DiceAttack, DiceBonus, DiceSleep,
-    DiscardAllDraw, DiscardAnyDraw, DiscardDraw, DiscardForDamage, DiscardHand, Draw, ExtraSource, FaintAll, FaintTarget, ForcedDiscard, Fusion,
-    GainMana, GainScore, Intercept, Land, Mill, MillForDamage, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell, PeekDeck, RandomDiscard,
-    RemoveCounters, RemoveUpTo, ResetScores, Retrieve, ReturnDemon, ReturnEquip, RevealHand, RevealTop, RollDamage, Sacrifice, SetStatus,
-    SleepAll, SwapZone, TrashAllEquips, TrashPlacedSource, TrashSources, TrashSummoned, TrashTarget,
+    DiscardAllDraw, DiscardAnyDraw, DiscardDraw, DiscardForDamage, DiscardHand, DrainSources, Draw, ExtraSource, FaintAll, FaintTarget, FirstStrike, ForcedDiscard, Fusion,
+    GainMana, GainScore, Grant, Intercept, Land, Mill, MillForDamage, ModStat, MoveCounters, Negotiate, NoCounter, NullifyBattle, NullifySpell, OnAttacker, PeekDeck, RandomDiscard,
+    RemoveCounters, RemoveUpTo, Reroll, ResetScores, Retrieve, ReturnDemon, ReturnEquip, ReturnToDeck, RevealHand, RevealTop, RollDamage, Sacrifice, SetStatus,
+    SleepAll, SwapZone, TrashAllEquips, TrashDemon, TrashPlacedSource, TrashPlayed, TrashSeal, TrashSources,
+    TrashTarget,
 )
 from .registry import (
-    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, ENTER_DRAW, EQUIP_ATTRIBUTE, EQUIP_BARRIERS, EQUIP_FLAGS, NONE,
-    OPP_BENCH, OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, RANK_UP, SALVAGE, SELF, SWAPPABLE_BENCH, TRIGGERS,
-    TURN_DRAW, TURN_START, Effect,
+    ANY_DEMON, ANY_EQUIP, ANY_MACCA, ANY_MAGIC_STONE, ANY_MAGNETITE, ANY_PLAYER, ANY_SOURCE, DICE, ENTER_DRAW, EQUIP_ATTRIBUTE, EQUIP_BARRIERS, EQUIP_FLAGS, NONE,
+    OPP_BENCH, OPP_DEMON, OTHER_DEMON, OWN_DEMON, OWN_READY_BENCH, RANK_UP, SALVAGE, SEALED_PLAYER, SEAL_PROOF, SELF, SWAP_EQUIPS,
+    SWAPPABLE_BENCH, TRIGGERS, TURN_DRAW, TURN_START, Effect, any_demon_of,
     register_equip_magic, register_finisher, register_magic, register_seal, register_spell,
 )
 
@@ -228,7 +229,7 @@ register_seal("FD-152", Effect(NONE, (Intercept(30),), ("attack",)))
 # ディープホール:今出された魔源をトラッシュに送る。
 register_seal("FD-153", Effect(NONE, (TrashPlacedSource(),), ("source",)))
 # 魔除けのお札:今出された仲魔1体をトラッシュに送る。得点にはならない。召喚かハーモナイズに使う。
-register_seal("FD-154", Effect(NONE, (TrashSummoned(),), ("summon",)))
+register_seal("FD-154", Effect(NONE, (TrashPlayed(("summon", "harmonize", "rank_up")),), ("summon",)))
 # マカフージ:今出された降魔を無効にする。
 register_seal("FD-155", Effect(NONE, (NullifySpell(),), ("spell",)))
 # スパルタハウス:好きな仲魔1体のアタックを＋３０、ＨＰを＋２０する。ターンの終わりにＨＰが元に戻って気絶しても得点にはならない。
@@ -421,3 +422,52 @@ register_spell("SC-022", Effect(ANY_PLAYER, (PeekDeck(1, "target", "trash"),)))
 register_spell("SC-026", Effect(ANY_PLAYER, (PeekDeck(3, "target"),)))
 # 金のリンゴパイ:自分の手札からマグネタイトか魔石を１枚多く場に出せる。
 register_spell("SD-041", Effect(NONE, (ExtraSource(),)))
+
+# ================================================================ 真王封印(SD、SC)第三批
+
+# パワー / パイモン / ガルム【必殺】攻撃より先に反撃出来る。
+for _cid in ("SD-004", "SD-013", "SD-018"):
+    register_finisher(_cid, FirstStrike())
+# デモゴルゴン / スキュラ / アルケー:封魔によるダメージを無効にする。
+SEAL_PROOF |= {"SD-003", "SD-014", "SC-011"}
+# 死者の天秤:アタックとＨＰの数値が入れ替わる。魔装の分も入れ替わる。
+SWAP_EQUIPS.add("SC-033")
+# 魔力探知機:伏せてある封魔１つをトラッシュに送る。
+register_spell("SD-038", Effect(SEALED_PLAYER, (TrashSeal(),)))
+# デビゲノム:伏せてある封魔１つをトラッシュに送る。封魔によって割り込む事が出来ない。
+register_spell("SD-039", Effect(SEALED_PLAYER, (TrashSeal(),), no_response=True))
+
+# ---------------- 封魔
+# キングライザー:攻撃に対し自分の手札からアタックを＋６０した仲魔１体を出して応戦する。
+register_seal("SD-051", Effect(NONE, (Intercept(attack=60),), ("attack",)))
+# ホーリーバリア:好きな聖の仲魔１体は、このターンの間ダメージを受けない。
+register_seal("SD-052", Effect(any_demon_of("holy"), (Grant("guard"),), TRIGGERS))
+# シャドーブレイク:闇の仲魔が攻撃された時、攻撃した仲魔を闇のダメージで気絶させる。ただし得点にはならない。
+register_seal("SD-053", Effect(NONE, (OnAttacker((FaintTarget("dark", score=False),), defender="dark"),), ("attack",)))
+# マーブルランド:好きな風の仲魔１体のHPを＋３０する。この時自分の山札の上から１枚引く。
+# ターンの終わりにＨＰが元に戻って気絶しても得点にはならない。
+register_seal("SD-054", Effect(any_demon_of("wind"), (ModStat(hp=30), Draw(1)), TRIGGERS))
+# エリューズニル:水の仲魔が攻撃された時、攻撃した仲魔を所有者の山札の上に置く。
+# 魔装はトラッシュに送り、ハーモナイズは全部戻す。この時自分の山札の上から１枚引く。
+register_seal("SD-055", Effect(NONE, (OnAttacker((ReturnToDeck(),), defender="water"), Draw(1)), ("attack",)))
+# 噴火:好きな熱の仲魔１体のアタックを＋６０する。この時自分の山札の上から１枚引く。
+register_seal("SD-056", Effect(any_demon_of("heat"), (ModStat(attack=60), Draw(1)), TRIGGERS))
+# クイックバスター:好きな仲魔１体は攻撃よりも先に反撃出来る。(反擊之前、回合結束之前才翻沒有作用,不能翻)
+register_seal("SD-057", Effect(ANY_DEMON, (Grant("first_strike"),),
+                               tuple(t for t in TRIGGERS if t not in ("counter", "end_turn"))))
+# デクンダ:今出された魔装をトラッシュに送る。この時自分の山札の上から１枚引く。
+register_seal("SD-058", Effect(NONE, (TrashPlayed(("equip", "necroma")), Draw(1)), ("equip",)))
+# ウォーターウォール:攻撃した熱の仲魔１体をトラッシュに送る。ただし得点にはならない。
+register_seal("SC-037", Effect(NONE, (OnAttacker((TrashDemon(),), attacker="heat"),), ("attack",)))
+# アシッドレイン:水の仲魔が攻撃したとき、そのマスターの魔源を２つトラッシュに送る。トラッシュに送る魔源は１つでも良い。
+register_seal("SC-038", Effect(NONE, (OnAttacker((DrainSources(2),), attacker="water"),), ("attack",)))
+# 荒廃した闘争:攻撃した風の仲魔１体を所有者の手札に戻す。魔装はトラッシュに送り、ハーモナイズは全部戻す。
+# この時自分の山札の上から２枚引く。
+register_seal("SC-039", Effect(NONE, (OnAttacker((ReturnDemon(),), attacker="wind"), Draw(2)), ("attack",)))
+# ライトパレス:攻撃した闇の仲魔１体を気絶させる。
+register_seal("SC-040", Effect(NONE, (OnAttacker((FaintTarget(None),), attacker="dark"),), ("attack",)))
+# ダークゲート:攻撃した聖の仲魔１体を所有者の山札の上に置く。魔装はトラッシュに送り、ハーモナイズは全部戻す。
+# この時自分の山札の上から２枚引く。
+register_seal("SC-041", Effect(NONE, (OnAttacker((ReturnToDeck(),), attacker="holy"), Draw(2)), ("attack",)))
+# マモンの要求:今振ったダイスを無効にして、もう一度振りなおす。
+register_seal("SC-042", Effect(NONE, (Reroll(),), (DICE,)))

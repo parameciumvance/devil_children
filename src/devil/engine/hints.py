@@ -173,7 +173,7 @@ def _run_battle(game: Game, target: int | None, dice: tuple) -> tuple[dict, int]
     for ps in players:
         ps.seal = None
     sim = Game(state=replace(st, players=players, stack=[], pending=None, lands=list(st.lands),
-                             dice_queue=list(dice), battle_snapshot=None, departed=[]),
+                             dice_queue=list(dice), battle_snapshot=None, departed=[], dice=None),
                cards=game.cards, db=game.db, rng=random.Random(0))
     attacker = players[p].battle
     defender = _e._choose_defender(players[1 - p], target)
