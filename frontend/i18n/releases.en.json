@@ -1,6 +1,16 @@
 {
  "releases": [
   {
+   "version": "v1.2.1",
+   "date": "2026-12-20",
+   "items": [
+    {
+     "kind": "fix",
+     "text": "Fixed the update notes not popping up automatically"
+    }
+   ]
+  },
+  {
    "version": "v1.2.0",
    "date": "2026-12-20",
    "title": "Set 2 \"Maohfuin\" is now available",

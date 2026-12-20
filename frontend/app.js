@@ -1791,7 +1791,7 @@ function closeRules() {
 
 // ------------------------------------------------------------------ 更新內容
 
-const RELEASE_SEEN_KEY = "dc-release-seen";        // 按過「確認」的最新版本
+const RELEASE_SEEN_KEY = "dc-release-confirmed";   // 按過「確認」的最新版本(v1.2.0 用的 dc-release-seen 會誤記,不採用)
 const RELEASE_KIND = { new: "ui.release.kind.new", change: "ui.release.kind.change", fix: "ui.release.kind.fix" };
 let RELEASES = [];             // 最新的在前;載入失敗時是空的
 let releasesPopped = false;    // 這次載入已經跳出過
@@ -1838,18 +1838,15 @@ function versionNumber(v) {
   return m ? m[1] * 1e6 + m[2] * 1e3 + Number(m[3]) : NaN;
 }
 
-/* 進入首頁時跳出還沒確認過的版本。沒有確認紀錄時:有本站其他紀錄的是來過的玩家,只跳最新一版;
- * 什麼都沒有的是新訪客,不跳並記為已確認。瀏覽器不能儲存時不跳(否則每次載入都會跳)。 */
+/* 進入首頁時跳出還沒確認過的版本。沒有確認紀錄時(包括新訪客)跳出目前系列(次版號和最新一版相同)的所有版本。
+ * 瀏覽器不能儲存時不跳(否則每次載入都會跳)。 */
 function popUpReleases() {
   if (!RELEASES.length || releasesPopped) return;
-  let seen, visited;
-  try {
-    seen = localStorage.getItem(RELEASE_SEEN_KEY);
-    visited = Object.keys(localStorage).some((k) => k.startsWith("dc-"));
-  } catch (_) { return; }
-  if (!visited) { markReleasesSeen(); return; }
+  let seen;
+  try { seen = localStorage.getItem(RELEASE_SEEN_KEY); } catch (_) { return; }
   const last = seen === null ? NaN : versionNumber(seen);
-  const unseen = Number.isNaN(last) ? RELEASES.slice(0, 1) : RELEASES.filter((r) => versionNumber(r.version) > last);
+  const series = (r) => r.version.slice(0, r.version.lastIndexOf(".") + 1);
+  const unseen = RELEASES.filter((r) => Number.isNaN(last) ? series(r) === series(RELEASES[0]) : versionNumber(r.version) > last);
   if (!unseen.length) return;
   releasesPopped = true;
   openReleases(t("ui.release.unseen"), unseen, true);
