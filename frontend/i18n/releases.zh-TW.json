@@ -1,6 +1,18 @@
 {
  "releases": [
   {
+   "version": "v1.2.0",
+   "date": "2026-12-20",
+   "title": "第二彈「真王封印」上線",
+   "images": [
+    {
+     "src": "/products/maohfuin.webp",
+     "alt": "真王封印"
+    }
+   ],
+   "items": []
+  },
+  {
    "version": "v0.2.8",
    "date": "2026-12-13",
    "items": [

@@ -61,6 +61,7 @@ select { background: #2f2a3a; color: var(--text); border: 1px solid var(--line);
 #home-lang { position: absolute; top: 12px; right: 16px; }      /* 語言選單:首頁右上角 */
 .deck-pick { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
 .deck-pick label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.deck-pick select { min-width: 0; }      /* 牌組名稱太長時縮選單,不撐出畫面 */
 .home-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .home-buttons button { white-space: nowrap; }
 
@@ -564,4 +565,7 @@ button.mini { padding: 0 7px; min-width: 24px; line-height: 20px; font-size: 13p
 .release-images { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
 .release-images figure { margin: 0; }
 .release-images img { display: block; max-width: 100%; height: 130px; object-fit: contain; }
+/* 只有標題與圖片的公告:圖片放大置中 */
+.release:not(:has(ul)) .release-images { justify-content: center; }
+.release:not(:has(ul)) .release-images img { height: min(340px, 45vh); }
 .release-images figcaption { margin-top: 4px; color: var(--muted); font-size: 12px; text-align: center; }

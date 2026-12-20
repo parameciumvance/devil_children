@@ -1,6 +1,18 @@
 {
  "releases": [
   {
+   "version": "v1.2.0",
+   "date": "2026-12-20",
+   "title": "Set 2 \"Maohfuin\" is now available",
+   "images": [
+    {
+     "src": "/products/maohfuin.webp",
+     "alt": "Maohfuin"
+    }
+   ],
+   "items": []
+  },
+  {
    "version": "v0.2.8",
    "date": "2026-12-13",
    "items": [
