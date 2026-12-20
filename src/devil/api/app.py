@@ -9,6 +9,7 @@ import copy
 import asyncio
 import logging
 import mimetypes
+import random
 import os
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -21,9 +22,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from ..cards import CardDataError, Deck, load_card_text, load_cards, load_decks, problem_message, validate_deck
-from ..engine.effects import is_implemented
+from ..engine.effects import SPELLS, is_implemented
+from ..engine.effects.registry import SEALED_PLAYER
 from ..engine import IllegalCommand, awaited_player, forfeit, legal_commands, new_game, submit
 from .. import tutorial
+from ..deckgen import generate_deck
 from ..npc import choose_command
 from . import debug, rooms
 from .autoplay import default_command
@@ -167,6 +170,13 @@ def get_decks():
              "cards": [{"id": cid, "count": n} for cid, n in d.cards]} for d in load_decks().values()]
 
 
+@app.get("/api/random-deck")
+def get_random_deck(seed: int | None = None):
+    """隨機生成一副合法牌組(deck-builder「隨機生成牌組」);同一個 seed 得到同一副,不帶時每次不同。"""
+    cards = generate_deck(random.Random(seed), load_cards())
+    return {"count": sum(n for _, n in cards), "cards": [{"id": cid, "count": n} for cid, n in cards]}
+
+
 @app.get("/api/card-text/{lang}")
 def get_card_text(lang: str):
     """顯示用的卡片文字(卡名、效果譯文、魔法名、種族);只供閱讀,實作以日文卡面為準。"""
@@ -178,7 +188,9 @@ def get_card_text(lang: str):
 
 @app.get("/api/cards")
 def get_cards():
-    return [dict(asdict(c), implemented=is_implemented(c)) for c in load_cards().values()]
+    # targets_seal:這張降魔的 target_player 指的是封魔區(畫面上要點封魔區,不是點魔力戰士)
+    return [dict(asdict(c), implemented=is_implemented(c),
+                 targets_seal=c.id in SPELLS and SPELLS[c.id].target is SEALED_PLAYER) for c in load_cards().values()]
 
 
 @app.post("/api/rooms")

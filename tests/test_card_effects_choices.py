@@ -370,7 +370,7 @@ def test_land(board, card_id, attribute, demon, barrier):
     _, ev = cast(board, card_id)
     assert {"type": "land_set", "attribute": attribute, "by": _} in ev
     assert board.g.attack_of(mine) == base + 20 and board.g.attack_of(other) == 50
-    assert board.g.barrier_of(wall) is None
+    assert board.g.barriers_of(wall) == frozenset()
     late = board.demon(0, demon, "bench")                               # 之後出場的同屬性仲魔也 +20
     assert board.g.attack_of(late) == base + 20
     ev = board.do(type="attack")
@@ -462,7 +462,8 @@ def test_devidas_reveals_hand_to_user_only(board):
     a, b = board.hand(1, MIZUCHI), board.hand(1, KUDA)
     uid, ev = cast(board, DEVIDAS, target_player=1)
     reveal = next(e for e in ev if e["type"] == "hand_revealed")
-    assert reveal == {"type": "hand_revealed", "player": 1, "to": 0, "cards": [a, b]}
+    assert reveal == {"type": "hand_revealed", "player": 1, "to": 0, "cards": [a, b],
+                      "card_ids": [board.g.cards[u].card_id for u in (a, b)]}
     assert "cards" in next(e for e in filter_events(ev, 0) if e["type"] == "hand_revealed")
     assert "cards" in next(e for e in filter_events(ev, 1) if e["type"] == "hand_revealed")
     board.p(1).hand.clear()

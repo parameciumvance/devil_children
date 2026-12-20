@@ -83,6 +83,10 @@ def test_dynamic_keys_are_in_dictionary():
         assert f"deck.{deck_id}" in d
     for key in ("damage", "counter"):
         assert f"ui.forecast.{key}_barrier" in d
+    for what in ("guard", "first_strike"):
+        assert f"log.demon_granted.{what}" in d and f"anim.{what}" in d
+    for reason in ("guard", "seal_proof"):
+        assert f"log.damage_nullified.{reason}" in d
     for step in tutorial.STEPS:
         assert f"ui.tutorial.step.{step.id}" in d
     for key in _PROBLEM_TEXT:
@@ -254,7 +258,7 @@ def test_en_card_text_matches_tool():
 
 def test_en_card_text_fd_001():
     text = load_card_text("en")["FD-001"]
-    assert text["name"] == "Cool" and text["magic"] == "Agilao" and text["race"] == "Fiend"
+    assert text["name"] == "Cool" and text["magic"] == "Agilao" and text["race"] == "Akuma"
     assert text["effect"] == "[Magic] Agilao\nDeal 30 Fire damage to any 1 Demon."
 
 

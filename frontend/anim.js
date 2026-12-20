@@ -5,7 +5,7 @@
  * 離場的東西(氣絕、用完的降魔、送墓的魔源)在時間軸以複製品演出;出場與換位置的東西在重繪後
  * 由前後位置差補移動。動畫只讀事件與前後兩份快照,規則判斷一律在伺服器。
  * 任何中斷(跳過、逾時、例外)都以重繪收尾。
- * 依賴 app.js 的全域:cardImg、damageTokens、UIDS、CARDS。
+ * 依賴 app.js 的全域:cardImg、damageTokens、UIDS、CARDS、paidTo。
  */
 "use strict";
 
@@ -154,11 +154,12 @@ const Anim = (() => {
     ctx.leftovers = [];
   }
 
-  async function flyToTrash(node, cardId, player) {
+  // conceal:飛走的是 node 本身(先藏起來);牌堆還留在原位時傳 false
+  async function flyToTrash(node, cardId, player, conceal = true) {
     const from = rectOf(node);
     const to = rectOf(anchor(`trash-${player}`));
     if (!from || !to) return;
-    hide(node);
+    if (conceal) hide(node);
     const g = cardGhost(cardId, from);
     await moveTo(g, from, to, ms("fly"));
     g.remove();
@@ -222,12 +223,6 @@ const Anim = (() => {
     node.remove();
   }
 
-  // 只產生白色魔力的魔源(マッカ)付費時直接進墓地
-  const isCoin = (uid) => {
-    const g = CARDS[UIDS[uid]] && CARDS[UIDS[uid]].source_gain;
-    return Boolean(g && g.white && !g.red && !g.blue);
-  };
-
   // ---------------------------------------------------------------- 事件對應表
 
   const STEPS = {
@@ -254,10 +249,14 @@ const Anim = (() => {
       if (e.target_player !== undefined) await glow(anchor(`score-${e.target_player}`));
       else await glow(byUid(e.target));
     },
-    mana_paid: (e) => Promise.all(e.sources.filter(isCoin).map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
+    // 金幣、水晶飛進墓地;寶石與回手牌的天然石由重繪後的 FLIP 移動
+    mana_paid: (e) => Promise.all(e.sources.filter((u) => paidTo(u) === "trash").map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
     // 以降魔發動的攻擊:降魔先飛進墓地,再演出戰鬥(使用者要求)
     attack_declared: async (e) => { await finishSpell(); await lunge(e.attacker, e.target, e.player); },
-    counterattack: (e) => lunge(e.attacker, e.target, e.player),
+    counterattack: async (e) => {
+      if (e.first) await Promise.all([glow(byUid(e.attacker)), floatText(byUid(e.attacker), t("anim.first_strike"), "magic")]);
+      await lunge(e.attacker, e.target, e.player);
+    },
     damage_dealt: (e) => hit(e.demon, `−${e.amount}`, "dmg", e.total),
     damage_removed: (e) => hit(e.demon, `+${e.amount}`, "heal", e.total),
     magic_used: async (e) => {
@@ -293,8 +292,42 @@ const Anim = (() => {
       ]);
     },
     // 效果送墓地(連續的 card_trashed 由 GROUPS 一起演出)
-    card_trashed: (e) => flyToTrash(byUid(e.card), UIDS[e.card], e.owner),
+    card_trashed: (e) => {
+      const slot = e.zone === "seal" ? anchor(`seal-${e.player}`) : null;       // 蓋著的卡:看不到內容時沒有 uid
+      return flyToTrash(slot ? slot.querySelector(".card") : byUid(e.card), UIDS[e.card], e.owner);
+    },
     hand_discarded: (e) => Promise.all(e.cards.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player))),
+    // 牌堆上方的卡依序翻開飛進墓地
+    deck_discarded: async (e) => {
+      const deck = anchor(`deck-${e.player}`);
+      await Promise.all(e.cards.map(async (u, i) => {
+        await new Promise((r) => setTimeout(r, Math.min(i, 8) * ms("fly") * 0.25));
+        await flyToTrash(deck, UIDS[u], trashOf(u) ?? e.player, false);
+      }));
+    },
+    deck_peeked: (e) => glow(anchor(`deck-${e.player}`)),
+    deck_reordered: (e) => glow(anchor(`deck-${e.player}`)),
+    // 翻開給雙方看:加入手牌的留在中央、重繪後滑進手牌,其他的飛回牌堆
+    deck_revealed: async (e) => {
+      const deck = anchor(`deck-${e.player}`);
+      const at = rectOf(deck);
+      await showcase(e.cards[0], e.card_ids[0], null, e.taken ? "flip" : deck);
+      if (!e.taken && at) delete ctx.origins[e.cards[0]];
+    },
+    // 從墓地收回:重繪後由 FLIP 從墓地移到手牌
+    demon_salvaged: (e) => {
+      const from = rectOf(anchor(`trash-${e.owner}`));
+      if (from) ctx.origins[e.card] = from;
+      return glow(anchor(`trash-${e.owner}`));
+    },
+    mana_gained: (e) => (e.color === "white" ? floatText(byUid(e.by), t("anim.mana_white", { n: e.amount }), "magic") : undefined),
+    scores_reset: () => {
+      for (const p of [0, 1]) {
+        const node = anchor(`score-${p}`);
+        if (node) node.textContent = t("ui.score", { score: 0 });
+      }
+      return banner(t("anim.scores_reset"));
+    },
     demon_returned: async (e) => {
       const node = byUid(e.demon);
       await glow(node);
@@ -302,6 +335,21 @@ const Anim = (() => {
       if (from) for (const u of e.cards) ctx.origins[u] = from;      // 重繪後由 FLIP 從場上移到手牌
       await Promise.all(e.trashed.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player)));
     },
+    // 放回牌堆:魔裝飛進墓地,卡縮回牌堆(所有者的)
+    demon_to_deck: async (e) => {
+      const node = byUid(e.demon);
+      await glow(node);
+      const from = rectOf(node), found = demonByUid(e.demon);
+      const to = rectOf(anchor(`deck-${found ? found.demon.owner : e.player}`));
+      await Promise.all(e.trashed.map((u) => flyToTrash(byUid(u), UIDS[u], trashOf(u) ?? e.player)));
+      if (!from || !to) return;
+      hide(node);
+      const g = cardGhost(UIDS[e.cards[e.cards.length - 1]], from);
+      await moveTo(g, from, to, ms("fly"));
+      g.remove();
+    },
+    demon_granted: (e) => Promise.all([glow(byUid(e.demon), e.what === "guard" ? "fx-barrier" : "fx-glow"),
+      floatText(byUid(e.demon), t(`anim.${e.what}`), "magic")]),
     equip_returned: (e) => glow(byUid(e.card)),
     effect_faint: async (e) => {
       const node = byUid(e.demon);

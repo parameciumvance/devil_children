@@ -43,8 +43,8 @@ src/devil/engine/effects/
 | 類型 | 判斷 |
 |---|---|
 | 魔源 | true |
-| 仲魔 | 沒有效果文或能力是結界時 true;魔法登記在 `MAGIC`、必殺登記在 `FINISHERS`、沒有【】標記的效果文登記在 `TURN_START` 時 true |
-| 魔裝 | 有數值加減,或登記在 `EQUIP_FLAGS` / `EQUIP_MAGIC` 時 true |
+| 仲魔 | 沒有效果文或能力是結界時 true;魔法登記在 `MAGIC`、必殺登記在 `FINISHERS`、沒有【】標記的效果文登記在 `TURN_START` / `ENTER_DRAW` / `TURN_DRAW` / `SALVAGE` / `SEAL_PROOF` 時 true |
+| 魔裝 | 有數值加減,或登記在 `EQUIP_FLAGS` / `EQUIP_MAGIC` / `EQUIP_BARRIERS` / `SWAP_EQUIPS` 時 true |
 | 降魔 | 有登記時 true |
 | 封魔 | 登記在 `SEALS` 時 true |
 
@@ -74,17 +74,30 @@ src/devil/engine/effects/
 - `Retrieve(type, max, race)`:從使用者的墓地選卡回手牌(`cards_retrieved`)。
 - `RemoveUpTo(limit | "roll")`:由使用者選取下幾個傷害標示。`MoveCounters("source" | "own")`:移動傷害標示(`counters_moved`),`source` 不可以讓接收者氣絕。
 - `Negotiate()`:把目標移到使用者的場上(`demon_taken`),需要時先問區域。`Fusion()`:依序問素材、要叫出的仲魔、區域,然後一次結算。
-- 封魔專用:`NullifySpell`(把堆疊中那張降魔的框架標成 `nullified`)、`TrashPlacedSource`、`TrashSummoned`、`Intercept(hp)`(改 `battle` 框架的 `defender`)、`NullifyBattle`(設 `battle` 框架的 `smoke`)。
+- 封魔專用:`NullifySpell`(把堆疊中那張降魔的框架標成 `nullified`)、`TrashPlacedSource`、`TrashPlayed`、`Intercept(hp)`(改 `battle` 框架的 `defender`)、`NullifyBattle`(設 `battle` 框架的 `smoke`)。
 - 必殺:`BonusIf(attribute, amount)`、`DiceBonus(faces, amount)`、`DiceAttack(mult)`(加算)、`CopyAttack()`(加算)、`DiceSleep(faces)`、`NoCounter()`;加減值記成 `until: battle`,戰鬥結束時清除。
 - `CounterBonus(amount)`(オニ):只在攻擊時可用(`role == "attack"`)。`prompt` 問控制者放幾個傷害標示(`count`,`reason: finisher_counters`,0 到「放到氣絕」的個數);`apply` 以沒有屬性的 `damage_dealt` 放上標示、每個攻擊力 +`amount`(`until: battle`),放到氣絕時在攻擊之前氣絕,沒有人得點。
 - 回合開始:`_ankou`(アンクー)、`_siren`(セイレーン:擲骰 1–3 成功,取下自己的傷害標示;有 2 個以上時問控制者 1 或 2)。
 - 魔裝給的橫置效果:FC-036 マジックの御香 = `Effect(ANY_DEMON, (Damage("water", 10),))`。
 - 魔裝的持續效果以旗標表示:`necroma`(離開仲魔時仲魔回墓地,在 `_equip_removed` 處理;裝備流程在引擎的 `_equip`)、`no_untap`(回合開始不轉正位)、`no_attack`(不能宣告攻擊)。
 - 送墓但不是氣絕的仲魔(合體素材、魔除けのお札、ネクロマ被取下、デビライザー的回合結束)走引擎的 `_remove_demon`,發 `demon_trashed {player, demon, cards, reason}`,沒有人得點。
+- 真王封印第一批的節點(change `maohfuin-batch-a`):
+    - `Mill(count)` / `MillForDamage(attribute)`:從牌堆上方捨牌,發 `deck_discarded {player, cards, by}`,牌堆不足捨到空為止,變空不當場判負。`MillForDamage` 先以 `pending.kind: count` 問張數。
+    - `GainScore`、`ResetScores`(`scores_reset {by}`)、`DiscardAnyDraw`、`RandomDiscard`(伺服器亂數);`Draw(both)`、`Retrieve(attribute)`、`Negotiate(max_score)`、`Fusion(sizes, any_cost)` 是既有節點的新參數。
+    - 魔裝:`EQUIP_ATTRIBUTE` 登記只能裝給哪個屬性的仲魔(`fits_equip`),`EQUIP_BARRIERS` 登記魔裝給的結界。依效果文登記,不從卡面的屬性圖示推;測試檢查兩者相符。
+- 真王封印第二批(change `maohfuin-batch-b`):
+    - 登記表:`RANK_UP`(升階卡 → 要的日文卡名)、`ENTER_DRAW`(召喚與調和時抽牌;ネクロマ、合體、升階叫出時不抽)、`TURN_DRAW`(回合開始多抽)、`SALVAGE`(離場時可捨 1 張手牌把它收回)。流程在引擎,見 game-engine design。
+    - `PeekDeck`:看牌堆上方,`deck_peeked {player, to, cards, card_ids}` 只有使用者看得到內容;重排以 `pending.kind: order` 回答(第一個在最上面),SC-022 以 `option`(`trash` / `keep`)。`RevealTop`:公開牌堆最上面,是魔源就加入手牌(`deck_revealed` 的 `taken`)。`ExtraSource`:這回合多放 1 張魔源。
+    - `MillForDamage` 改成每次捨完再問要追加幾張(`reason: mill_more`,0 = 停止),最後以合計張數造成一次傷害。
+- 真王封印第三批(change `maohfuin-batch-c`):
+    - 登記表:`SEAL_PROOF`(封魔的傷害無效)、`SWAP_EQUIPS`(死者の天秤)。必殺 `FirstStrike` 只是標記,順序由引擎處理;時機 `DICE` 不包含在 `TRIGGERS` 裡。
+    - `OnAttacker(steps, attacker, defender)`:「攻撃した / 攻撃された時」的封魔共用,檢查是對手的攻擊宣告與仲魔的屬性後,以攻擊的仲魔為目標執行 `steps`。會詢問的步驟只能放在最後。
+    - `ReturnToDeck`(發 `demon_to_deck`,整疊放回所有者的牌堆最上面,魔裝送墓)、`TrashDemon`、`DrainSources(count)`(由使用者選 1 到 `count` 張)、`Grant(what)`(給 `guard` 或 `first_strike` 到回合結束,發 `demon_granted`)、`Reroll`、`TrashSeal`(目標 `SEALED_PLAYER`,`card_trashed.zone` 是 `seal`)。
+    - `TrashSummoned` 改成 `TrashPlayed(actions)`,デクンダ與魔除けのお札共用;`Intercept` 加 `attack`(キングライザー)。
 
 ## 尚未支援
 
-FD-001–163、FC-001–042 全部已登記(205 張);`tests/test_api.py` 檢查每一張的 `implemented`。後續系列的卡還沒有收錄。
+已收錄的 309 張(FD-001–163、FC-001–042、真王封印 104 張)全部已登記;`tests/test_api.py` 檢查每一張的 `implemented`。
 
 ## 行為決定與理由
 
@@ -134,3 +147,20 @@ FD-001–163、FC-001–042 全部已登記(205 張);`tests/test_api.py` 檢查�
 | ジバク:送進墓地的和要氣絕的不能是同一隻;自己沒有另一隻仲魔時不能使用 | Confirmed(使用者 2026-12-10) | 卡面是兩個「１体」 |
 | ジバク:結算時已經沒有可以送的仲魔,整張不結算 | Inferred(agent 2026-12-09) | 前半做不到,後半不發生 |
 | マハンマ:選一位魔力戰士(可以選自己),該玩家沒有仲魔時不能使用 | Inferred(沿用ムドオン) | 卡面「好きなマスター１人の仲魔全部」 |
+| 捨牌堆的效果指定牌堆是空的魔力戰士時不能使用(`spell.no_effect`) | Confirmed(使用者 2026-12-19) | 與「沒有東西可作用」的既有做法一致 |
+| ジゴクノゴウセツ、緊急突撃至少捨 1 張 | Confirmed(使用者 2026-12-19) | 0 張沒有作用 |
+| あなたも一緒に来ない？的「2点以下」看仲魔目前的得點,調和的看合計 | Confirmed(使用者 2026-12-19) | 得點以場上的數值為準 |
+| 合体事故不限費用;擲骰成功後可以放棄 | Confirmed(使用者 2026-12-19) | 卡面沒寫費用限制;放棄比照アヤシイ館的官方 Q&A |
+| 雪のカンザシ、フロスト人形、吹雪のオーラ由裝著它的仲魔的控制者使用 | Confirmed(使用者 2026-12-19) | 比照マジックの御香 |
+| ラグナロク的 20 點是「獲得」,不是設成 20 | Confirmed(使用者 2026-12-19) | 卡面用語 |
+| 吹雪のオーラ「手札を見ないで選べる」由伺服器隨機決定,不做選擇畫面 | Inferred(agent 2026-12-19) | 從蓋著的手牌選,和隨機等價 |
+| ラセツ、ラセツオー、ビビサナ只在召喚或調和時抽;アスモデウス、ダイアナ的多抽會累加;ガネーシャ手牌是空的或被魔除けのお札擋下時不能用;ユグドラシル、ヴァンオー翻到魔源一定要拿;看牌堆可以指定自己 | Verified(官方 Q&A 2001–2002) | 原文出處見歸檔的 change `maohfuin-batch-b` design |
+| ルシファーフロスト可以一邊看一邊捨,不用先宣告張數 | Verified(官方 Q&A) | 取代第一批的「先選張數」 |
+| ガネーシャ由當時的控制者決定、捨控制者的手牌,卡回所有者的手牌;調和的只有最上面那張回去 | Confirmed(使用者 2026-12-19) | 卡面把「自分」和「所有者」分開寫 |
+| 「めくって見る」只有使用者看到內容 | Confirmed(使用者 2026-12-19) | 要公開時卡面會寫「全部のマスターに見せる」 |
+| 看或翻牌堆:牌堆是空的時不能使用;不到 3 張時看剩下的全部 | Confirmed(使用者 2026-12-19) | 與「沒有東西可作用」一致 |
+| 不受封魔傷害與ホーリーバリア只擋寫著「ダメージ」的效果;デビゲノム只能送走還蓋著的封魔;アシッドレイン由翻開的玩家選魔源;噴火、マーブルランド翻開時就抽牌;封魔打倒的仲魔照常得點,寫明不得點的除外 | Verified(官方 Q&A 2001–2002) | 出處見歸檔的 change `maohfuin-batch-c` design 的 Q4–Q17 |
+| 「攻撃した / 攻撃された時」的 7 張與キングライザー只在攻擊宣告之後能翻;クイックバスター在反擊前與回合結束前不能翻 | Confirmed(使用者 2026-12-19) | 受到傷害之後才翻不符合「攻撃された時」;クイックバスター在那兩個時機沒有作用 |
+| ホーリーバリア不擋移動傷害標示與オニ自己放的標示 | Confirmed(使用者 2026-12-19) | 沒有寫「ダメージ」 |
+| 魔力探知機、デビゲノム可以送走自己的,也可以送走蓋著但不是封魔的卡 | Confirmed(使用者 2026-12-19) | 翻開前沒有人知道是不是封魔 |
+| 調和的仲魔放回牌堆時維持疊放的順序 | Confirmed(使用者 2026-12-19) | 能調和的是同名卡,順序幾乎沒有影響 |

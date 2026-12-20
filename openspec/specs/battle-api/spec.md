@@ -69,7 +69,7 @@
 - **THEN** `playing` 有那張仲魔(`action: "summon"`),牠不在玩家 0 的手牌也不在場上
 
 ### Requirement: 依觀看者過濾
-快照與事件 SHALL 依觀看者過濾,過濾只在伺服器的單一位置進行。觀看者為某一玩家時,對手的手牌與牌堆 MUST 只給張數、對手蓋著的封魔 MUST 只表示「有封魔」而不含卡號、對手抽到的卡 MUST 不含卡號;等待中的選擇只有被問的玩家看得到內容,其他玩家 MUST 只看到 `{kind: "wait", player}`;`hand_revealed` 事件的 `cards` 只有使用者與被看的玩家看得到。觀看者為 `all` 時全部公開。
+快照與事件 SHALL 依觀看者過濾,過濾只在伺服器的單一位置進行。觀看者為某一玩家時,對手的手牌與牌堆 MUST 只給張數、對手蓋著的封魔 MUST 只表示「有封魔」而不含卡號、對手抽到的卡 MUST 不含卡號;等待中的選擇只有被問的玩家看得到內容,其他玩家 MUST 只看到 `{kind: "wait", player}`;`hand_revealed` 事件的 `cards` 與 `card_ids` 只有使用者與被看的玩家看得到;`deck_peeked` 事件的 `cards` 與 `card_ids` 只有使用者看得到,牌堆的主人也 MUST NOT 看到。觀看者為 `all` 時全部公開。
 
 #### Scenario: 玩家視角看不到對手手牌
 - **WHEN** 以觀看者 0 產生快照
@@ -86,6 +86,10 @@
 #### Scenario: 看不到對手的選項
 - **WHEN** 玩家 1 被問要不要翻開封魔時,以觀看者 0 產生快照
 - **THEN** `pending` 為 `{kind: "wait", player: 1}`,`legal` 為空
+
+#### Scenario: 看牌堆的內容
+- **WHEN** 玩家 0 看玩家 1 的牌堆,以觀看者 1 過濾事件與快照
+- **THEN** `deck_peeked` 沒有 `cards`,`pending` 是 `{kind: "wait", player: 0}`
 
 ### Requirement: 事件記錄
 `GET /api/rooms/{code}/events` SHALL 回傳該房自開局以來依觀看者過濾的全部事件(依發生順序),供前端重新整理後重建行動記錄。帶 `since=N` 時 SHALL 只回傳序號 N 之後的事件(序號 = 事件在記錄中的位置,從 0 起算)。指令、建房與加入的回應 SHALL 帶 `seq`(回應當下事件記錄的長度)。線上房尚未開局時回傳空清單。
@@ -215,3 +219,63 @@
 #### Scenario: 對手看不到
 - **WHEN** 輪到玩家 0,玩家 1 讀取快照
 - **THEN** `payments` 為空清單
+
+### Requirement: 隨機生成牌組
+`GET /api/random-deck` SHALL 回傳一副依 deck-builder「隨機生成牌組」生成的牌組 `{count, cards: [{id, count}]}`(依卡號排序)。可帶整數參數 `seed`:同一個 `seed` MUST 得到相同的牌組;不帶時每次不同。生成的牌組以自訂牌組的形式用於建房,伺服器不保存它。
+
+#### Scenario: 同一個種子
+- **WHEN** 兩次請求 `GET /api/random-deck?seed=7`
+- **THEN** 兩次的 `cards` 相同,`count` 是 40
+
+#### Scenario: 用生成的牌組開局
+- **WHEN** 把 `GET /api/random-deck` 的 `cards` 當作自訂牌組建立 NPC 房
+- **THEN** 建房成功
+
+### Requirement: 快照的結界清單
+快照中的仲魔 SHALL 以 `barriers`(屬性的陣列,可以是空的)表示目前生效的全部結界,含魔裝給的;取代原本單一值的 `barrier`。介面 SHALL 在該仲魔上標出每一種。
+
+#### Scenario: 魔裝給的結界
+- **WHEN** 有【結界闇】的仲魔裝著天使の翼
+- **THEN** `barriers` 含 `dark` 與 `water`,畫面標出兩種結界
+
+### Requirement: 看到的卡附卡號
+手牌與牌堆裡的卡不在觀看者的快照中,所以 `hand_revealed`、`deck_peeked`、`deck_revealed` 事件,以及 `order` 與ゴールデン盗賊団的 `pending`,SHALL 在 `cards`(uid)之外附上依序對應的 `card_ids`(卡號)。`card_ids` 的過濾 MUST 與 `cards` 相同。
+
+#### Scenario: 看對手的手牌
+- **WHEN** 線上房的玩家 0 以效果看玩家 1 的手牌
+- **THEN** 玩家 0 收到的 `hand_revealed` 有 `card_ids`,行動記錄顯示卡名
+
+### Requirement: 快照的魔源資訊
+快照的每位玩家 SHALL 附 `extra_sources`(這回合還能多放幾張マグネタイト或魔石),`pool` SHALL 含 `white`。線上房逾時代打遇到 `order` 時 SHALL 照原本的順序回答,遇到ガネーシャ的詢問時 SHALL 選擇不捨牌。
+
+#### Scenario: 使用金蘋果派之後
+- **WHEN** 使用金のリンゴパイ後讀取快照
+- **THEN** 該玩家的 `extra_sources` 是 1;放魔石後變成 0
+
+### Requirement: 快照標示不受傷害的仲魔
+快照的每隻仲魔 SHALL 有布林欄位 `guard`:這回合不受傷害時為 true。雙方都看得到。
+
+#### Scenario: ホーリーバリア
+- **WHEN** 翻開ホーリーバリア指定一隻聖仲魔
+- **THEN** 雙方快照中那隻仲魔的 `guard` 為 true,對手的回合結束後為 false
+
+### Requirement: 放回牌堆的卡
+仲魔放回牌堆的事件 `demon_to_deck {player, demon, cards, trashed}` SHALL 對雙方公開,因為那些卡原本就在場上;之後的牌堆內容 MUST 照樣只給張數。
+
+#### Scenario: 對手看到事件
+- **WHEN** 攻擊的仲魔因ダークゲート放回牌堆
+- **THEN** 雙方都收到 `demon_to_deck`,快照只有牌堆的張數
+
+### Requirement: 標示以封魔區為對象的降魔
+`GET /api/cards` 的每張卡 SHALL 有布林欄位 `targets_seal`:這張降魔的 `target_player` 指的是那位魔力戰士的封魔區時為 true,畫面據此讓玩家點封魔區。
+
+#### Scenario: 魔力探知機與デビゲノム
+- **WHEN** 取得卡片清單
+- **THEN** 只有 SD-038 與 SD-039 的 `targets_seal` 為 true
+
+### Requirement: 封魔區的卡進墓地的事件
+蓋著的卡因效果進墓地時,`card_trashed` 的 `zone` SHALL 是 `"seal"`,並對雙方公開是哪一張(墓地是公開的)。
+
+#### Scenario: 對手的封魔
+- **WHEN** 以魔力探知機指定對手的封魔區
+- **THEN** 雙方都收到 `card_trashed`,`zone` 是 `"seal"`,帶有那張卡的 uid

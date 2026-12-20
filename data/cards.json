@@ -27,6 +27,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】アギラオ\n好きな仲魔1体に熱のダメージ30点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -61,6 +64,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ブフーラ\n好きな仲魔1体に水のダメージ30点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -95,6 +101,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダメージカウンターを１つ乗せて、アタックを＋１０する。\n攻撃にしか使えない。１つのターンに何度でも使える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -120,6 +129,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ターンの初めにダイスを振り1、2、3が出たら、ダメージカウンターを２つ取る。\n取る数は1つでも良い。\nこのセイレーンにしか使えない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -156,6 +168,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ディアラハン\n好きな仲魔1体のダメージカウンターを全部取る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -188,6 +203,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】マジッククロック\n魔力〔青〕を手に入れる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -222,6 +240,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ニョロニャーン\n魔力〔赤〕を手に入れる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -256,6 +277,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -288,6 +312,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】スクカジャ\n好きな仲魔１体のアタックを＋２０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -320,6 +347,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -354,6 +384,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】アギ\n好きな仲魔1体に熱のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -377,6 +410,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -400,6 +436,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -432,6 +471,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -464,6 +506,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -487,6 +532,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -519,6 +567,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -551,6 +602,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -583,6 +637,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -615,6 +672,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -647,6 +707,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -679,6 +742,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -711,6 +777,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -743,6 +812,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -766,6 +838,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体を聖のダメージで気絶させる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -789,6 +864,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きなマスター１人の仲魔全部を聖のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -812,6 +890,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分の仲魔１体をトラッシュして好きな仲魔１体を気絶させる。\n両方とも得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -835,6 +916,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きなマッカ１つをトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -858,6 +942,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の魔石をトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -881,6 +968,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体を縦にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -904,6 +994,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体に風のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -927,6 +1020,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のアタックを－３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -950,6 +1046,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔1体のアタックを－２０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -973,6 +1072,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り4、5、6が出たら好きな仲魔１体を聖のダメージで気絶させる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -998,6 +1100,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体に風のダメージ30点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1021,6 +1126,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "魔装した仲魔を横にして好きな仲魔１体に水のダメージ１０点を与える。\nこれは魔装した仲魔のマスターが使える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1044,6 +1152,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋３０、ＨＰを－１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1067,6 +1178,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1090,6 +1204,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ＨＰを－１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1113,6 +1230,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ＨＰを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1136,6 +1256,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1161,6 +1284,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のアタックを＋６０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -1193,6 +1319,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】アギラオ\n好きな仲魔1体に熱のダメージ30点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1227,6 +1356,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ジゴクノゴウカ\n好きなマスター１人の手札を全部捨てさせる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1262,6 +1394,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】メガサイクロン\n自分を含め全部の魔源をトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1288,6 +1423,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1322,6 +1460,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】グロリアスホーリネス\n自分のトラッシュから『テンシ』の仲魔1体を選び手札に戻す。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1348,6 +1489,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ターンの初めにダイスを振り1、2、3、4、5が出たら眠る。\n（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1386,6 +1530,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1420,6 +1567,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】エルプトサン\n好きな仲魔1体に熱のダメージ40点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1454,6 +1604,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダイスを振り、出た目×10がアタックになる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1490,6 +1643,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1524,6 +1680,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手のアタックで攻撃できる。\n反撃には使えない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1558,6 +1717,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ドルミナー\nダイスを振り1、2、3が出たら、好きな仲魔1体を眠らせる。\n（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1596,6 +1758,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】セイスイゲキ\n好きな仲魔1体に水のダメージ50点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1631,6 +1796,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】デスブリザード\n自分の手札から好きなだけ捨てて、その枚数×10のダメージを好きな仲魔1体に与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1666,6 +1834,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ディアラハン\n好きな仲魔1体のダメージカウンターを全部取る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1700,6 +1871,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダイスを振り1、2、3が出たら攻撃された仲魔は眠る。\n攻撃にしか使えない。（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1736,6 +1910,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】コールドブレス\n好きな仲魔1体に水のダメージ20点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -1768,6 +1945,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n反撃されない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -1791,6 +1971,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -1823,6 +2006,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n反撃されない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -1855,6 +2041,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】デザートリドー\n自分の山札の上から１枚引く。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1880,6 +2069,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -1903,6 +2095,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -1938,6 +2133,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ロスディッシャー\n好きな仲魔1体のアタックを－10する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -1970,6 +2168,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】マリンカリン\n好きなマスター1人の手札を1枚捨てさせる。\n（捨てるカードは相手が選ぶ）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": [
@@ -2004,6 +2205,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】アギ\nダイスを振り1、3、5が出たら、好きな仲魔1体に熱のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -2030,6 +2234,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2062,6 +2269,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダイスを振り1、2、3が出たら攻撃された仲魔は眠る。\n攻撃にしか使えない。（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": [
@@ -2097,6 +2307,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】サイミンハ\nダイスを振り1、2、3が出たら、好きなマスター1人の仲魔を全部眠らせる。\n(眠りはカードを逆さにする)",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2129,6 +2342,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -2154,6 +2370,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2177,6 +2396,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2209,6 +2431,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ドルミナー\n好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2241,6 +2466,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ワンドランサー\n好きな仲魔1体のダメージカウンターをいくつでもこのプリンスに移す。\n気絶させてはいけない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2264,6 +2492,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2296,6 +2527,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ブフ\n好きな仲魔1体に水のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2319,6 +2553,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2351,6 +2588,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ウォーターダンス\nダメージカウンターを全部取る。\nこのウィンディーネにしか使えない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2374,6 +2614,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2406,6 +2649,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋２０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2438,6 +2684,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2470,6 +2719,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2493,6 +2745,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2525,6 +2780,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2557,6 +2815,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ウィナーズソング\n好きな仲魔１体を縦にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2589,6 +2850,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2621,6 +2885,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -2655,6 +2922,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -2680,6 +2950,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -2705,6 +2978,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2737,6 +3013,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2769,6 +3048,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ケライノ\n好きな仲魔１体を横にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2792,6 +3074,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2815,6 +3100,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2838,6 +3126,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -2863,6 +3154,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2895,6 +3189,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ディア\n好きな仲魔１体のダメージカウンターを１つ取る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2927,6 +3224,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】キャッツプライド\n好きな仲魔1体のアタックを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2950,6 +3250,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -2982,6 +3285,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3005,6 +3311,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3030,6 +3339,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3053,6 +3365,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3076,6 +3391,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3108,6 +3426,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3140,6 +3461,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3174,6 +3498,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3197,6 +3524,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3222,6 +3552,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3254,6 +3587,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3286,6 +3622,9 @@
   },
   "source_gain": null,
   "effect_ja": "【魔法】ディアラマ\n好きな仲魔1体のダメージカウンターを2つ取る。\n取る数は1つでも良い。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3311,6 +3650,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3343,6 +3685,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3377,6 +3722,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3409,6 +3757,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3432,6 +3783,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3464,6 +3818,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3496,6 +3853,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3528,6 +3888,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3560,6 +3923,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3592,6 +3958,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3624,6 +3993,9 @@
   },
   "source_gain": null,
   "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3656,6 +4028,9 @@
   },
   "source_gain": null,
   "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "official",
   "review_notes": []
@@ -3679,6 +4054,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の魔源をトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -3702,6 +4080,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り１、３、５が出たら好きなマスター１人の仲魔全部を気絶させる。\n２、４、６なら自分の仲魔全部を気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3728,6 +4109,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り１、２、３が出たら好きなマスター１人の仲魔全部を闇のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3754,6 +4138,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部のマグネタイトをトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -3777,6 +4164,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな魔源１つを破壊する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -3800,6 +4190,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きなマグネタイト１つをトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -3823,6 +4216,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな魔石１つをトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3848,6 +4244,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体を闇のダメージで気絶させる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3873,6 +4272,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分の手札を全部捨てて山札の上から５枚引く。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3898,6 +4300,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り、出た目の数×１０のダメージを好きな仲魔１体に与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3925,6 +4330,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分の山札の上から２枚引く。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3951,6 +4359,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り、出た目のダメージカウンターを好きな仲魔１体から取る。\n取る数はダイスの目より少なくても良い。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -3976,6 +4387,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔 風のアタックを＋２０して、全部の【結界風】を無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4002,6 +4416,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体を眠らせる。\n（眠りはカードを逆さにする）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4027,6 +4444,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔 水のアタックを＋２０して、全部の【結界水】を無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4053,6 +4473,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔 熱のアタックを＋２０して、全部の【結界熱】を無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4079,6 +4502,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔1体のアタックを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4105,6 +4531,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔に熱のダメージ４０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4128,6 +4557,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り１、２、３が出たら好きな仲魔１体に風のダメージ５０点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4153,6 +4585,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分のトラッシュから好きな魔源を２つ選び手札に加える。\n１つでもかまわない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4176,6 +4611,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【交渉】\nダイスを振り１、２、３、４が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4203,6 +4641,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分の手札から２枚捨てて山札の上から３枚引く。\n捨てるカードは２枚必要。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4226,6 +4667,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分のトラッシュから好きな仲魔１体を手札に戻す。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4249,6 +4693,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体をカード所有者の手札に戻す。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4272,6 +4719,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【交渉】\nダイスを振り１、２、３、４、５が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4299,6 +4749,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のダメージカウンターを自分の仲魔１体に好きなだけ移す。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4322,6 +4775,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のダメージカウンターを全部取る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4347,6 +4803,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のアタックを＋２０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4372,6 +4831,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな魔装１つをトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4395,6 +4857,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体を横にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4420,6 +4885,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きなマスター１人の手札を見ることができる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4443,6 +4911,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きなマスター１人の手札を１枚捨てさせる。\n（捨てるカードは相手が選ぶ）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4466,6 +4937,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔1体に熱のダメージ３０点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4491,6 +4965,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな魔装１つをカード所有者の手札に戻す。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4514,6 +4991,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きなマスター１人の、ベンチとバトルサークルの仲魔を入れ替える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4537,6 +5017,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "相手ベンチの仲魔１体に攻撃できる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4560,6 +5043,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分のベンチの仲魔１体が攻撃できる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4583,6 +5069,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【合体】\n自分の場の仲魔２、３体をトラッシュして手札から仲魔１体を場に出せる。\nトラッシュした仲魔の「召喚コストの合計」と「数」を足し、それ以下の召喚コストの仲魔を選ぶ。魔力の種類は何でも良い。ハーモナイズされた仲魔の召喚コストは１体だけ数える。トラッシュした仲魔は得点にならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4611,6 +5100,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【合体】\n自分の場の仲魔２、３体をトラッシュして手札から仲魔１体を場に出せる。\nトラッシュした仲魔の「召喚コストの合計」と「数」を足し、それ以下の召喚コストの仲魔を選ぶ。魔力の種類は何でも良い。ハーモナイズされた仲魔の召喚コストは１体だけ数える。トラッシュした仲魔は得点にならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4640,6 +5132,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【交渉】\nダイスを振り１、２、３が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4667,6 +5162,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【交渉】\nダイスを振り１、２が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4694,6 +5192,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "【交渉】\nダイスを振り１が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4721,6 +5222,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔に風のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4744,6 +5248,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り１、２、３が出たら好きな仲魔１体を闇のダメージで気絶させる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4769,6 +5276,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振り１、２、３が出たら好きな仲魔１体に風のダメージ２０点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4794,6 +5304,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体に水のダメージ１０点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4817,6 +5330,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の魔装をトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4840,6 +5356,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔に水のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4863,6 +5382,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分の仲魔１体をカード所有者の手札に戻す。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4886,6 +5408,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分を含め全部の仲魔に熱のダメージ２０点を与える。\n仲魔が気絶しても得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4909,6 +5434,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体に水のダメージ３０点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4932,6 +5460,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔1体に熱のダメージ10点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -4955,6 +5486,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のダメージカウンターを１つ取る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -4980,6 +5514,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋５０、ＨＰを＋５０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5003,6 +5540,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋３０、ＨＰを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5026,6 +5566,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋４０、ＨＰを＋４０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5049,6 +5592,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "自分のトラッシュにある、好きな仲魔1体に魔装して場に出す。\n魔装を外された時は仲魔をトラッシュに戻すが、得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5072,6 +5618,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋３０、ＨＰを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5095,6 +5644,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ターンの初めに縦にできない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5118,6 +5670,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを－２０、HPを－２０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5141,6 +5696,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋５０、ＨＰを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5166,6 +5724,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "攻撃に参加できない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5189,6 +5750,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを+20する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5215,6 +5779,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋１０、HPを＋３０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5238,6 +5805,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋２０、ＨＰを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5263,6 +5833,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ＨＰを＋２０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5288,6 +5861,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを－１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5313,6 +5889,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "アタックを＋１０、HPを＋１０する。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5336,6 +5915,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "攻撃に対し自分の手札からＨＰを＋３０した仲魔1体を出して応戦する。\n出した仲魔が気絶しなくてもターンの終わりにトラッシュに送る。この場合は得点にはならない。\n自分の場に仲魔が3体出ていてもこの封魔は使える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5362,6 +5944,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "今出された魔源をトラッシュに送る。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5387,6 +5972,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "今出された仲魔1体をトラッシュに送る。\n得点にはならない。\n召喚かハーモナイズに使う。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5410,6 +5998,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "今出された降魔を無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5433,6 +6024,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔1体のアタックを＋３０、ＨＰを＋２０する。\nターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5456,6 +6050,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "ダイスを振って1、2、3、4が出たら、好きな仲魔1体を聖のダメージで気絶させる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5481,6 +6078,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体に水のダメージ３０点を与える。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5504,6 +6104,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "好きな仲魔１体のＨＰを＋４０する。ターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5529,6 +6132,9 @@
   "ability": null,
   "source_gain": null,
   "effect_ja": "この戦闘中に起こったダメージ、得点、必殺を全部無効にする。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": []
@@ -5556,6 +6162,9 @@
    "white": 3
   },
   "effect_ja": "魔力場からトラッシュに送って魔力〔白〕〔白〕〔白〕を手に入れる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5585,6 +6194,9 @@
    "white": 0
   },
   "effect_ja": "魔力場の上から下に移動して魔力〔赤〕を手に入れる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
@@ -5614,11 +6226,3193 @@
    "white": 0
   },
   "effect_ja": "魔力場の上から下に移動して魔力〔青〕を手に入れる。",
+  "sets": [
+   "goumaden"
+  ],
   "verified": true,
   "verified_basis": "image",
   "review_notes": [
    "effect_ja: inline blue-drop icon after 魔力 rendered as 〔青〕 placeholder",
    "name hint said Life Stone in filename; printed name is 魔石"
+  ]
+ },
+ {
+  "id": "SC-001",
+  "name_ja": "デススフィンクス",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 5,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "デザートリドラ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【ランクアップ　スフィンクス】\n自分の場に出ているスフィンクスをトラッシュして手札からこの仲魔を場に出せる。\nこの時自分の山札の上から１枚引く。\nトラッシュした仲魔は得点にはならない。\n【魔法】デザートリドラ\n自分の山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-002",
+  "name_ja": "ハクリュウ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 50,
+  "hp": 60,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-003",
+  "name_ja": "クラーケン",
+  "type": "demon",
+  "attribute": "water",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 20,
+  "hp": 80,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-004",
+  "name_ja": "ヴァンオー",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "タンタン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】タンタン\n自分の山札の上から１枚めくって全部のマスターに見せる。\nそれが魔源なら手札に加える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-005",
+  "name_ja": "ビビサナ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "場に出たときに自分の山札の上から２枚引く。\n召喚かハーモナイズに使う。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SC-006",
+  "name_ja": "ヴリトラ",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 50,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-007",
+  "name_ja": "ガルガリン",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 30,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-008",
+  "name_ja": "スチュパリデス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "エグザーストガス",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】エグザーストガス\n好きな山札の上から２枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-009",
+  "name_ja": "ヘルハウンド",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 0,
+  "hp": 50,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-010",
+  "name_ja": "インドラ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 50,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-011",
+  "name_ja": "アルケー",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "封魔によるダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-012",
+  "name_ja": "デーバ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-013",
+  "name_ja": "デーバオー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が闇ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-014",
+  "name_ja": "ラセツ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "場に出たときに自分の山札の上から１枚引く。\n召喚かハーモナイズに使う。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-015",
+  "name_ja": "ラセツオー",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 30,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "場に出たときに自分の山札の上から１枚引く。\n召喚かハーモナイズに使う。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-016",
+  "name_ja": "シュラオー",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n相手が聖ならアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-017",
+  "name_ja": "フレスベルク",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-018",
+  "name_ja": "ユキオンナ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-019",
+  "name_ja": "ファフニール",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 20,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-020",
+  "name_ja": "マハムド",
+  "type": "spell",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 5
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２、３、４が出たら、好きなマスター１人の仲魔全部を闇のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-021",
+  "name_ja": "緊急突撃",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の手札から好きなだけ捨てて、山札の上からその数だけ引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-022",
+  "name_ja": "ゴールデン盗賊団",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から１枚めくって見る。\nその後捨てるか元に戻す。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-023",
+  "name_ja": "マグナ",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２が出たら好きな仲魔１体に熱のダメージ３０点を与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-024",
+  "name_ja": "マグナス",
+  "type": "spell",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り１、２が出たら好きな仲魔１体に熱のダメージ４０点を与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-025",
+  "name_ja": "スピードの御香",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターは山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-026",
+  "name_ja": "イシスのピラミッド",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から３枚めくって見る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-027",
+  "name_ja": "ゴーストタウン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-028",
+  "name_ja": "宝玉",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界闇】闇の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-029",
+  "name_ja": "吹雪のオーラ",
+  "type": "equip",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔に魔装する。\n魔装した仲魔を横にして好きなマスター１人の手札を１枚捨てる。\n捨てるカードは手札を見ないで選べる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-030",
+  "name_ja": "フロスト人形",
+  "type": "equip",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔に魔装する。\n魔装した仲魔を横にして自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-031",
+  "name_ja": "ウリエルの鎧",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-032",
+  "name_ja": "天使の翼",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-033",
+  "name_ja": "死者の天秤",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックとＨＰの数値が入れ替わる。\n魔装の分も入れ替わる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-034",
+  "name_ja": "太陽の指輪",
+  "type": "equip",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "熱の仲魔に魔装する。\nアタックを＋４０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-035",
+  "name_ja": "ドラゴンの牙",
+  "type": "equip",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 60,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "熱の仲魔に魔装する。\nアタックを＋６０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-036",
+  "name_ja": "スィームルグの羽",
+  "type": "equip",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 30,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "風の仲魔に魔装する。\nアタックを＋３０、ＨＰを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-037",
+  "name_ja": "ウォーターウォール",
+  "type": "seal",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した熱の仲魔１体をトラッシュに送る。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-038",
+  "name_ja": "アシッドレイン",
+  "type": "seal",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔が攻撃したとき、そのマスターの魔源を２つトラッシュに送る。\nトラッシュに送る魔源は１つでも良い。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-039",
+  "name_ja": "荒廃した闘争",
+  "type": "seal",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した風の仲魔１体を所有者の手札に戻す。\n魔装はトラッシュに送り、ハーモナイズは全部戻す。\nこの時自分の山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-040",
+  "name_ja": "ライトパレス",
+  "type": "seal",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した闇の仲魔１体を気絶させる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-041",
+  "name_ja": "ダークゲート",
+  "type": "seal",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃した聖の仲魔１体を所有者の山札の上に置く。\n魔装はトラッシュに送り、ハーモナイズは全部戻す。この時自分の山札の上から２枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SC-042",
+  "name_ja": "マモンの要求",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今振ったダイスを無効にして、もう一度振りなおす。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-000",
+  "name_ja": "ルシファーフロスト",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ジゴクノゴウセツ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ジゴクノゴウセツ\n自分の山札の上からトラッシュに送り、その数×１０だけ好きな仲魔１体に水のダメージを与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "race: 卡面幾乎看不見,依 megatenwiki 卡表(Mute)記ミュート"
+  ]
+ },
+ {
+  "id": "SD-001",
+  "name_ja": "アゼル",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 7
+  },
+  "attack": 60,
+  "hp": 80,
+  "score": 5,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack: 燙金不易辨識,使用者 2026-12-19 確認為 60"
+  ]
+ },
+ {
+  "id": "SD-002",
+  "name_ja": "ベリアル",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 60,
+  "hp": 60,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ダムプロト",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ダムプロト\n好きなマスター１人の山札の上から４枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-003",
+  "name_ja": "デモゴルゴン",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 50,
+  "hp": 60,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "封魔によるダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 50 / 60 / 3"
+  ]
+ },
+ {
+  "id": "SD-004",
+  "name_ja": "パワー",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 5
+  },
+  "attack": 30,
+  "hp": 50,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n攻撃より先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 30 / 50 / 4"
+  ]
+ },
+ {
+  "id": "SD-005",
+  "name_ja": "イシス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 0,
+  "hp": 50,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ウィズダーク",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 4
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ウィズダーク\n好きな山札の上から３枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識",
+   "race: 字樣很淡,讀作アクマ;megatenwiki 卡表相同(Akuma)"
+  ]
+ },
+ {
+  "id": "SD-006",
+  "name_ja": "セラフィム",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "テンシ",
+  "cost": {
+   "red": 3,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 70,
+  "score": 4,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "dark",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界闇】闇の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識",
+   "race: 卡面看不清楚,依 megatenwiki 卡表(Divine)記テンシ"
+  ]
+ },
+ {
+  "id": "SD-007",
+  "name_ja": "デスケルベロス",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "アクマ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "アギラオ",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【ランクアップ　クール】\n自分の場に出ているクールをトラッシュして手札からこの仲魔を場に出せる。\nこの時自分の山札の上から１枚引く。\nトラッシュした仲魔は得点にはならない。\n【魔法】アギラオ\n好きな仲魔１体に熱のダメージ３０点を与える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-008",
+  "name_ja": "デスグリフォン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "アクマ",
+  "cost": {
+   "red": 4,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ディアラハン",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 3
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【ランクアップ　ベール】\n自分の場に出ているベールをトラッシュして手札からこの仲魔を場に出せる。\nこの時自分の山札の上から１枚引く。\nトラッシュした仲魔は得点にはならない。\n【魔法】ディアラハン\n好きな仲魔１体のダメージカウンターを全部取る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-009",
+  "name_ja": "アスモデウス",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターはターンの初めに山札の上から１枚多く引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-010",
+  "name_ja": "ダイアナ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "ボス",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターはターンの初めに山札の上から１枚多く引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-011",
+  "name_ja": "ガネーシャ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 20,
+  "hp": 50,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "このガネーシャが場からトラッシュに送られる時に、自分の手札から１枚捨てて所有者の手札に戻せる。\nハーモナイズしていた時は１枚だけ戻す。\n気絶した時の得点は取られる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金卡面反光,數值不易辨識"
+  ]
+ },
+ {
+  "id": "SD-012",
+  "name_ja": "クラドホルグ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 6
+  },
+  "attack": 90,
+  "hp": 30,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack: 燙金不易辨識,使用者 2026-12-19 確認為 90"
+  ]
+ },
+ {
+  "id": "SD-013",
+  "name_ja": "パイモン",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 30,
+  "hp": 10,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n攻撃より先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 30 / 10 / 2"
+  ]
+ },
+ {
+  "id": "SD-014",
+  "name_ja": "スキュラ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 20,
+  "hp": 40,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "封魔によるダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-015",
+  "name_ja": "セイリュウ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "リュウ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 30,
+  "hp": 40,
+  "score": 3,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-016",
+  "name_ja": "ザックーム",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": 0,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-017",
+  "name_ja": "ペルソナ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 4
+  },
+  "attack": 0,
+  "hp": 60,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-018",
+  "name_ja": "ガルム",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "ヨウマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\n攻撃より先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-019",
+  "name_ja": "ラタトスク",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "アクマ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 10,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "フラスティー",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】フラスティー\n好きなマスター１人の山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-020",
+  "name_ja": "ゼパール",
+  "type": "demon",
+  "attribute": "dark",
+  "race": "テンシ",
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 3
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 2,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "magic",
+   "name": "ブロークンハート",
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 2
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【魔法】ブロークンハート\n好きな山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-021",
+  "name_ja": "オニビ",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "レイ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 20,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "finisher",
+   "name": null,
+   "barrier_attribute": null,
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【必殺】\nダイスを振り1、3、5が出たら、アタックを＋１０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-022",
+  "name_ja": "オトヒメ",
+  "type": "demon",
+  "attribute": "water",
+  "race": "リュウ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "heat",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界熱】熱の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-023",
+  "name_ja": "ゴーレム",
+  "type": "demon",
+  "attribute": "heat",
+  "race": "オニ",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "wind",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-024",
+  "name_ja": "ワイラ",
+  "type": "demon",
+  "attribute": "wind",
+  "race": "ミュート",
+  "cost": {
+   "red": 2,
+   "blue": 0,
+   "white": 1
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": {
+   "kind": "barrier",
+   "name": null,
+   "barrier_attribute": "water",
+   "cost": {
+    "red": 0,
+    "blue": 0,
+    "white": 0
+   }
+  },
+  "source_gain": null,
+  "effect_ja": "【結界水】水の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-025",
+  "name_ja": "ルフ",
+  "type": "demon",
+  "attribute": "holy",
+  "race": "カミ",
+  "cost": {
+   "red": 1,
+   "blue": 0,
+   "white": 2
+  },
+  "attack": 10,
+  "hp": 40,
+  "score": 1,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-026",
+  "name_ja": "ラグナロク",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 5
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って１が出たら、２０点獲得する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-027",
+  "name_ja": "ハルマゲドン",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 4
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って１、２が出たら、全部のマスターの得点を０にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-028",
+  "name_ja": "エレジー",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から３枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-029",
+  "name_ja": "ナガヒサ",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分のトラッシュから聖の仲魔３枚を選び手札に戻す。\n戻す仲魔は３枚より少なくても良い。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-030",
+  "name_ja": "メシアの角",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の山札の上から３枚めくって見る。\nその後好きな順番で戻す。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-031",
+  "name_ja": "メシアの瞳",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "相手マスター１人の山札の上から３枚めくって見る。\nその後好きな順番で戻す。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-032",
+  "name_ja": "まやかしの森",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きなマスター１人の山札の上から２枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-033",
+  "name_ja": "あなたも一緒に来ない？",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３が出たら、２点以下の好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-034",
+  "name_ja": "あなたの力が必要なの",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【交渉】\nダイスを振り１、２、３が出たら好きな仲魔１体を自分の陣地に置いて自分の仲魔とする。\n（トラッシュに送る時やゲーム終了後にカードは所有者に返す）",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-035",
+  "name_ja": "ユグドラシル",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の山札の上から１枚めくって全部のマスターに見せる。\nそれが魔源ならば手札に加える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-036",
+  "name_ja": "スピードカプセル",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "全部のマスターは山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-037",
+  "name_ja": "合体事故",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "【合体】\nダイスを振り１、２、３が出たら、自分の場の仲魔２体をトラッシュして手札から好きな仲魔１体を場に出せる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-038",
+  "name_ja": "魔力探知機",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "伏せてある封魔１つをトラッシュに送る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-039",
+  "name_ja": "デビゲノム",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "伏せてある封魔１つをトラッシュに送る。\n封魔によって割り込む事が出来ない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-040",
+  "name_ja": "ベリアルの罠",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振って１、２、３が出たら、好きなマスター１人の山札の上から４枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-041",
+  "name_ja": "金のリンゴパイ",
+  "type": "spell",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "自分の手札からマグネタイトか魔石を１枚多く場に出せる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-042",
+  "name_ja": "ハマオン",
+  "type": "spell",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 3
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "ダイスを振り５、６が出たら好きなマスター１人の仲魔全部を聖のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-043",
+  "name_ja": "雪のカンザシ",
+  "type": "equip",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔に魔装する。\n魔装した仲魔を横にして好きな山札の上から１枚捨てる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-044",
+  "name_ja": "フェゴールリング",
+  "type": "equip",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "闇の仲魔に魔装する。\nアタックを＋４０、ＨＰを－１０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-045",
+  "name_ja": "シャドーカーテン",
+  "type": "equip",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 40,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "アタックを＋２０、ＨＰを＋４０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-046",
+  "name_ja": "ドワーフハンマー",
+  "type": "equip",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": 0,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "熱の仲魔に魔装する。\nアタックを＋３０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-047",
+  "name_ja": "ルナブレード",
+  "type": "equip",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 3,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 40,
+  "hp_mod": 40,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "風の仲魔に魔装する。\nアタックを＋４０、ＨＰを＋４０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-048",
+  "name_ja": "アンズーの翼",
+  "type": "equip",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 2,
+   "white": 1
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 20,
+  "hp_mod": 20,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "風の仲魔に魔装する。\nアタックを＋２０、ＨＰを＋２０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-049",
+  "name_ja": "ベリトクラウン",
+  "type": "equip",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": 30,
+  "hp_mod": -10,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "闇の仲魔に魔装する。\nアタックを＋３０、ＨＰを－１０する。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-050",
+  "name_ja": "大天使のブラ",
+  "type": "equip",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 1,
+   "white": 2
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "聖の仲魔に魔装する。\n【結界風】風の攻撃、魔法、ダメージを無効にする。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-051",
+  "name_ja": "キングライザー",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "攻撃に対し自分の手札からアタックを＋６０した仲魔１体を出して応戦する。\n出した仲魔が気絶しなくてもターンの終わりにトラッシュに送る、この場合は得点にはならない。\n自分の場に仲魔が３体出ていてもこの封魔は使える。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-052",
+  "name_ja": "ホーリーバリア",
+  "type": "seal",
+  "attribute": "holy",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな聖の仲魔１体は、このターンの間ダメージを受けない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-053",
+  "name_ja": "シャドーブレイク",
+  "type": "seal",
+  "attribute": "dark",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "闇の仲魔が攻撃された時、攻撃した仲魔を闇のダメージで気絶させる。\nただし得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-054",
+  "name_ja": "マーブルランド",
+  "type": "seal",
+  "attribute": "wind",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな風の仲魔１体のHPを＋３０する。\nこの時自分の山札の上から１枚引く。\nターンの終わりにＨＰが元に戻って気絶しても得点にはならない。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-055",
+  "name_ja": "エリューズニル",
+  "type": "seal",
+  "attribute": "water",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "水の仲魔が攻撃された時、攻撃した仲魔を所有者の山札の上に置く。\n魔装はトラッシュに送り、ハーモナイズは全部戻す。この時自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-056",
+  "name_ja": "噴火",
+  "type": "seal",
+  "attribute": "heat",
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな熱の仲魔１体のアタックを＋６０する。\nこの時自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-057",
+  "name_ja": "クイックバスター",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "好きな仲魔１体は攻撃よりも先に反撃出来る。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-058",
+  "name_ja": "デクンダ",
+  "type": "seal",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": null,
+  "effect_ja": "今出された魔装をトラッシュに送る。\nこの時自分の山札の上から１枚引く。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-059",
+  "name_ja": "天然石",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 0,
+   "white": 2
+  },
+  "effect_ja": "魔力場から手札に戻して魔力〔白〕〔白〕を手に入れる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-060",
+  "name_ja": "紅水晶",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 1,
+   "blue": 0,
+   "white": 1
+  },
+  "effect_ja": "魔力場からトラッシュに送って魔力〔赤〕〔白〕を手に入れる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
+  ]
+ },
+ {
+  "id": "SD-061",
+  "name_ja": "蒼水晶",
+  "type": "source",
+  "attribute": null,
+  "race": null,
+  "cost": {
+   "red": 0,
+   "blue": 0,
+   "white": 0
+  },
+  "attack": null,
+  "hp": null,
+  "score": null,
+  "attack_mod": null,
+  "hp_mod": null,
+  "ability": null,
+  "source_gain": {
+   "red": 0,
+   "blue": 1,
+   "white": 1
+  },
+  "effect_ja": "魔力場からトラッシュに送って魔力〔青〕〔白〕を手に入れる。",
+  "sets": [
+   "maohfuin"
+  ],
+  "verified": true,
+  "verified_basis": "image",
+  "review_notes": [
+   "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
  }
 ]

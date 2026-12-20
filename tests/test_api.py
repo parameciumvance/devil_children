@@ -134,7 +134,8 @@ def test_cards_implemented(client):
     assert cards["FD-042"]["implemented"] is True                # 結界仲魔
     assert cards["FD-162"]["implemented"] is True                # 魔源
     assert cards["FD-158"]["implemented"] is True                # 封魔
-    assert len(cards) == 205 and all(c["implemented"] for c in cards.values())      # FD 163 張與 FC 42 張全部已實作
+    assert len(cards) == 309 and all(c["implemented"] for c in cards.values())      # 收錄的卡全部已實作
+    assert {i for i, c in cards.items() if c["targets_seal"]} == {"SD-038", "SD-039"}      # 點封魔區的降魔
     assert cards["FD-001"]["implemented"] is True                # クール:魔法已實作
     assert cards["FD-002"]["implemented"] is True                # ルシファー:目標是魔力戰士的魔法
     assert cards["FD-120"]["implemented"] is True                # カオスブレイク
@@ -329,3 +330,22 @@ def test_card_text_api(client):
     assert "name_zh" not in client.get("/api/cards").json()[0]
     res = client.get("/api/card-text/xx")
     assert res.status_code == 404 and res.json()["code"] == "lang.not_found" and res.json()["params"] == {"lang": "xx"}
+
+
+def test_random_deck_same_seed(client):
+    first = client.get("/api/random-deck?seed=7")
+    assert first.status_code == 200
+    body = first.json()
+    assert body == client.get("/api/random-deck?seed=7").json()
+    assert body["count"] == 40 and sum(c["count"] for c in body["cards"]) == 40
+    assert [c["id"] for c in body["cards"]] == sorted(c["id"] for c in body["cards"])
+
+
+def test_random_deck_without_seed_starts_room(client):
+    deck = client.get("/api/random-deck").json()
+    res = client.post("/api/rooms", json={"mode": "npc", "decks": [{"cards": deck["cards"]}, "starter"]})
+    assert res.status_code == 200
+
+
+def test_random_deck_bad_seed(client):
+    assert client.get("/api/random-deck?seed=abc").status_code == 422

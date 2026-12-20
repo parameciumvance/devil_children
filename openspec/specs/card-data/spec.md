@@ -79,7 +79,7 @@
 - **THEN** 回應 422,`cards.json` 與進度檔不變
 
 ### Requirement: 收錄範圍
-`data/cards.json` SHALL 收錄 降魔傳的 FD-001–163 與其轉卡機版 FC-001–042,共 205 張。不同卡號的卡 MAY 有相同的 `name_ja`(FC-001 クール、FC-005 ベール 與 FD 的同名卡數值不同);同名卡的張數上限 MUST 以 `name_ja` 跨卡號累計。
+`data/cards.json` SHALL 收錄:降魔傳的 FD-001–163 與其轉卡機版 FC-001–042(205 張);真王封印的 SD-000–061 與其轉卡機版 SC-001–042(104 張)。共 309 張。不同卡號的卡 MAY 有相同的 `name_ja`(FC-001 クール、FC-005 ベール 與 FD 的同名卡數值不同);同名卡的張數上限 MUST 以 `name_ja` 跨卡號累計。
 
 #### Scenario: 同名不同號合計超過上限
 - **WHEN** 牌組有 FD-001 クール 3 張與 FC-001 クール 2 張
@@ -88,6 +88,10 @@
 #### Scenario: 同名不同號合計在上限內
 - **WHEN** 牌組有 FD-001 クール 2 張與 FC-001 クール 2 張,其餘合法
 - **THEN** 牌組驗證沒有問題
+
+#### Scenario: 收錄的卡都有效果
+- **WHEN** 載入全部卡片
+- **THEN** 共 309 張,每一張都已實作
 
 ### Requirement: 各語言的卡片文字
 每個介面語言 SHALL 有一份 `data/cards.<lang>.json`(目前有 `zh-TW`、`zh-CN`、`ja`、`en`),內容是卡號 → `{name, effect, magic, race}`,只供顯示,MUST NOT 作為實作依據:
@@ -159,3 +163,18 @@
 #### Scenario: 入門組不會被一種結界擋住
 - **WHEN** 檢查 `starter` 的仲魔
 - **THEN** 熱、水、風都有,每種屬性不超過全部仲魔張數的五分之二
+
+### Requirement: 收錄產品
+`data/cards.json` 的每張卡 SHALL 有 `sets`:收錄該卡的產品代號清單,至少一個,不重複。代號有 `goumaden`(降魔傳,包含補充包、黑之傳承與赤之傳承兩款基本包、轉卡機版)與 `maohfuin`(真王封印,包含轉卡機版);載入時遇到缺少、空的、重複或未知的代號 MUST 報錯。
+
+#### Scenario: 降魔傳的卡
+- **WHEN** 載入卡片資料
+- **THEN** FD-001–163 與 FC-001–042 的 `sets` 都是 `goumaden`
+
+#### Scenario: 真王封印的卡
+- **WHEN** 載入卡片資料
+- **THEN** SD 與 SC 的 `sets` 都是 `maohfuin`
+
+#### Scenario: 未知的產品代號
+- **WHEN** 某張卡的 `sets` 有不在清單中的代號
+- **THEN** 載入失敗,錯誤訊息指出卡號

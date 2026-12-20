@@ -44,6 +44,19 @@ SWAPPABLE_BENCH = TargetSpec("SWAPPABLE_BENCH", DEMON,
                              lambda g, p, s: [d.uid for ps in g.state.players if ps.battle for d in ps.bench])
 OPP_DEMON = TargetSpec("OPP_DEMON", DEMON, lambda g, p, s: [d.uid for d in _demons(g, (1 - p,))])
 OTHER_DEMON = TargetSpec("OTHER_DEMON", DEMON, lambda g, p, s: [d.uid for d in _demons(g, (0, 1)) if d.uid != s.uid])
+_BY_ATTRIBUTE = {a: TargetSpec(f"ANY_{a.upper()}_DEMON", DEMON,
+                               lambda g, p, s, a=a: [d.uid for d in _demons(g, (0, 1)) if g.attribute_of(d) == a],
+                               empty_no_effect=True) for a in ("holy", "dark", "heat", "wind", "water")}
+
+
+def any_demon_of(attribute: str) -> TargetSpec:
+    """「好きなXの仲魔1体」。"""
+    return _BY_ATTRIBUTE[attribute]
+
+
+SEALED_PLAYER = TargetSpec("SEALED_PLAYER", PLAYER,
+                           lambda g, p, s: [i for i in (0, 1) if g.state.players[i].seal is not None],
+                           empty_no_effect=True)
 ANY_PLAYER = TargetSpec("ANY_PLAYER", PLAYER, lambda g, p, s: [0, 1])
 ANY_SOURCE = TargetSpec("ANY_SOURCE", SOURCE, lambda g, p, s: _sources(g), empty_no_effect=True)
 ANY_MAGNETITE = TargetSpec("ANY_MAGNETITE", SOURCE, lambda g, p, s: _sources(g, "マグネタイト"),
@@ -60,6 +73,8 @@ class Effect:
     steps: tuple
     triggers: tuple = ()        # 封魔:可以翻開的時機(見 TRIGGERS)
 
+    no_response: bool = False   # 使用時不開封魔的回應時機(デビゲノム)
+
     @property
     def late_target(self) -> bool:
         """先擲骰的效果:對象在擲骰之後才選(官方 Q&A,2001),使用時不指定目標。"""
@@ -69,6 +84,7 @@ class Effect:
 # 封魔可以翻開的時機(都在對手的回合):對手從手牌使用卡片、使用魔法(宣告後、結算前)、攻擊宣告後、
 # 反擊之前、進入回合結束之前(官方 Q&A)。換位不是可以回應的行動。
 TRIGGERS = ("source", "summon", "equip", "spell", "magic", "set_seal", "end_turn", "attack", "counter")
+DICE = "dice"       # 擲骰之後的時機:只有マモンの要求,不算在「任何時機」裡
 
 SPELLS: dict[str, Effect] = {}      # 降魔卡號 -> 效果
 MAGIC: dict[str, Effect] = {}       # 仲魔卡號 -> 該仲魔的【魔法】
@@ -76,7 +92,16 @@ SEALS: dict[str, Effect] = {}       # 封魔卡號 -> 效果
 FINISHERS: dict[str, object] = {}   # 仲魔卡號 -> 【必殺】
 # 仲魔卡號 -> 控制者回合開始時的效果 f(game, batch, player, demon, ctx);要問控制者時回傳 pending(答案寫進 ctx[key])
 TURN_START: dict[str, object] = {}
+# 【ランクアップ】仲魔卡號 -> 要送墓的仲魔的日文卡名(完全相符)
+RANK_UP: dict[str, str] = {}
+ENTER_DRAW: dict[str, int] = {}     # 仲魔卡號 -> 以召喚或調和出場時抽的張數
+TURN_DRAW: dict[str, int] = {}      # 仲魔卡號 -> 在場時,每位玩家回合開始多抽的張數
+SALVAGE: set[str] = set()           # 從場上送進墓地時,控制者可以捨 1 張手牌把牠收回所有者手牌的仲魔
+SEAL_PROOF: set[str] = set()        # 封魔的傷害對牠無效的仲魔
+SWAP_EQUIPS: set[str] = set()       # 使魔裝的仲魔的攻擊力與 HP 互換的魔裝
 EQUIP_FLAGS: dict[str, str] = {}    # 魔裝卡號 -> 持續效果的旗標(necroma / no_untap / no_attack)
+EQUIP_ATTRIBUTE: dict[str, str] = {}        # 魔裝卡號 -> 只能裝在這個屬性的仲魔上(效果文「Xの仲魔に魔装する」)
+EQUIP_BARRIERS: dict[str, str] = {}         # 魔裝卡號 -> 給魔裝的仲魔的【結界】屬性
 EQUIP_MAGIC: dict[str, Effect] = {}     # 魔裝卡號 -> 把魔裝的仲魔橫置來使用的效果(由該仲魔的控制者使用)
 
 
@@ -111,16 +136,21 @@ def equip_flag(game, demon, flag: str) -> int | None:
     return next((u for u in demon.equips if EQUIP_FLAGS.get(game.cards[u].card_id) == flag), None)
 
 
+def fits_equip(game, card_id: str, demon) -> bool:
+    """這張魔裝能不能裝在這隻仲魔上(看仲魔目前的屬性)。"""
+    return EQUIP_ATTRIBUTE.get(card_id) in (None, game.attribute_of(demon))
+
+
 def is_implemented(card: CardDef) -> bool:
     if card.type == "source":
         return True
     if card.type == "equip":
         # 只有數值加減的魔裝不需要登記;有效果文的要有旗標或登記效果
         return (card.attack_mod is not None or card.hp_mod is not None or card.id in EQUIP_FLAGS
-                or card.id in EQUIP_MAGIC)
+                or card.id in EQUIP_MAGIC or card.id in EQUIP_BARRIERS or card.id in SWAP_EQUIPS)
     if card.type == "demon":
         if card.ability is None:
-            return not card.effect_ja or card.id in TURN_START
+            return not card.effect_ja or any(card.id in t for t in (TURN_START, ENTER_DRAW, TURN_DRAW, SALVAGE, SEAL_PROOF))
         if card.ability.kind == "barrier":
             return True
         return card.id in (MAGIC if card.ability.kind == "magic" else FINISHERS)

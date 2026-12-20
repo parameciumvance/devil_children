@@ -143,8 +143,8 @@ def test_blocked_is_disjoint_from_legal_and_pure_for_every_card(board):
         board.mana(0, *mana)
         uids = [board.hand(0, i) for i, c in DB.items() if is_implemented(c)]
         before, rng = copy.deepcopy(board.g.state), board.g.rng.getstate()
-        blocked = {b["card"] for b in blocked_actions(board.g) if "card" in b and b["action"] != "harmonize"}
-        legal = {c["card"] for c in legal_commands(board.g) if "card" in c and c["type"] != "harmonize"}
+        blocked = {b["card"] for b in blocked_actions(board.g) if "card" in b and b["action"] not in ("harmonize", "rank_up")}
+        legal = {c["card"] for c in legal_commands(board.g) if "card" in c and c["type"] not in ("harmonize", "rank_up")}
         assert blocked | legal == set(uids) and not blocked & legal
         assert board.g.state == before and board.g.rng.getstate() == rng
         board.p(0).hand.clear()

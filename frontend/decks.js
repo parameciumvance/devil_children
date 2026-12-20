@@ -1,6 +1,6 @@
 /* 牌組構築(見 deck-builder design)。
  * 牌組存在瀏覽器的 localStorage,伺服器不儲存;開局時把卡表直接送給伺服器,由伺服器的 validate_deck 做最後裁決。
- * 依賴 i18n.js 的 t、langSelect 與 app.js 的全域:CARDS、PRESETS、el、cardImg、cardName、presetName、zoomCard、toast、show、TYPE、ATTR、
+ * 依賴 i18n.js 的 t、langSelect 與 app.js 的全域:CARDS、PRESETS、generateDeck、errorText、el、cardImg、cardName、presetName、zoomCard、toast、show、TYPE、ATTR、
  * refreshDeckSelects。
  */
 "use strict";
@@ -9,6 +9,8 @@ const DECKS_KEY = "dc-decks";
 const DECK_CODE_PREFIX = "DC1:";
 const MIN_DECK = 40;
 const MAX_COPIES = 4;
+// 收錄產品(卡片的 sets),依顯示順序;產品圖是 frontend/products/<代號>.webp
+const PRODUCTS = ["goumaden", "maohfuin"];
 const TYPE_ORDER = ["demon", "spell", "equip", "seal", "source"];
 
 const DeckStore = {
@@ -95,7 +97,7 @@ function searchText(def) {
 const Builder = {
   deck: null,            // 編輯中的牌組 {id?, name, cards: [{id, count}]}
   dirty: false,
-  filter: { type: "", attribute: "", text: "" },
+  filter: { type: "", attribute: "", product: "", text: "" },
 
   open(deckId) {
     const saved = deckId ? DeckStore.get(deckId) : null;
@@ -126,9 +128,10 @@ const Builder = {
   },
 
   pool() {
-    const { type, attribute, text } = this.filter;
+    const { type, attribute, product, text } = this.filter;
     const q = text.trim().toLowerCase();
     return Object.values(CARDS).filter((c) => (!type || c.type === type) && (!attribute || c.attribute === attribute)
+      && (!product || c.sets.includes(product))
       && (!q || searchText(c).includes(q)))
       .sort((a, b) => a.id.localeCompare(b.id));
   },
@@ -186,7 +189,13 @@ const Builder = {
     const pick = el("select", { id: "builder-pick", onchange: (e) => {
       const v = e.target.value;
       if (this.dirty && !window.confirm(t("ui.builder.switch_confirm"))) { e.target.value = deck.id || ""; return; }
-      if (v.startsWith("preset:")) {
+      if (v === "generate") {                   // 每選一次重新生成;render 後選單回到(新牌組),可以再選
+        generateDeck().then((d) => {
+          this.deck = { name: d.name, cards: d.cards };
+          this.dirty = true;
+          this.render();
+        }, (err) => { toast(errorText(err)); this.render(); });
+      } else if (v.startsWith("preset:")) {
         const p = PRESETS.find((x) => x.id === v.slice(7));
         this.deck = { name: t("ui.builder.copy_name", { name: presetName(p) }), cards: p.cards.map((c) => ({ ...c })) };
         this.dirty = true;
@@ -194,6 +203,7 @@ const Builder = {
       } else this.open(v || null);
     } },
     el("option", { value: "", selected: deck.id ? null : "" }, t("ui.builder.new_option")),
+    el("option", { value: "generate" }, t("ui.builder.generate_option")),
     saved.map((d) => el("option", { value: d.id, selected: d.id === deck.id ? "" : null }, d.name)),
     PRESETS.map((p) => el("option", { value: `preset:${p.id}` }, t("ui.builder.copy_option", { name: presetName(p) }))));
     const name = el("input", { id: "builder-name", value: deck.name, maxlength: 30, placeholder: t("ui.builder.name"),
@@ -216,6 +226,7 @@ const Builder = {
     const filters = el("div", { class: "builder-filters" },
       el("div", {}, chip("type", "", t("ui.builder.all_types")), TYPE_ORDER.map((ty) => chip("type", ty, TYPE[ty]))),
       el("div", {}, chip("attribute", "", t("ui.builder.all_attributes")), Object.entries(ATTR).map(([k, v]) => chip("attribute", k, v))),
+      this.productFilter(),
       search);
     const pool = el("div", { class: "builder-pool", id: "builder-pool" });
 
@@ -245,6 +256,42 @@ const Builder = {
     this.renderPool();
   },
 
+  /* 產品篩選:一顆按鈕展開產品圖的網格(單選)。再點已選的、或點「全部」取消;點外面、按 Esc 收起(closeProducts)。 */
+  productFilter() {
+    const current = this.filter.product;
+    const face = (code) => {
+      const img = el("img", { src: `/products/${code}.webp`, alt: "" });
+      img.addEventListener("error", () => img.remove());        // 缺圖:只留產品名稱
+      return [img, el("span", {}, t(`product.${code}`))];
+    };
+    const choose = (code) => {
+      this.filter.product = code === current ? "" : code;
+      this.render();
+      document.getElementById("builder-product").focus();
+    };
+    const btn = el("button", { id: "builder-product", class: current ? "chip on" : "chip", "aria-expanded": "false",
+      onclick: () => {
+        const panel = document.getElementById("builder-products");
+        panel.hidden = !panel.hidden;
+        btn.setAttribute("aria-expanded", String(!panel.hidden));
+      } },
+    el("span", { class: "muted" }, t("ui.builder.product")), current ? face(current) : el("span", {}, t("ui.builder.all_products")), el("span", { class: "muted" }, "▾"));
+    const tile = (code, body) => el("button", { class: code === current ? "product-tile on" : "product-tile", "data-product": code,
+      "aria-pressed": String(code === current), onclick: () => choose(code) }, body);
+    const panel = el("div", { id: "builder-products", class: "product-panel", role: "group", "aria-label": t("ui.builder.product"), hidden: "" },
+      tile("", t("ui.builder.all_products")),
+      el("div", { class: "product-grid" },
+        PRODUCTS.map((code) => tile(code, face(code)))));
+    return el("div", { class: "product-filter" }, btn, panel);
+  },
+
+  closeProducts() {
+    const panel = document.getElementById("builder-products");
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    document.getElementById("builder-product").setAttribute("aria-expanded", "false");
+  },
+
   renderPool() {
     const pool = document.getElementById("builder-pool");
     if (!pool) return;
@@ -260,3 +307,6 @@ const Builder = {
     }));
   },
 };
+
+document.addEventListener("click", (e) => { if (!e.target.closest(".product-filter")) Builder.closeProducts(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") Builder.closeProducts(); });

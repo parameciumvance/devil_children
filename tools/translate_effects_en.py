@@ -22,8 +22,10 @@ NAMES = DATA / "names_en.json"
 OUT = DATA / "cards.en.json"
 
 ATTR = {"聖": "Holy", "闇": "Dark", "熱": "Fire", "風": "Wind", "水": "Water"}
-RACE = {"カミ": "God", "テンシ": "Angel", "アクマ": "Fiend", "ヨウマ": "Yoma", "レイ": "Spirit", "オニ": "Oni",
-        "リュウ": "Dragon", "ミュート": "Mute", "ボス": "Boss"}
+RACE = {"カミ": "God", "テンシ": "Divine", "アクマ": "Akuma", "ヨウマ": "Yoma", "レイ": "Specter", "オニ": "Oni",
+        "リュウ": "Ryu", "ミュート": "Mute", "ボス": "Boss"}
+# 升階要的仲魔(卡名與 names_en.json 一致)
+RANK = {"クール": "Cool", "ベール": "Veil", "スフィンクス": "Sphinx"}
 COLOR = {"赤": "Red", "青": "Blue", "白": "White"}
 # 沒有同名卡片的魔法名(有同名卡片的用 names_en.json 的卡名)
 MAGIC = {
@@ -33,9 +35,12 @@ MAGIC = {
     "デザートリドー": "Desert Rido", "ロスディッシャー": "Ross Disher", "サイミンハ": "Hypno Wave",
     "ワンドランサー": "Wand Lancer", "ウォーターダンス": "Water Dance", "ウィナーズソング": "Winner's Song",
     "ケライノ": "Celaeno", "キャッツプライド": "Cat's Pride", "ディアラマ": "Diarama",
+    "ジゴクノゴウセツ": "Hell Blizzard", "ダムプロト": "Damproto", "ウィズダーク": "Wizdark",
+    "フラスティー": "Frusty", "ブロークンハート": "Broken Heart", "エグザーストガス": "Exhaust Gas",
+    "デザートリドラ": "Desert Ridra", "タンタン": "Tan-Tan",
 }
 # 「自分を含め全部の〜」「好きな〜1つ」的對象
-THINGS = {"魔源": ("Source", "Sources"), "魔装": ("Equip", "Equips"), "魔石": ("Magic Stone", "Magic Stones"),
+THINGS = {"魔源": ("Source", "Sources"), "魔装": ("Equip", "Equips"), "魔石": ("Life Stone", "Life Stones"),
           "マグネタイト": ("Magnetite", "Magnetite"), "マッカ": ("Macca", "Macca")}
 WIDE = str.maketrans("０１２３４５６７８９＋－（）", "0123456789+-()")
 NON_LATIN = re.compile(r"[　-〿぀-ヿ㐀-䶿一-鿿＀-￯]")
@@ -59,6 +64,90 @@ RULES: list[tuple[str, str]] = [
     (r"取る数はダイスの目より少なくても良い。", "You may remove fewer than the result."),
     (F + r"なら自分の仲魔全部を気絶させる。", "On a {f}, all of your Demons faint."),
     (DICE, "Roll the die. On a {f}, " + LC),
+    # 真王封印(SD、SC)
+    (r"攻撃より先に反撃出来る。", "This Demon can counterattack before the attack."),
+    (r"好きな仲魔1体は攻撃よりも先に反撃出来る。", "Any 1 Demon can counterattack before the attack."),
+    (r"封魔によるダメージを無効にする。", "Nullifies damage from Seals."),
+    (r"伏せてある封魔1つをトラッシュに送る。", "Put 1 face-down Seal into the Trash."),
+    (r"封魔によって割り込む事が出来ない。", "Seals cannot be used in response."),
+    (r"アタックとHPの数値が入れ替わる。", "Swap the values of Attack and HP."),
+    (r"魔装の分も入れ替わる。", "Bonuses from Equips are swapped too."),
+    (r"攻撃に対し自分の手札からアタックを\+(?P<n>\d+)した仲魔1体を出して応戦する。",
+     "When attacked, put 1 Demon from your hand onto the field with Attack +{n} to fight back."),
+    (r"出した仲魔が気絶しなくてもターンの終わりにトラッシュに送る、この場合は得点にはならない。",
+     "Even if that Demon does not faint, put it into the Trash at the end of the turn. This scores no points."),
+    (r"好きな" + A + r"の仲魔1体は、このターンの間ダメージを受けない。", "Any 1 {a} Demon takes no damage this turn."),
+    (A + r"の仲魔が攻撃された時、攻撃した仲魔を(?P<b>[聖闇熱風水])のダメージで気絶させる。",
+     "When a {a} Demon is attacked, the attacking Demon faints from {b} damage."),
+    (r"好きな" + A + r"の仲魔1体のHPを\+(?P<n>\d+)する。", "Any 1 {a} Demon gets HP +{n}."),
+    (r"好きな" + A + r"の仲魔1体のアタックを\+(?P<n>\d+)する。", "Any 1 {a} Demon gets Attack +{n}."),
+    (A + r"の仲魔が攻撃された時、攻撃した仲魔を所有者の山札の上に置く。",
+     "When a {a} Demon is attacked, put the attacking Demon on top of its owner's Deck."),
+    (r"魔装はトラッシュに送り、ハーモナイズは全部戻す。",
+     "Its Equips go to the Trash, and all harmonized cards are returned."),
+    (r"今出された魔装をトラッシュに送る。", "Put the Equip that was just played into the Trash."),
+    (r"攻撃した" + A + r"の仲魔1体をトラッシュに送る。", "Put 1 attacking {a} Demon into the Trash."),
+    (A + r"の仲魔が攻撃したとき、そのマスターの魔源を(?P<n>\d+)つトラッシュに送る。",
+     "When a {a} Demon attacks, put {n} of that Master's Sources into the Trash."),
+    (r"トラッシュに送る魔源は1つでも良い。", "You may choose to put only 1 Source into the Trash."),
+    (r"攻撃した" + A + r"の仲魔1体を所有者の手札に戻す。", "Return 1 attacking {a} Demon to its owner's hand."),
+    (r"攻撃した" + A + r"の仲魔1体を気絶させる。", "1 attacking {a} Demon faints."),
+    (r"攻撃した" + A + r"の仲魔1体を所有者の山札の上に置く。", "Put 1 attacking {a} Demon on top of its owner's Deck."),
+    (r"今振ったダイスを無効にして、もう一度振りなおす。", "Nullify the die just rolled and roll it again."),
+    (r"【ランクアップ　(?P<k>クール|ベール|スフィンクス)】", "[Rank Up: {k}]"),
+    (r"自分の場に出ている(?P<k>クール|ベール|スフィンクス)をトラッシュして手札からこの仲魔を場に出せる。",
+     "You may put {k} on your field into the Trash to put this Demon from your hand onto the field."),
+    (r"この時自分の山札の上から(?P<n>\d+)枚引く。", "When you do, draw {n} card{s_n} from the top of your Deck."),
+    (r"トラッシュした仲魔は得点にはならない。", "The trashed Demon scores no points."),
+    (r"全部のマスターはターンの初めに山札の上から(?P<n>\d+)枚多く引く。",
+     "Every Master draws {n} extra card{s_n} from the top of their Deck at the start of their turn."),
+    (r"場に出たときに自分の山札の上から(?P<n>\d+)枚引く。\n召喚かハーモナイズに使う。",
+     "When this Demon enters the field, draw {n} card{s_n} from the top of your Deck.\nApplies to a summon or a harmonize."),
+    (r"このガネーシャが場からトラッシュに送られる時に、自分の手札から1枚捨てて所有者の手札に戻せる。",
+     "When this Ganesha is put from the field into the Trash, "
+     "you may discard 1 card from your hand to return it to its owner's hand."),
+    (r"ハーモナイズしていた時は1枚だけ戻す。", "If it was harmonized, return only 1 card."),
+    (r"気絶した時の得点は取られる。", "The points for its fainting are still taken."),
+    (r"自分の山札の上から1枚めくって全部のマスターに見せる。",
+     "Turn over the top card of your Deck and show it to every Master."),
+    (r"それが魔源なら(?:ば)?手札に加える。", "If it is a Source, add it to your hand."),
+    (r"自分の山札の上から(?P<n>\d+)枚めくって見る。", "Look at the top {n} card{s_n} of your Deck."),
+    (r"相手マスター1人の山札の上から(?P<n>\d+)枚めくって見る。",
+     "Look at the top {n} card{s_n} of 1 opposing Master's Deck."),
+    (r"好きなマスター1人の山札の上から1枚めくって見る。", "Look at the top card of any 1 Master's Deck."),
+    (r"好きなマスター1人の山札の上から(?P<n>\d+)枚めくって見る。",
+     "Look at the top {n} card{s_n} of any 1 Master's Deck."),
+    (r"その後好きな順番で戻す。", "Then put them back in any order."),
+    (r"その後捨てるか元に戻す。", "Then discard it or put it back."),
+    (r"自分の手札からマグネタイトか魔石を1枚多く場に出せる。",
+     "You may play 1 extra Magnetite or Life Stone from your hand."),
+    (r"魔力場から手札に戻して魔力〔白〕〔白〕を手に入れる。",
+     "Return this from the Mana Field to your hand to gain 2 White mana."),
+    (r"魔力場からトラッシュに送って魔力〔(?P<c>赤|青)〕〔白〕を手に入れる。",
+     "Put this from the Mana Field into the Trash to gain 1 {c} and 1 White mana."),
+    (r"自分の山札の上からトラッシュに送り、その数×10だけ好きな仲魔1体に" + A + r"のダメージを与える。",
+     "Put any number of cards from the top of your Deck into the Trash, "
+     "then deal {a} damage equal to that number ×10 to any 1 Demon."),
+    (r"魔装した仲魔を横にして(?=好きな山札|好きなマスター1人の手札|自分の山札)", "Tap the equipped Demon to " + LC),
+    (r"好きなマスター1人の山札の上から(?P<n>\d+)枚捨てる。",
+     "Discard {n} card{s_n} from the top of any 1 Master's Deck."),
+    (r"好きな山札の上から(?P<n>\d+)枚捨てる。", "Discard {n} card{s_n} from the top of any Deck."),
+    (r"好きなマスター1人の手札を1枚捨てる。", "Discard 1 card from any 1 Master's hand."),
+    (r"捨てるカードは手札を見ないで選べる。", "Choose the card without looking at the hand."),
+    (r"(?P<n>\d+)点獲得する。", "Gain {n} point{s_n}."),
+    (r"全部のマスターの得点を0にする。", "Set every Master's points to 0."),
+    (r"自分のトラッシュから" + A + r"の仲魔(?P<n>\d+)枚を選び手札に戻す。",
+     "Choose {n} {a} Demon{s_n} from your Trash and return them to your hand."),
+    (r"戻す仲魔は(?P<n>\d+)枚より少なくても良い。", "You may return fewer than {n}."),
+    (r"(?P<n>\d+)点以下の好きな仲魔1体を自分の陣地に置いて自分の仲魔とする。",
+     "Put any 1 Demon worth {n} points or less on your side; it becomes your Demon."),
+    (r"全部のマスターは山札の上から(?P<n>\d+)枚引く。",
+     "Every Master draws {n} card{s_n} from the top of their Deck."),
+    (r"自分の場の仲魔2体をトラッシュして手札から好きな仲魔1体を場に出せる。",
+     "You may put 2 of your Demons on the field into the Trash to put any 1 Demon from your hand onto the field."),
+    (r"自分の手札から好きなだけ捨てて、山札の上からその数だけ引く。",
+     "Discard any number of cards from your hand, then draw that many cards from the top of your Deck."),
+    (A + r"の仲魔に魔装する。", "Equip only to a {a} Demon."),
     # 能力的標頭
     (r"【結界" + A + r"】(?P=a)の攻撃、魔法、ダメージを無効にする。", "[Barrier: {a}] Nullify {a} attacks, Magic and damage."),
     (r"【必殺】", "[Finisher]"), (r"【交渉】", "[Negotiate]"), (r"【合体】", "[Fusion]"),
@@ -192,10 +281,14 @@ def _fill(template: str, m: re.Match) -> str:
     values = dict(g)
     if "a" in g:
         values["a"] = ATTR[g["a"]]
+    if "b" in g:
+        values["b"] = ATTR[g["b"]]
     if "r" in g:
         values["r"] = RACE[g["r"]]
     if "c" in g:
         values["c"] = COLOR[g["c"]]
+    if "k" in g:
+        values["k"] = RANK.get(g["k"], g["k"])
     if "w" in g:
         values["w"], values["wp"] = THINGS[g["w"]]
     if m.groups() and m.group(1) and "〔白〕" in m.group(1):
