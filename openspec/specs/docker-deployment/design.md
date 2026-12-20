@@ -61,10 +61,10 @@
   - 用 Python 3.12 依 `requirements-dev.lock` 安裝,跑 `pytest tests -q`(全套)。
   - `permissions: contents: read`。
 - `deploy.yml`:推 `v*` tag 時執行。
-  - 先呼叫 `test.yml`,通過後登入 GHCR、建置、推送 `:<tag>` 與 `:latest`,build arg 帶 tag 名稱。
+  - 先呼叫 `test.yml`,通過後以 `tools/release_notes.py check <tag>` 確認更新內容的最新一版就是這個 tag(change `release-notes`),不同就不建置;再登入 GHCR、建置、推送 `:<tag>` 與 `:latest`,build arg 帶 tag 名稱。
   - 預設 `permissions: {}`,只在 build job 開 `packages: write`。
   - 第三方 action 以 commit SHA 釘住。
-- **不做**:gash 的「分支已有 tag 時跳過測試」、更新內容檢查、GitHub Release。最小版先不做,測試只要 30 秒,重複跑的成本很低。
+- **不做**:gash 的「分支已有 tag 時跳過測試」、GitHub Release。最小版先不做,測試只要 30 秒,重複跑的成本很低。
 - 測試要確認兩件事:workflow 的觸發條件與權限照上面設定;映像檔要的檔案都沒被 `.dockerignore` 排掉。
 
 ### 公開倉庫前的處理
@@ -77,6 +77,8 @@
 ### 版號與發布
 
 - 第一次發布照 todo.md「定版」:`dev` 併入 `main`,打 `v0.1.0`。版號和併入 `main` 都等使用者指示。
+- 次版號對應開放到第幾系列:第 2 系列「真王封印」是 v1.2.0,第 3 系列是 v1.3.0;同一系列內的功能與修正遞增最後一碼。v0.x 是第 1 系列時期的版號,不回頭改。
+- 定版前在 `frontend/i18n/releases.<lang>.json` 最前面加入這一版(格式與畫面見 `battle-ui`),日期是發布當天。
 - 推 tag 後約 5 分鐘內(watchtower 輪詢間隔),VPS 上的 `app` 更新;進行中的對局會消失。
 
 ## 行為決定與理由
@@ -94,6 +96,8 @@
 | 建置專案用的 setuptools 也鎖進 lock 檔(`requirements-build.in`),以 `--no-build-isolation` 安裝專案 | Inferred(agent 2026-12-12,照 gash 的 `--all-build-deps`) | 不鎖的話建置時會另外下載未驗證 hash 的 setuptools;uv 沒有 `--all-build-deps`,改以輸入檔列出 |
 | 伺服器自己註冊 `.webp` 的 MIME 類型 | Inferred(agent 2026-12-12) | 本機建置映像檔時發現 python:3.12-slim 沒有 `/etc/mime.types`,卡圖會以 `application/octet-stream` 送出 |
 | `tools/vps.py cards` 同步卡圖目錄裡的所有檔案(含 `emblem.png`、`icon.png`、`back.webp`),`--force` 可寫卡號或檔名 | Inferred(agent 2026-12-12) | 首頁標誌與卡背也在同一個目錄,不同步的話正式站沒有 |
+| 版號照 gash:次版號對應開放到第幾系列 | Project Decision(使用者 2026-12-20) | 和 gash 一致 |
+| 更新內容的最新一版必須等於 tag,否則不建置 | Inferred(agent 2026-12-20,使用者核准提案) | 忘了寫就發布不出去;只檢查「有這一版」的話,tag 打成舊版號不會被擋 |
 
 ## Risks / Trade-offs
 
