@@ -103,14 +103,16 @@ VPS 上的 watchtower(gash_card_battle 的)每 5 分鐘輪詢 ---+--> 拉新版�
 
 ### 發布新版本
 
-開發在 `dev` 進行;`main` 只放已發布的版本。定版時 **(本機)**:
+開發在 `dev` 進行;`main` 只放已發布的版本。定版時先寫這一版的更新內容(給玩家看,首頁會跳出):在 `frontend/i18n/releases.zh-TW.json`、`releases.ja.json`、`releases.en.json` 的**最前面**加入版本號、日期、可選的 `title` 與 `images`、條目(`new` 新功能、`change` 調整、`fix` 修正),跑 `tools/build_zh_cn.py` 產生簡中,提交到 `dev`。最新一版和 tag 不同時 CI 不會建置。版號規則見 AGENTS.md「部署」。
+
+然後 **(本機)**:
 
 ```bash
 .venv/bin/python -m pytest tests -q              # 全套通過
 git switch main && git merge --no-ff dev
-git tag v0.1.0
+git tag v1.2.0
 git switch dev && git merge --ff-only main
-git push --atomic origin main dev v0.1.0
+git push --atomic origin main dev v1.2.0
 ```
 
 推 tag 後 GitHub Actions 的 Deploy 先跑全套測試,通過才建置並推送 `:v0.1.0` 與 `:latest`;測試失敗時不建置,線上維持原版本。tag 名稱就是版本號,以 build arg `DEVIL_VERSION` 帶進映像檔。watchtower 最慢約 5 分鐘內換上新版。
