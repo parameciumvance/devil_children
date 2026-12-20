@@ -1422,11 +1422,13 @@ async function debug(op) {
 
 // ------------------------------------------------------------------ 首頁與進出對局
 
-function show(section) {
+function show(section, { quiet = false } = {}) {
   $("#home").hidden = section !== "home";
   $("#waiting").hidden = section !== "waiting";
   $("#game").hidden = section !== "game";
   $("#builder").hidden = section !== "builder";
+  if (section !== "home") closeReleases();
+  else if (!quiet) popUpReleases();
 }
 
 const RANDOM_DECK = "random";
@@ -1787,6 +1789,72 @@ function closeRules() {
   if (rulesOpener) rulesOpener.focus();
 }
 
+// ------------------------------------------------------------------ 更新內容
+
+const RELEASE_SEEN_KEY = "dc-release-seen";        // 按過「確認」的最新版本
+const RELEASE_KIND = { new: "ui.release.kind.new", change: "ui.release.kind.change", fix: "ui.release.kind.fix" };
+let RELEASES = [];             // 最新的在前;載入失敗時是空的
+let releasesPopped = false;    // 這次載入已經跳出過
+let releasesOpener = null;
+
+async function loadReleases() {
+  const load = (lang) => fetchJson(`/i18n/releases.${lang}.json`);
+  try { RELEASES = (await load(LANG).catch(() => load("zh-TW"))).releases; } catch (_) { RELEASES = []; }
+  $("#home-releases").hidden = !RELEASES.length;
+}
+
+function releaseBlock(r) {
+  return el("section", { class: "release" },
+    el("h3", {}, el("span", {}, r.title ? `${r.version} ${r.title}` : r.version), el("time", { datetime: r.date }, r.date)),
+    r.images && el("div", { class: "release-images" }, r.images.map((i) =>
+      el("figure", {}, el("img", { src: i.src, alt: "", onerror: (e) => e.target.remove() }), el("figcaption", {}, i.alt)))),
+    r.items.length > 0 && el("ul", {}, r.items.map((i) =>
+      el("li", {}, el("span", { class: "kind" }, t(RELEASE_KIND[i.kind])), el("span", {}, i.text)))));
+}
+
+function openReleases(title, releases, confirm) {
+  releasesOpener = document.activeElement;
+  $("#releases-title").textContent = title;
+  $("#releases-body").replaceChildren(...releases.map(releaseBlock));
+  $("#releases-dialog > footer").hidden = !confirm;
+  $("#releases").hidden = false;
+  $("#releases-body").scrollTop = 0;
+  $("#releases-body").focus();
+}
+
+function closeReleases() {
+  if ($("#releases").hidden) return;
+  $("#releases").hidden = true;
+  if (releasesOpener) releasesOpener.focus();
+}
+
+function markReleasesSeen() {
+  try { localStorage.setItem(RELEASE_SEEN_KEY, RELEASES[0].version); } catch (_) { /* 無法儲存時本來就不跳出 */ }
+}
+
+// "v1.2.0" → 可以比大小的數字;看不懂時 NaN
+function versionNumber(v) {
+  const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(v);
+  return m ? m[1] * 1e6 + m[2] * 1e3 + Number(m[3]) : NaN;
+}
+
+/* 進入首頁時跳出還沒確認過的版本。沒有確認紀錄時:有本站其他紀錄的是來過的玩家,只跳最新一版;
+ * 什麼都沒有的是新訪客,不跳並記為已確認。瀏覽器不能儲存時不跳(否則每次載入都會跳)。 */
+function popUpReleases() {
+  if (!RELEASES.length || releasesPopped) return;
+  let seen, visited;
+  try {
+    seen = localStorage.getItem(RELEASE_SEEN_KEY);
+    visited = Object.keys(localStorage).some((k) => k.startsWith("dc-"));
+  } catch (_) { return; }
+  if (!visited) { markReleasesSeen(); return; }
+  const last = seen === null ? NaN : versionNumber(seen);
+  const unseen = Number.isNaN(last) ? RELEASES.slice(0, 1) : RELEASES.filter((r) => versionNumber(r.version) > last);
+  if (!unseen.length) return;
+  releasesPopped = true;
+  openReleases(t("ui.release.unseen"), unseen, true);
+}
+
 // 首頁的版本號(/api/meta);取得失敗時留空,不影響其他功能
 async function showVersion() {
   try {
@@ -1798,6 +1866,7 @@ async function showVersion() {
 async function init() {
   const [cards, decks] = await Promise.all([api("GET", "/api/cards"), api("GET", "/api/decks"), loadLanguage()]);
   loadTerms();
+  await loadReleases();
   $("#home-lang").append(langSelect());
   showVersion();
   for (const c of cards) CARDS[c.id] = c;
@@ -1818,6 +1887,10 @@ async function init() {
   });
   $("#rules-close").addEventListener("click", closeRules);
   $("#rules").addEventListener("click", (e) => { if (e.target.id === "rules") closeRules(); });
+  $("#home-releases").addEventListener("click", () => openReleases(t("ui.release.open"), RELEASES, false));
+  $("#releases-close").addEventListener("click", closeReleases);
+  $("#releases-confirm").addEventListener("click", () => { markReleasesSeen(); closeReleases(); });
+  $("#releases").addEventListener("click", (e) => { if (e.target.id === "releases") closeReleases(); });
   $("#start").addEventListener("click", startGame);
   $("#home-tutorial").addEventListener("click", startTutorial);
   refreshTutorialButton();
@@ -1856,6 +1929,7 @@ async function init() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!$("#rules").hidden) { closeRules(); return; }        // 只關最上層的規則頁
+    if (!$("#releases").hidden) { closeReleases(); return; }
     closeMenu(); closeModal(); endPicking();
   });
 
@@ -1865,7 +1939,7 @@ async function init() {
     $("#room-code").value = invited.toUpperCase();
     refreshModeLabels();
     $("#resume").hidden = !loadSession();
-    show("home");
+    show("home", { quiet: true });                      // 正要加入房間,不跳出更新內容
     return;
   }
   const saved = loadSession();

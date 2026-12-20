@@ -1,0 +1,120 @@
+{
+ "releases": [
+  {
+   "version": "v0.2.8",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "new",
+     "text": "When choosing a target, a prompt appears above the board and valid targets are highlighted"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.7",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "new",
+     "text": "Preview which sources will be paid before playing a card, and switch to another way to pay"
+    },
+    {
+     "kind": "fix",
+     "text": "Fixed automatic payment spending extra gems when a Macca was used"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.6",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "change",
+     "text": "Damaged demons now show HP as remaining/maximum"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.5",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "new",
+     "text": "The tutorial's last turn is now a free-play challenge with retries and hints"
+    },
+    {
+     "kind": "change",
+     "text": "The NPC keeps playing cards even when it is losing"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.4",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "new",
+     "text": "Portrait layout for phones and tablets"
+    },
+    {
+     "kind": "new",
+     "text": "View your own deck list during a game"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.3",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "new",
+     "text": "Interactive tutorial"
+    },
+    {
+     "kind": "new",
+     "text": "Menus explain why an action is unavailable, and attacks show a battle forecast"
+    },
+    {
+     "kind": "change",
+     "text": "Preset decks are now one starter deck and six themed decks; the NPC's deck is random by default"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.2",
+   "date": "2026-12-13",
+   "items": [
+    {
+     "kind": "fix",
+     "text": "Fixed pressing End Turn repeatedly after an attack skipping your next turn"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.1",
+   "date": "2026-12-12",
+   "items": [
+    {
+     "kind": "new",
+     "text": "Added illustrations to the rules page"
+    }
+   ]
+  },
+  {
+   "version": "v0.2.0",
+   "date": "2026-12-12",
+   "items": [
+    {
+     "kind": "new",
+     "text": "Rules page, available from the home page and during a game"
+    }
+   ]
+  },
+  {
+   "version": "v0.1.0",
+   "date": "2026-12-12",
+   "title": "Public launch",
+   "items": []
+  }
+ ]
+}
