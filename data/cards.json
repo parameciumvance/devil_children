@@ -6588,8 +6588,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7258,8 +7258,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7370,8 +7370,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7398,8 +7398,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7426,8 +7426,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7454,8 +7454,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7482,8 +7482,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7510,8 +7510,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -7643,11 +7643,11 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
-   "attack/hp/score: 燙金卡面反光,數值不易辨識,讀作 50 / 60 / 3"
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 50 / 60 / 3"
   ]
  },
  {
@@ -7662,7 +7662,7 @@
    "white": 5
   },
   "attack": 30,
-  "hp": 60,
+  "hp": 50,
   "score": 4,
   "attack_mod": null,
   "hp_mod": null,
@@ -7681,11 +7681,11 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
-   "attack/hp/score: 燙金卡面反光,數值不易辨識,讀作 30 / 60 / 4"
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 30 / 50 / 4"
   ]
  },
  {
@@ -7989,11 +7989,11 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對",
-   "attack/hp/score: 燙金卡面反光,數值不易辨識,讀作 30 / 10 / 2"
+   "attack/hp/score: 燙金不易辨識,使用者 2026-12-20 確認為 30 / 10 / 2"
   ]
  },
  {
@@ -8018,8 +8018,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -8139,8 +8139,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -8753,8 +8753,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -8781,8 +8781,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9117,8 +9117,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9145,8 +9145,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9173,8 +9173,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9201,8 +9201,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9229,8 +9229,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9257,8 +9257,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9285,8 +9285,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]
@@ -9313,8 +9313,8 @@
   "sets": [
    "maohfuin"
   ],
-  "verified": false,
-  "verified_basis": null,
+  "verified": true,
+  "verified_basis": "image",
   "review_notes": [
    "整張: 沒有官方卡表佐證,只依卡圖轉錄,請對照卡圖核對"
   ]

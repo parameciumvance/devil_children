@@ -38,7 +38,7 @@ src/devil/api/
               pool: {red, blue, white} }],
   legal: [command] }
 Demon = {uid, cards: [卡號(底下在前)], equips: [{uid, card}], damage, status,
-         attack, hp, score, attribute, barrier, owner, temp, finisher}
+         attack, hp, score, attribute, barrier, owner, temp, guard, finisher}
 pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄位)| {kind: "wait", player}(其他人)
 ```
 
@@ -46,6 +46,7 @@ pending = null | {kind, player, ...}(被問的玩家與 all 看得到全部欄�
 - `hand_revealed` 的 `cards` 只給使用者(`to`)、被看的玩家與 `all`。
 - 手牌與牌堆的卡不在快照裡,畫面查不到 uid 是哪張卡,所以 `hand_revealed`、`deck_peeked`、`deck_revealed` 與 `order`、SC-022 的 `pending` 都附 `card_ids`(change `maohfuin-batch-b`;之前線上與 NPC 房看對手手牌時記錄只顯示編號)。過濾與 `cards` 相同;`deck_peeked` 只給 `to`,牌堆的主人也看不到內容。
 - 快照另有 `extra_sources`(這回合還能多放的魔源張數)。
+- 仲魔的 `guard`(這回合不受傷害)是公開資訊;`GET /api/cards` 的 `targets_seal` 標示 `target_player` 指的是封魔區的降魔(SD-038、SD-039),前端據此改成點封魔區(change `maohfuin-batch-c`)。
 - 快照另附 `mode`(`local` / `npc`)與 `npc`(NPC 操作的玩家,沒有時為 null),由 `app.py` 的 `_payload` 與 `GET /state` 加上(引擎不知道房間)。
 - 仲魔數值直接取引擎的 `attack_of` / `hp_of` / `score_of` / `barriers_of`,前端不自己計算。結界是 `barriers`(排序過的屬性清單,沒有時是空的)。
 - `pool` 是魔法得到、還沒用掉的魔力(引擎的魔力池),雙方都看得到;`legal` 已經把它算進付不付得起。

@@ -12,7 +12,7 @@
 ### 狀態模型
 
 - 每張實體卡有唯一的 `uid`(`Game.cards: uid → CardInst(uid, card_id, owner)`),各區域只放 uid。手牌、牌堆、墓地、上 / 下魔力場都是 uid 清單;牌堆的 `[0]` 是最上面。
-- 場上的仲魔是 `Demon(uid, stack, damage, status, equips, mods, temp)`(`mods`:回合內 / 戰鬥中的加減值;`temp`:デビライザー叫出、回合結束時送墓地):`uid` 用最底下那張卡的 uid(不隨調和改變),`stack` 是調和疊上的卡(`stack[-1]` 是最上面);屬性、召喚費用、特殊能力以 `Game.face(d)`(最上面那張的卡片定義)為準,攻擊力、HP、得點是各張合計,`status` 為 `ready` / `tapped` / `asleep`。交戰區 `battle: Demon | None`,備戰區 `bench: list[Demon]`(最多 2)。
+- 場上的仲魔是 `Demon(uid, stack, damage, status, equips, mods, temp)`(`mods`:回合內 / 戰鬥中的加減值與狀態 `guard`、`first_strike`;`temp`:デビライザー叫出、回合結束時送墓地):`uid` 用最底下那張卡的 uid(不隨調和改變),`stack` 是調和疊上的卡(`stack[-1]` 是最上面);屬性、召喚費用、特殊能力以 `Game.face(d)`(最上面那張的卡片定義)為準,攻擊力、HP、得點是各張合計,`status` 為 `ready` / `tapped` / `asleep`。交戰區 `battle: Demon | None`,備戰區 `bench: list[Demon]`(最多 2)。
 - 卡的所有者記在 `CardInst.owner`,與目前在誰的場上無關(交涉之後會用到);離場一律回所有者的墓地。
 - 牌組、手牌與蓋著的封魔是私有資訊;視角化留給 battle-api,引擎狀態本身是全知的。
 
@@ -55,7 +55,7 @@
 - 回合結束(`_end_turn`):`turn_ended` → 清除 `lands` 與所有仲魔的 `mods`(有清到東西時 `effects_expired`)、清空雙方的魔力池 → `temp` 的仲魔送墓地(`demon_trashed`,`reason: temp`)、傷害 ≥ HP 的仲魔氣絕(不給得點)→ 開始對手的回合。
 - 對手的回合由 `next_turn` 框架開始:離場的詢問(下一條)處理完才換人。
 - 離場時的詢問(`SALVAGE`,ガネーシャ):`_leave` 先照常送墓(得點照算)並排進 `GameState.departed`,`_run` 在沒有等待中的選擇時先處理它,所以全體傷害等會先把整個效果做完再問。對局已分勝負、或戰鬥中有人得點已達 20(勝負先不判)時不問;スモークボム回溯時連同盤面還原。
-- 階級提升(`_rank_up`):沿用出牌的框架與 `summon` 回應時機。不付費;升階前的仲魔整疊與魔裝送墓(`TrashSummoned` 也處理被擋下的情形),新的仲魔直立出場並抽 1 張。能升階的卡與要的卡名登記在 `RANK_UP`,完全相符比對。
+- 階級提升(`_rank_up`):沿用出牌的框架與 `summon` 回應時機。不付費;升階前的仲魔整疊與魔裝送墓(`TrashPlayed` 也處理被擋下的情形),新的仲魔直立出場並抽 1 張。能升階的卡與要的卡名登記在 `RANK_UP`,完全相符比對。
 - 多放的魔源:`GameState.extra_sources` 記這回合還能多放幾張マグネタイト或魔石,放這類魔源時先用它,一般的 1 張留給其他魔源;回合結束歸零。
 
 ### 降魔
@@ -75,7 +75,14 @@
 ### 戰鬥
 
 - 攻擊對象由 `_choose_defender` 決定(對手交戰區優先;空著時要指定備戰區仲魔;都沒有時直接攻擊)。`push_battle` 把 `battle` 框架推上堆疊,一般攻擊在它底下先放 `attack_end`(發 `battle_ended` 並結束回合);以效果發動的攻擊(card-effects 的 `Attack` 節點)也呼叫 `push_battle`,由降魔 / 魔法的框架在結算完後推 `attack_end`。
-- `battle` 框架的階段:0 宣告(`attack_declared`)並開回應時機(`attack`,只問被攻擊方)→ 1 存下雙方盤面(`state.battle_snapshot`)、設 `defer_win`;攻擊仲魔已經不是直立時發 `attack_stopped {player, demon, status}`,沒有必殺、傷害與直接攻擊的得點,被攻擊仲魔是正位時照樣進反擊;否則攻擊方的必殺(條件成立時自動生效;有 `prompt` 的先問控制者,答 0 不使用;必殺讓攻擊仲魔離場時戰鬥結束)、傷害;被攻擊仲魔氣絕、不是正位或必殺禁止反擊時結束,否則開回應時機(`counter`)→ 2 雙方還在且被攻擊仲魔仍是正位時發 `counterattack`、反擊方的必殺、反擊。結束時清掉雙方 `until: battle` 的加減值。
+- `battle` 框架的階段(`stage`,change `maohfuin-batch-c` 改成可以中途停下的步驟):
+    - `0` 宣告(`attack_declared`),開回應時機(`attack`,只問被攻擊方)。
+    - `open` 決定順序:攻擊仲魔不是直立時發 `attack_stopped {player, demon, status}`,沒有必殺、傷害與直接攻擊的得點,被攻擊仲魔是正位時照樣進反擊;`_strikes_first` 成立時進 `first`,否則進 `attack`。
+    - `first` 先制反擊:`counterattack` 帶 `first: true`,反擊方的必殺與傷害。攻擊仲魔氣絕時戰鬥結束,攻擊方的必殺不生效也不詢問;否則記 `countered`、開回應時機(`counter`)後進 `attack`。這次回應使攻擊仲魔不能攻擊時發 `attack_stopped` 並結束,不再反擊。
+    - `attack` 攻擊方的必殺(條件成立時自動生效;有 `prompt` 的先問控制者,答 0 不使用;必殺讓攻擊仲魔離場時戰鬥結束)與傷害;被攻擊仲魔氣絕、不是正位、必殺禁止反擊或已經先制反擊過(`countered`)時結束,否則開回應時機(`counter`)。
+    - `counter` 雙方還在且被攻擊仲魔仍是正位時發 `counterattack`、反擊方的必殺、反擊。
+    - 盤面第一次會因戰鬥改變之前存 `state.battle_snapshot` 並設 `defer_win`(`begun`)。結束時清掉雙方 `until: battle` 的加減值。
+- 先制反擊的條件(`_strikes_first`):被攻擊的仲魔是正位、攻擊方的必殺不是 `no_counter`、被攻擊的仲魔有 `first_strike` 的必殺或 `mods` 裡有 クイックバスター 給的 `first_strike`。
 - `attack_end` 框架:發 `battle_ended` → 開回應時機(`end_turn`,`info.after_battle`)→ 清掉 `defer_win`、判定得點的勝負(`_check_win`,回合玩家優先)→ 結束回合。
 - スモークボム:攻擊宣告後翻開只設框架的 `smoke`;反擊前或戰鬥後翻開時 `_undo_battle` 把 `state.players` 換回 `battle_snapshot`,再把這張封魔放回墓地。快照在回合開始時清掉。
 - 回應之後攻擊仲魔或原本的攻擊對象不在場上:`battle_cancelled`,沒有傷害與得點;スモークボム(`smoke`)同樣直接結束。デビライザー把框架的 `defender` 改成叫出的仲魔。
@@ -84,6 +91,8 @@
 ### 數值與氣絕
 
 - 攻擊力、HP、得點 = 疊放的每張卡相加 + 魔裝加減值 + `Demon.mods` 的加減(`until: turn` / `battle`)+ ランド(同屬性每張 +20);攻擊力不會是負的:魔裝、`mods` 依先後逐一加減,每一步最低 0(`Game.attack_of`),最後加ランド。結界是集合(`barriers_of`:仲魔自己的加上 `EQUIP_BARRIERS` 登記的魔裝,扣掉 `lands` 裡的屬性),一隻仲魔可以同時有多個。
+- 死者の天秤(`SWAP_EQUIPS`):`_worn_stats` 先算疊放的卡與全部魔裝,裝著奇數張就把攻擊力與 HP 互換,之後才加 `mods` 與ランド。
+- 傷害能不能造成一律問 `Game.damage_block(demon, attribute, seal)`:依序是同屬性的結界(`barrier`)、ホーリーバリア(`reason: guard`)、不受封魔傷害的仲魔遇到封魔的傷害(`reason: seal_proof`)。只用在寫著「ダメージ」的效果;送墓、沉睡、沒寫「ダメージ」的氣絕不問。
 - 累積傷害 ≥ HP 時氣絕:疊放的卡與魔裝回各自所有者的墓地,得點給造成氣絕的玩家(戰鬥中是攻擊 / 反擊的一方,魔裝是裝備的玩家,效果是使用者;讓自己的仲魔氣絕時沒有人得分)。得點 ≥ 20 勝利(戰鬥中的得點等戰鬥後的回應時機結束才判定)。
 - 傷害事件 `damage_dealt` 帶 `attribute`:戰鬥是攻擊仲魔的屬性,效果是效果文寫的屬性。【結界X】使 X 屬性的攻擊、反擊、效果傷害與 X 屬性仲魔的魔法都無效(戰鬥發 `attack_nullified`,效果傷害發 `damage_nullified`,魔法發 `magic_nullified`)。
 
@@ -99,13 +108,14 @@ choose --> 驗證回答 --> 寫進最上面框架的 ctx[key] 或 answer --> _ru
 - `pending = {kind, player, ...}`;`kind` 與回答的欄位見 spec「中途的選擇」。效果節點問的問題帶 `key`,答案寫進 `ctx[key]` 後重跑同一步;框架自己問的(封魔)寫進框架的 `answer`。
 - `cards` 的 pending 可以帶 `combos`(可選的組合清單,目前只有合體的素材):`choose` 只接受其中之一,`legal_commands` 也只列這些。
 - `legal_commands` 在等待選擇時只列 `choose`;`cards` 的組合以 `CHOICE_ENUM_LIMIT = 60` 為上限(完整選法看 pending 的 `candidates` / `min` / `max`)。
-- 封魔的回應時機:每個行動在宣告之後、結算之前呼叫 `_window(trigger, info)`;只問非回合玩家。`trigger` 是 `source` / `summon`(含調和)/ `equip` / `spell` / `magic` / `set_seal` / `end_turn` / `attack` / `counter`。`_seal_selections` 找出該玩家蓋著的封魔在這個時機的合法用法。`GameState.seal_ask_always`(`new_game` 的參數,預設關;線上房開)關閉時,沒有合法用法就不問(蓋著的不是封魔時也不問);開啟時只要封魔區有蓋著的卡就問,沒有合法用法時 `selections` 是空清單,`_choose` 以「回答在 `selections` 內」驗證,所以只接受 `use: false`。`npc/simulate.clone` 照抄這個設定。沒有「本回合不再詢問」(2026-12-09 移除)。
+- 封魔的回應時機:每個行動在宣告之後、結算之前呼叫 `_window(trigger, info)`;只問非回合玩家。`trigger` 是 `source` / `summon`(含調和)/ `equip` / `spell` / `magic` / `set_seal` / `end_turn` / `attack` / `counter` / `dice`(擲骰之後,見「骰子」)。登記為 `no_response` 的降魔(デビゲノム)不開回應時機。`_seal_selections` 找出該玩家蓋著的封魔在這個時機的合法用法。`GameState.seal_ask_always`(`new_game` 的參數,預設關;線上房開)關閉時,沒有合法用法就不問(蓋著的不是封魔時也不問);開啟時只要封魔區有蓋著的卡就問,沒有合法用法時 `selections` 是空清單,`_choose` 以「回答在 `selections` 內」驗證,所以只接受 `use: false`。`npc/simulate.clone` 照抄這個設定。沒有「本回合不再詢問」(2026-12-09 移除)。
 - 翻開封魔:封魔進墓地、發 `seal_flipped`、推上 `seal` 框架;它結算完後 `window` 繼續問佇列中的下一位。
 - 效果結算中拋出的 `IllegalCommand`(對象在回應中離場等)在 `_run_steps` 轉成 `effect_fizzled` 並結束該效果;只有 `choice.invalid` 會往外拋(拒絕那個回答)。
 - 先擲骰的效果(`Effect.late_target`):使用時不帶目標欄位,`_check_effect` 不檢查目標欄位,由擲骰的節點確認「至少有一個可以選的對象」;擲骰成功後節點以 `_late_target` 發出 `demon` / `player` 的選擇(`reason: "effect_target"`)。`ctx["effect"]`(登記表與卡號)讓節點查得到自己的目標範圍。
 - 對象消失(`_retarget`):回應之後效果不能作用、且原本指定的對象已經不在目標範圍內時,列出其他通過檢查的選擇,以 `retarget` 詢問;回答寫進框架的 `answer`,框架回到同一個階段重跑。
 - キャッシュバンク:`_pay_then_check` 在效果因 `spell.no_effect` 不能用時先付費再檢查一次(付費送進墓地的マッカ可能讓它變得能用),仍然不行就由 `submit` 還原;`legal_commands` 以 `_castable` 做同樣的判斷。
 - 骰子:`Game.roll(batch, player, by)`,先用 `state.dice_queue`(測試與金手指),沒有時用對局亂數。
+- 擲骰之後的回應(change `maohfuin-batch-c`):`open_dice` 把點數放進 `GameState.dice = {player, by, value}` 並開 `dice` 時機,結束後由擲骰的一方讀點數並清掉。效果節點經由 `_roll`,第一次回傳 `WAIT`,時機結束後重跑同一步;必殺以 `rolls = True` 標記,由戰鬥框架擲骰(`rolling`),點數在 `frame["roll"]`。マモンの要求改寫 `value`,再發一次帶 `reroll: true` 的 `dice_rolled`,之後不再開時機。回合開始的骰子與封魔自己的骰子不開時機。新增會擲骰的節點或必殺時要走這兩條路,不可直接呼叫 `Game.roll`。
 
 ### 尚未支援
 
@@ -164,6 +174,13 @@ choose --> 驗證回答 --> 寫進最上面框架的 ctx[key] 或 answer --> _ru
 | 天然石可以先收回得白 2,再放、再收回,合計白 4 | Verified(官方 Q&A) | 付費時才動用做不到,所以有 `draw_mana` |
 | 付費的自動挑選把「回手牌」排在「送進墓地」之後考慮 | Project Decision(使用者 2026-12-19 核准提案) | 天然石收回後還能再放,損失比水晶與金幣小 |
 | 戰鬥中得點已達 20 時不問ガネーシャ | Inferred(agent 2026-12-19) | 只有スモークボム能改變結果,而它連離場也一起還原 |
+| 先制反擊只在被攻擊時有效;「反撃されない」優先;攻擊時翻開クイックバスター,被指定的仲魔先反擊 | Verified(官方 Q&A 2001–2002) | 出處見歸檔的 change `maohfuin-batch-c` design 的 Q1–Q3 |
+| マモンの要求可回應對手回合中的擲骰,成功或失敗都行,含必殺;回合開始的骰子不行 | Verified(官方 Q&A) | 同上 Q16 |
+| 先制反擊之後、攻擊之前再給被攻擊方一次翻開封魔的機會(`counter`) | Confirmed(使用者 2026-12-19) | 官方的時機清單有「攻撃する」,沒有說先制反擊時怎麼算;另一種做法是不多問 |
+| クイックバスター遇到「反撃されない」的攻擊方時沒有作用 | Confirmed(使用者 2026-12-19) | 和ガルム的裁定一致 |
+| マモンの要求也可以重擲自己仲魔反擊時的骰子 | Confirmed(使用者 2026-12-19) | 「今振ったダイス」沒有限定是誰擲的 |
+| 死者の天秤只換卡面與魔裝的數值,回合內的加減、必殺、ランド不換 | Confirmed(使用者 2026-12-19) | 官方的フェンリル例子裡必殺的加成沒有換(魔裝有換是官方裁定 Q6、Q7) |
+| 重擲之後不再開 `dice` 時機 | Project Decision(使用者 2026-12-19 核准提案) | 每人只有一張封魔,回應的一方已經用掉 |
 
 ## 操作提示(`hints.py`,change `action-hints`)
 
